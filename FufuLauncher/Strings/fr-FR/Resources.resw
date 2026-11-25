@@ -2153,6 +2153,9 @@ Voulez-vous accéder au site officiel de Microsoft pour la télécharger et l'in
   <data name="LaunchBtn_ExitGame" xml:space="preserve">
     <value>Cliquer pour quitter le jeu</value>
   </data>
+  <data name="LaunchBtn_UpdateGame" xml:space="preserve">
+    <value>Mettre à jour le jeu</value>
+  </data>
   <data name="LaunchBtn_StartGame" xml:space="preserve">
     <value>Cliquer pour lancer le jeu</value>
   </data>

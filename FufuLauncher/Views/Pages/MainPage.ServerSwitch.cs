@@ -137,6 +137,7 @@ public sealed partial class MainPage
 
         var serverName = toBilibili ? "Home_BilibiliServer".GetLocalized() : "Home_OfficialServer".GetLocalized();
         var action = toBilibili ? "Home_Deployed".GetLocalized() : "Home_Cleaned".GetLocalized();
+        _ = ViewModel.RefreshGameUpdateAsync();
         await ShowDialog("Home_SwitchSuccess".GetLocalized(),
             string.Format("Home_SwitchedTo_Format".GetLocalized(), serverName, action));
     }

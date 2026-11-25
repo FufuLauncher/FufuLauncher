@@ -131,7 +131,9 @@ namespace FufuLauncher.ViewModels
             ToggleBackgroundTypeCommand = new RelayCommand(ToggleBackgroundType);
             ExecuteCheckinCommand = new AsyncRelayCommand(ExecuteCheckinAsync);
             LaunchGameCommand =
-                new AsyncRelayCommand(LaunchGameAsync, AsyncRelayCommandOptions.AllowConcurrentExecutions);
+                new AsyncRelayCommand(() => LaunchGameAsync(false), AsyncRelayCommandOptions.AllowConcurrentExecutions);
+            HomeGameCommand =
+                new AsyncRelayCommand(() => LaunchGameAsync(true), AsyncRelayCommandOptions.AllowConcurrentExecutions);
             OpenScreenshotFolderCommand = new AsyncRelayCommand(OpenScreenshotFolderAsync);
             SelectSpecificBackgroundCommand = new AsyncRelayCommand<BackgroundUrlInfo>(SelectSpecificBackgroundAsync);
 
@@ -143,7 +145,11 @@ namespace FufuLauncher.ViewModels
 
             WeakReferenceMessenger.Default.Register<GamePathChangedMessage>(this, (r, m) =>
             {
-                _dispatcherQueue?.TryEnqueue(() => UpdateLaunchButtonState());
+                _dispatcherQueue?.TryEnqueue(() =>
+                {
+                    UpdateLaunchButtonState();
+                    _ = RefreshGameUpdateAsync();
+                });
             });
 
             _gameMonitoringCts = new CancellationTokenSource();
@@ -165,6 +171,7 @@ namespace FufuLauncher.ViewModels
 
         public async Task InitializeAsync()
         {
+            _ = RefreshGameUpdateAsync();
             await LoadTextStylesAsync();
             await LoadUserPreferencesAsync();
             await SwitchToStaticBackgroundOnVersionChangeAsync();
@@ -210,6 +217,7 @@ namespace FufuLauncher.ViewModels
 
         public async Task OnPageReturnedAsync()
         {
+            _ = RefreshGameUpdateAsync();
             DebugLog.Info("MainViewModel", "[MainViewModel] Page returned, refreshing server config...");
 
             await RefreshSettingsAsync();

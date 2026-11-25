@@ -2153,6 +2153,9 @@
   <data name="LaunchBtn_ExitGame" xml:space="preserve">
     <value>點擊退出遊戲</value>
   </data>
+  <data name="LaunchBtn_UpdateGame" xml:space="preserve">
+    <value>更新遊戲</value>
+  </data>
   <data name="LaunchBtn_StartGame" xml:space="preserve">
     <value>點擊啟動遊戲</value>
   </data>

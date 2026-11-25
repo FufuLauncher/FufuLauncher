@@ -28,7 +28,13 @@ public partial class MainViewModel
     [ObservableProperty] private bool _isGameLaunching;
 
     [ObservableProperty] private bool _isGameRunning;
-    [ObservableProperty] private string _launchButtonIcon = "\uE768";
+    private const string UpdateGameGlyph = "\uE896";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LaunchButtonIconSize))]
+    private string _launchButtonIcon = "\uE768";
+
+    public double LaunchButtonIconSize => LaunchButtonIcon == UpdateGameGlyph ? 18 : 20;
 
     private List<string> _cachedProcessNames;
 
@@ -46,6 +52,8 @@ public partial class MainViewModel
     {
         get;
     }
+
+    public IAsyncRelayCommand HomeGameCommand { get; }
 
     private async Task<List<string>> GetTargetProcessNamesAsync()
     {
@@ -73,16 +81,16 @@ public partial class MainViewModel
         }
         else
         {
-            if (hasPath)
+            if (hasPath && _gameNeedsUpdate)
             {
-                LaunchButtonText = "LaunchBtn_StartGame".GetLocalized();
+                LaunchButtonText = "LaunchBtn_UpdateGame".GetLocalized();
+                LaunchButtonIcon = UpdateGameGlyph;
             }
             else
             {
-                LaunchButtonText = "LaunchBtn_SelectPath".GetLocalized();
+                LaunchButtonText = (hasPath ? "LaunchBtn_StartGame" : "LaunchBtn_SelectPath").GetLocalized();
+                LaunchButtonIcon = "\uE768";
             }
-
-            LaunchButtonIcon = "\uE768";
         }
 
         OnPropertyChanged(nameof(LaunchButtonText));
@@ -91,7 +99,7 @@ public partial class MainViewModel
         IsLaunchButtonEnabled = true;
     }
 
-    private async Task LaunchGameAsync()
+    private async Task LaunchGameAsync(bool fromHome)
     {
         var now = DateTime.UtcNow;
         if (now - _lastLaunchButtonPressTime <= LaunchButtonCooldown)
@@ -107,10 +115,12 @@ public partial class MainViewModel
             return;
         }
 
+        bool clickedUpdate = fromHome && _gameNeedsUpdate && !IsGameRunning;
         await ForceRefreshGameStateAsync();
 
         if (IsGameRunning)
         {
+            if (clickedUpdate) return;
             await TerminateGameAsync();
             await Task.Delay(1200);
             await ForceRefreshGameStateAsync();
@@ -138,6 +148,8 @@ public partial class MainViewModel
 
             return;
         }
+
+        if (fromHome && await TryOpenHomeGameUpdateAsync()) return;
 
         IsGameLaunching = true;
         LaunchButtonText = "LaunchBtn_Launching".GetLocalized();
@@ -346,6 +358,11 @@ public partial class MainViewModel
                 if (currentState != IsGameRunning)
                 {
                     await SetGameRunningStateAsync(currentState);
+                }
+
+                if (!currentState && DateTimeOffset.UtcNow >= _nextGameUpdateCheck)
+                {
+                    _ = RefreshGameUpdateAsync();
                 }
             }
             catch (Exception ex)

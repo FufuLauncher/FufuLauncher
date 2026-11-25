@@ -2182,6 +2182,9 @@
   <data name="LaunchBtn_ExitGame" xml:space="preserve">
     <value>गेम से बाहर निकलें</value>
   </data>
+  <data name="LaunchBtn_UpdateGame" xml:space="preserve">
+    <value>गेम अपडेट करें</value>
+  </data>
   <data name="LaunchBtn_StartGame" xml:space="preserve">
     <value>गेम लॉन्च करें</value>
   </data>

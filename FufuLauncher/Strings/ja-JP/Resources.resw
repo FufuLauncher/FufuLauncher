@@ -2153,6 +2153,9 @@ MicrosoftのWebサイトからダウンロードしてインストールしま�
   <data name="LaunchBtn_ExitGame" xml:space="preserve">
     <value>ゲーム終了</value>
   </data>
+  <data name="LaunchBtn_UpdateGame" xml:space="preserve">
+    <value>ゲームを更新</value>
+  </data>
   <data name="LaunchBtn_StartGame" xml:space="preserve">
     <value>ゲーム起動</value>
   </data>

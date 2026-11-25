@@ -1657,7 +1657,7 @@
                 VerticalAlignment="Bottom"
                 Background="Transparent"
                 BorderThickness="0"
-                Command="{x:Bind ViewModel.LaunchGameCommand}"
+                Command="{x:Bind ViewModel.HomeGameCommand}"
                 CornerRadius="24"
                 IsEnabled="{x:Bind ViewModel.IsLaunchButtonEnabled, Mode=OneWay}"
                 Translation="0,0,48"
@@ -1710,7 +1710,8 @@
                             IsActive="{x:Bind ViewModel.IsGameLaunching, Mode=OneWay}"
                             Visibility="{x:Bind ViewModel.IsGameLaunching, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                         <FontIcon
-                            FontSize="20"
+                            MinWidth="20"
+                            FontSize="{x:Bind ViewModel.LaunchButtonIconSize, Mode=OneWay}"
                             Foreground="{x:Bind ViewModel.LaunchButtonTextBrush, Mode=OneWay}"
                             Glyph="{x:Bind ViewModel.LaunchButtonIcon, Mode=OneWay}" />
                         <TextBlock
