@@ -13,6 +13,8 @@ namespace FufuLauncher.Views
 {
     public sealed partial class GameUpdateWindow : Window
     {
+        public event EventHandler<GameUpdateResult>? OperationCompleted;
+
         private readonly string _gameDir;
         private readonly GameUpdateOperationKind _kind;
         private readonly bool _autoStart;
@@ -131,6 +133,11 @@ namespace FufuLauncher.Views
 
                 _chartController.Stop();
                 ProgressPanel.Visibility = Visibility.Collapsed;
+
+                if (result is GameUpdateResult.Completed or GameUpdateResult.NothingToDo)
+                {
+                    OperationCompleted?.Invoke(this, result);
+                }
 
                 switch (result)
                 {

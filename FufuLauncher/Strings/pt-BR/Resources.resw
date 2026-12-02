@@ -2153,6 +2153,9 @@ Ir para o site da Microsoft para baixar e instalar?</value>
   <data name="LaunchBtn_ExitGame" xml:space="preserve">
     <value>Sair do jogo</value>
   </data>
+  <data name="LaunchBtn_UpdateGame" xml:space="preserve">
+    <value>Atualizar jogo</value>
+  </data>
   <data name="LaunchBtn_StartGame" xml:space="preserve">
     <value>Iniciar jogo</value>
   </data>

@@ -41,6 +41,9 @@ public sealed partial class GameUpdateService
     {
         ArgumentNullException.ThrowIfNull(currentScheme);
 
+        using var lease = await GameServerOperation.EnterAsync(gameDir, token, requireClosed: false,
+                access: GameDirectoryAccess.ChunkCache)
+            .ConfigureAwait(false);
         EnsureDirectoryPermissions(gameDir);
 
         var context = new GameUpdateContext(gameDir, currentScheme, progress, log, token, downloadMonitor);
@@ -288,11 +291,7 @@ public sealed partial class GameUpdateService
                 return file.Exists && file.Length == block.Value;
             });
         }
-        catch (IOException)
-        {
-            return false;
-        }
-        catch (UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
             return false;
         }

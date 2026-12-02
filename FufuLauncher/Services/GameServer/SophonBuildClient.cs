@@ -72,7 +72,7 @@ public sealed class SophonBuildClient
     private async Task<JsonElement> GetBuildDataByTagAsync(GameServerScheme scheme, string tag,
         CancellationToken token)
     {
-        using JsonDocument doc = await GetBranchDocumentAsync(scheme, false, token).ConfigureAwait(false);
+        using JsonDocument doc = await GetBranchDocumentAsync(scheme, token).ConfigureAwait(false);
         JsonElement targetBranch = GetTargetBranchElement(doc, false);
 
         string packageId = targetBranch.TryGetProperty("package_id", out var pkgProp) &&
@@ -109,7 +109,7 @@ public sealed class SophonBuildClient
     public async Task<SophonBranchPayload> GetBranchPayloadAsync(GameServerScheme scheme, bool isPreDownload,
         CancellationToken token = default)
     {
-        using JsonDocument doc = await GetBranchDocumentAsync(scheme, isPreDownload, token).ConfigureAwait(false);
+        using JsonDocument doc = await GetBranchDocumentAsync(scheme, token).ConfigureAwait(false);
         JsonElement branchElement = GetTargetBranchElement(doc, isPreDownload);
 
         var payload = JsonSerializer.Deserialize<SophonBranchPayload>(branchElement.GetRawText(), JsonOptions);
@@ -232,7 +232,7 @@ public sealed class SophonBuildClient
     private async Task<string> ResolveBuildUrlAsync(GameServerScheme scheme, bool isPreDownload,
         CancellationToken token)
     {
-        using JsonDocument doc = await GetBranchDocumentAsync(scheme, isPreDownload, token).ConfigureAwait(false);
+        using JsonDocument doc = await GetBranchDocumentAsync(scheme, token).ConfigureAwait(false);
         JsonElement targetBranch = GetTargetBranchElement(doc, isPreDownload);
 
         string? buildUrl = targetBranch.TryGetProperty("build_url", out var buildUrlProp) &&
@@ -314,7 +314,27 @@ public sealed class SophonBuildClient
             chunkSuffix);
     }
 
-    private async Task<JsonDocument> GetBranchDocumentAsync(GameServerScheme scheme, bool isPreDownload,
+    internal async Task<(Version Release, Version? Predownload)> GetBranchVersionsAsync(GameServerScheme scheme,
+        CancellationToken token)
+    {
+        using JsonDocument doc = await GetBranchDocumentAsync(scheme, token).ConfigureAwait(false);
+        var branches = GetGameBranch(doc);
+
+        Version? ReadVersion(string name) =>
+            branches.TryGetProperty(name, out var branch) && branch.ValueKind == JsonValueKind.Object &&
+            branch.TryGetProperty("tag", out var tag) && tag.ValueKind == JsonValueKind.String
+                ? ParseGameVersion(tag.GetString())
+                : null;
+
+        var release = ReadVersion("main") ?? throw new InvalidDataException("GameServer_NoMainBranch".GetLocalized());
+        return (release, ReadVersion("pre_download"));
+    }
+
+    internal static Version? ParseGameVersion(string? tag) => Version.TryParse(tag, out var v)
+        ? new Version(v.Major, v.Minor, Math.Max(0, v.Build), Math.Max(0, v.Revision))
+        : null;
+
+    private async Task<JsonDocument> GetBranchDocumentAsync(GameServerScheme scheme,
         CancellationToken token)
     {
         string branchUrl = ApiEndpoints.BuildHypGameBranchesUrl(scheme.HypApi, scheme.LauncherId, scheme.GameId);
@@ -322,7 +342,7 @@ public sealed class SophonBuildClient
         return JsonDocument.Parse(branchJson);
     }
 
-    private static JsonElement GetTargetBranchElement(JsonDocument doc, bool isPreDownload)
+    private static JsonElement GetGameBranch(JsonDocument doc)
     {
         var dataProp = doc.RootElement.GetProperty("data");
         if (dataProp.ValueKind == JsonValueKind.Null)
@@ -330,8 +350,12 @@ public sealed class SophonBuildClient
             throw new InvalidOperationException("GameServer_BranchDataNull".GetLocalized());
         }
 
-        var branches = dataProp.GetProperty("game_branches")[0];
+        return dataProp.GetProperty("game_branches")[0];
+    }
 
+    private static JsonElement GetTargetBranchElement(JsonDocument doc, bool isPreDownload)
+    {
+        var branches = GetGameBranch(doc);
         if (!branches.TryGetProperty(isPreDownload ? "pre_download" : "main", out var targetBranch)
             || targetBranch.ValueKind == JsonValueKind.Null)
         {

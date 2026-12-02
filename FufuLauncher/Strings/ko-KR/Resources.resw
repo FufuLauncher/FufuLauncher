@@ -2153,6 +2153,9 @@ Microsoft 웹사이트로 이동하여 다운로드 및 설치하시겠습니까
   <data name="LaunchBtn_ExitGame" xml:space="preserve">
     <value>게임 종료</value>
   </data>
+  <data name="LaunchBtn_UpdateGame" xml:space="preserve">
+    <value>게임 업데이트</value>
+  </data>
   <data name="LaunchBtn_StartGame" xml:space="preserve">
     <value>게임 실행</value>
   </data>

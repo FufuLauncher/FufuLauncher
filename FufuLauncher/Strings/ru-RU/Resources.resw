@@ -2153,6 +2153,9 @@
   <data name="LaunchBtn_ExitGame" xml:space="preserve">
     <value>Выйти из игры</value>
   </data>
+  <data name="LaunchBtn_UpdateGame" xml:space="preserve">
+    <value>Обновить игру</value>
+  </data>
   <data name="LaunchBtn_StartGame" xml:space="preserve">
     <value>Запустить игру</value>
   </data>

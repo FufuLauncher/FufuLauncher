@@ -2796,6 +2796,9 @@ Dettagli: {0}</value>
   <data name="LaunchBtn_SelectPath" xml:space="preserve">
     <value>Seleziona Percorso Gioco</value>
   </data>
+  <data name="LaunchBtn_UpdateGame" xml:space="preserve">
+    <value>Aggiorna il gioco</value>
+  </data>
   <data name="LaunchBtn_StartGame" xml:space="preserve">
     <value>Avvia Gioco</value>
   </data>
