@@ -34,7 +34,8 @@ public partial class GameLauncherService
                 return result;
             }
 
-            using var lease = await GameServerOperation.EnterAsync(gamePath, cancellationToken, requireClosed: false);
+            using var lease = await GameServerOperation.EnterAsync(gamePath, cancellationToken,
+                requireClosed: false, access: GameDirectoryAccess.GameFiles);
             DisableIncompatiblePlugins(logBuilder);
 
             var exeNames = await GameExeManager.GetExeNamesAsync();

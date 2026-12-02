@@ -13,7 +13,7 @@ namespace FufuLauncher.Views
 {
     public sealed partial class GameUpdateWindow : Window
     {
-        public event EventHandler? OperationCompleted;
+        public event EventHandler<GameUpdateResult>? OperationCompleted;
 
         private readonly string _gameDir;
         private readonly GameUpdateOperationKind _kind;
@@ -136,7 +136,7 @@ namespace FufuLauncher.Views
 
                 if (result is GameUpdateResult.Completed or GameUpdateResult.NothingToDo)
                 {
-                    OperationCompleted?.Invoke(this, EventArgs.Empty);
+                    OperationCompleted?.Invoke(this, result);
                 }
 
                 switch (result)

@@ -41,7 +41,8 @@ public sealed partial class GameUpdateService
     {
         ArgumentNullException.ThrowIfNull(currentScheme);
 
-        using var lease = await GameServerOperation.EnterAsync(gameDir, token, requireClosed: false)
+        using var lease = await GameServerOperation.EnterAsync(gameDir, token, requireClosed: false,
+                access: GameDirectoryAccess.ChunkCache)
             .ConfigureAwait(false);
         EnsureDirectoryPermissions(gameDir);
 

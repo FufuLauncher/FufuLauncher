@@ -3,7 +3,6 @@ Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
 
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FufuLauncher.Helpers;
 using FufuLauncher.Models.GameServer;
@@ -18,17 +17,13 @@ public partial class MainViewModel
 
     private InstalledGame? _checkedGame;
     private bool _gameNeedsUpdate;
-    private int _predownloadCacheCheck;
+    private HomePredownloadOffer? _predownloadOffer;
     private Task _gameUpdateCheck = Task.CompletedTask;
     private DateTimeOffset? _nextGameUpdateCheck;
     private readonly Dictionary<string, GameUpdateWindow> _homeUpdateWindows = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, GameUpdateWindow> _homePredownloadWindows = new(StringComparer.OrdinalIgnoreCase);
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowPredownloadButton))]
-    private Version? _availablePredownload;
-
-    public bool ShowPredownloadButton => AvailablePredownload is not null && !IsGameLaunching && !IsGameRunning;
+    public bool ShowPredownloadButton => _predownloadOffer?.NeedsDownload == true && !IsGameLaunching && !IsGameRunning;
 
     private InstalledGame? ReadInstalledGame()
     {
@@ -61,7 +56,7 @@ public partial class MainViewModel
         if (game != _checkedGame)
         {
             _gameNeedsUpdate = false;
-            AvailablePredownload = null;
+            SetPredownloadOffer(null);
             if (!IsGameRunning && !IsGameLaunching) UpdateLaunchButtonState();
         }
 
@@ -86,48 +81,56 @@ public partial class MainViewModel
 
             if (release != game.Version || predownload is null || predownload <= release)
             {
-                AvailablePredownload = null;
+                SetPredownloadOffer(null);
                 return;
             }
 
-            if (predownload != AvailablePredownload) AvailablePredownload = null;
-            _ = CheckPredownloadCacheAsync(game, predownload);
+            if (_predownloadOffer?.Target != predownload)
+            {
+                SetPredownloadOffer(new HomePredownloadOffer(predownload, () =>
+                    GameUpdateService.IsPredownloadFinished(game.Directory, out var status) &&
+                    SophonBuildClient.ParseGameVersion(status?.Tag) == predownload));
+            }
+            _ = RefreshPredownloadCacheAsync();
         }
         catch (Exception ex)
         {
             if (!ReferenceEquals(_checkedGame, game)) return;
-            AvailablePredownload = null;
+            SetPredownloadOffer(null);
             _nextGameUpdateCheck = DateTimeOffset.UtcNow.AddMinutes(1);
             DebugLog.Info("MainViewModel.Game", $"Game update check failed: {ex.Message}");
         }
     }
 
-    private async Task CheckPredownloadCacheAsync(InstalledGame game, Version target)
+    private void SetPredownloadOffer(HomePredownloadOffer? offer)
     {
-        // Checking cached chunks can take time on a slow drive. Keep it off the launch path.
-        int check = ++_predownloadCacheCheck;
-        bool finished = await Task.Run(() => GameUpdateService.IsPredownloadFinished(game.Directory, out var status) &&
-            SophonBuildClient.ParseGameVersion(status?.Tag) == target);
-        if (check == _predownloadCacheCheck && ReferenceEquals(_checkedGame, game))
-            AvailablePredownload = finished ? null : target;
+        if (_predownloadOffer == offer) return;
+        _predownloadOffer = offer;
+        OnPropertyChanged(nameof(ShowPredownloadButton));
+    }
+
+    private async Task RefreshPredownloadCacheAsync()
+    {
+        if (_predownloadOffer is not { } offer) return;
+        await offer.RefreshCacheAsync();
+        if (_predownloadOffer == offer) OnPropertyChanged(nameof(ShowPredownloadButton));
     }
 
     private async Task RefreshHomeActionsAsync()
     {
         await RefreshGameUpdateAsync();
-        if (_checkedGame is { } game && AvailablePredownload is { } target)
-            await CheckPredownloadCacheAsync(game, target);
+        await RefreshPredownloadCacheAsync();
     }
 
     [RelayCommand]
     private async Task HomePredownloadAsync()
     {
         var game = _checkedGame;
-        var target = AvailablePredownload;
+        var offer = _predownloadOffer;
         if (!ShowPredownloadButton || game is null) return;
 
         await RefreshHomeActionsAsync();
-        if (game != _checkedGame || target != AvailablePredownload || !ShowPredownloadButton) return;
+        if (game != _checkedGame || offer != _predownloadOffer || !ShowPredownloadButton) return;
         if (game != ReadInstalledGame())
         {
             _ = RefreshGameUpdateAsync();
@@ -163,13 +166,18 @@ public partial class MainViewModel
         {
             window = new GameUpdateWindow(path, kind, autoStart: true);
             windows.Add(path, window);
-            var target = AvailablePredownload;
-            window.OperationCompleted += (_, _) =>
+            var offer = _predownloadOffer;
+            window.OperationCompleted += (sender, result) =>
             {
-                if (kind == GameUpdateOperationKind.Predownload && game == _checkedGame && target == AvailablePredownload)
+                if (kind == GameUpdateOperationKind.Predownload && offer is not null && offer == _predownloadOffer)
                 {
-                    _predownloadCacheCheck++;
-                    AvailablePredownload = null;
+                    if (result == GameUpdateResult.NothingToDo)
+                        SetPredownloadOffer(null);
+                    else
+                    {
+                        offer.MarkComplete();
+                        OnPropertyChanged(nameof(ShowPredownloadButton));
+                    }
                 }
                 _ = RefreshHomeActionsAsync();
             };
