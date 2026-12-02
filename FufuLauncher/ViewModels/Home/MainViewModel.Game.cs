@@ -115,12 +115,12 @@ public partial class MainViewModel
             return;
         }
 
-        bool clickedUpdate = fromHome && _gameNeedsUpdate && !IsGameRunning;
+        var updateSelection = fromHome && _gameNeedsUpdate && !IsGameRunning ? _checkedGame : null;
         await ForceRefreshGameStateAsync();
 
         if (IsGameRunning)
         {
-            if (clickedUpdate) return;
+            if (updateSelection is not null) return;
             await TerminateGameAsync();
             await Task.Delay(1200);
             await ForceRefreshGameStateAsync();
@@ -149,7 +149,7 @@ public partial class MainViewModel
             return;
         }
 
-        if (fromHome && await TryOpenHomeGameUpdateAsync()) return;
+        if (fromHome && await TryOpenHomeGameUpdateAsync(updateSelection)) return;
 
         IsGameLaunching = true;
         LaunchButtonText = "LaunchBtn_Launching".GetLocalized();

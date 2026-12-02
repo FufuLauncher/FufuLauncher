@@ -45,12 +45,21 @@ public partial class MainViewModel
         }
     }
 
-    public Task RefreshGameUpdateAsync()
+    private async Task RefreshPredownloadAfterAsync(Task versionCheck)
+    {
+        await versionCheck;
+        if (!ReferenceEquals(versionCheck, _gameUpdateCheck) || _predownloadOffer is not { } offer) return;
+
+        await offer.RefreshCacheAsync();
+        if (_predownloadOffer == offer) OnPropertyChanged(nameof(ShowPredownloadButton));
+    }
+
+    public Task RefreshGameUpdateAsync(bool forceVersionCheck = false, bool waitForPredownloadCache = true)
     {
         var game = ReadInstalledGame();
-        if (game == _checkedGame && DateTimeOffset.UtcNow < _nextGameUpdateCheck)
+        if (!forceVersionCheck && game == _checkedGame && DateTimeOffset.UtcNow < _nextGameUpdateCheck)
         {
-            return _gameUpdateCheck;
+            return waitForPredownloadCache ? RefreshPredownloadAfterAsync(_gameUpdateCheck) : _gameUpdateCheck;
         }
 
         if (game != _checkedGame)
@@ -63,7 +72,9 @@ public partial class MainViewModel
         _checkedGame = game;
         _nextGameUpdateCheck = DateTimeOffset.UtcNow.AddMinutes(10);
         _gameUpdateCheck = game is null ? Task.CompletedTask : CheckReleasedVersionAsync(game);
-        return _gameUpdateCheck;
+        // A new version check also refreshes the icon, even if the launch command only waits for versions.
+        Task refresh = RefreshPredownloadAfterAsync(_gameUpdateCheck);
+        return waitForPredownloadCache ? refresh : _gameUpdateCheck;
     }
 
     private async Task CheckReleasedVersionAsync(InstalledGame game)
@@ -91,7 +102,6 @@ public partial class MainViewModel
                     GameUpdateService.IsPredownloadFinished(game.Directory, out var status) &&
                     SophonBuildClient.ParseGameVersion(status?.Tag) == predownload));
             }
-            _ = RefreshPredownloadCacheAsync();
         }
         catch (Exception ex)
         {
@@ -109,19 +119,6 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(ShowPredownloadButton));
     }
 
-    private async Task RefreshPredownloadCacheAsync()
-    {
-        if (_predownloadOffer is not { } offer) return;
-        await offer.RefreshCacheAsync();
-        if (_predownloadOffer == offer) OnPropertyChanged(nameof(ShowPredownloadButton));
-    }
-
-    private async Task RefreshHomeActionsAsync()
-    {
-        await RefreshGameUpdateAsync();
-        await RefreshPredownloadCacheAsync();
-    }
-
     [RelayCommand]
     private async Task HomePredownloadAsync()
     {
@@ -129,7 +126,7 @@ public partial class MainViewModel
         var offer = _predownloadOffer;
         if (!ShowPredownloadButton || game is null) return;
 
-        await RefreshHomeActionsAsync();
+        await RefreshGameUpdateAsync();
         if (game != _checkedGame || offer != _predownloadOffer || !ShowPredownloadButton) return;
         if (game != ReadInstalledGame())
         {
@@ -139,20 +136,23 @@ public partial class MainViewModel
         OpenHomeGameWindow(game, GameUpdateOperationKind.Predownload);
     }
 
-    private async Task<bool> TryOpenHomeGameUpdateAsync()
+    private async Task<bool> TryOpenHomeGameUpdateAsync(InstalledGame? updateSelection)
     {
-        bool wasUpdate = _gameNeedsUpdate;
-        Task check = RefreshGameUpdateAsync();
+        Task check = RefreshGameUpdateAsync(waitForPredownloadCache: false);
         if (!check.IsCompleted)
         {
             var installation = _checkedGame;
             await check;
-            // Another launcher may have updated the files while the release request was in flight.
-            _ = RefreshGameUpdateAsync();
             if (!ReferenceEquals(installation, _checkedGame)) return true;
+            if (installation != ReadInstalledGame())
+            {
+                _ = RefreshGameUpdateAsync();
+                return true;
+            }
         }
         if (IsGameLaunching || IsGameRunning) return true;
-        if (!_gameNeedsUpdate || _checkedGame is null) return wasUpdate;
+        if (updateSelection is not null && updateSelection != _checkedGame) return true;
+        if (!_gameNeedsUpdate || _checkedGame is null) return updateSelection is not null;
 
         OpenHomeGameWindow(_checkedGame, GameUpdateOperationKind.Update);
         return true;
@@ -179,12 +179,16 @@ public partial class MainViewModel
                         OnPropertyChanged(nameof(ShowPredownloadButton));
                     }
                 }
-                _ = RefreshHomeActionsAsync();
+                // The window fetches its own target, which may have changed since Home's last check.
+                // A predownload with nothing to fetch stays dismissed until the next scheduled version check.
+                bool refreshVersions = kind == GameUpdateOperationKind.Update || result == GameUpdateResult.Completed;
+                _ = RefreshGameUpdateAsync(forceVersionCheck: refreshVersions &&
+                    string.Equals(path, _checkedGame?.Directory, StringComparison.OrdinalIgnoreCase));
             };
             window.Closed += (_, _) =>
             {
                 windows.Remove(path);
-                _ = RefreshHomeActionsAsync();
+                _ = RefreshGameUpdateAsync();
             };
         }
         window.Activate();
