@@ -1647,82 +1647,102 @@
                 </Border>
             </StackPanel>
 
-            <Button
-                x:Name="LaunchButton"
+            <Grid
                 Grid.Row="1"
                 Grid.Column="1"
                 Margin="0,0,32,32"
-                Padding="0"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Bottom"
-                Background="Transparent"
-                BorderThickness="0"
-                Command="{x:Bind ViewModel.HomeGameCommand}"
-                CornerRadius="24"
-                IsEnabled="{x:Bind ViewModel.IsLaunchButtonEnabled, Mode=OneWay}"
-                Translation="0,0,48"
-                PointerEntered="LaunchButton_PointerEntered"
-                PointerExited="LaunchButton_PointerExited">
+                ColumnDefinitions="Auto,Auto">
+                <Button
+                    x:Name="PredownloadButton"
+                    Width="40"
+                    Height="40"
+                    Margin="0,0,8,0"
+                    Padding="0"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="{helpers:Loc Key=PreDownload_Start}"
+                    Background="{ThemeResource IosGlassBrush}"
+                    Command="{x:Bind ViewModel.HomePredownloadCommand}"
+                    CornerRadius="20"
+                    ToolTipService.ToolTip="{helpers:Loc Key=PreDownload_Start}"
+                    Visibility="{x:Bind ViewModel.ShowPredownloadButton, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <FontIcon FontSize="16" Glyph="&#xE896;" />
+                </Button>
 
-                <Button.ContextFlyout>
-                    <MenuFlyout>
-                        <MenuFlyoutItem FontFamily="{StaticResource AppGlobalFont}"
-                                        Click="SwitchToBilibili_Click"
-                                        Icon="Switch"
-                                        Text="{helpers:Loc Key=Home_SwitchBilibili}" />
-                        <MenuFlyoutItem FontFamily="{StaticResource AppGlobalFont}"
-                                        Click="SwitchToOfficial_Click"
-                                        Icon="Switch"
-                                        Text="{helpers:Loc Key=Home_SwitchOfficial}" />
-                    </MenuFlyout>
-                </Button.ContextFlyout>
+                <Button
+                    x:Name="LaunchButton"
+                    Grid.Column="1"
+                    Padding="0"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Command="{x:Bind ViewModel.HomeGameCommand}"
+                    CornerRadius="24"
+                    IsEnabled="{x:Bind ViewModel.IsLaunchButtonEnabled, Mode=OneWay}"
+                    Translation="0,0,48"
+                    PointerEntered="LaunchButton_PointerEntered"
+                    PointerExited="LaunchButton_PointerExited">
 
-                <Button.Shadow>
-                    <ThemeShadow />
-                </Button.Shadow>
+                    <Button.ContextFlyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem FontFamily="{StaticResource AppGlobalFont}"
+                                            Click="SwitchToBilibili_Click"
+                                            Icon="Switch"
+                                            Text="{helpers:Loc Key=Home_SwitchBilibili}" />
+                            <MenuFlyoutItem FontFamily="{StaticResource AppGlobalFont}"
+                                            Click="SwitchToOfficial_Click"
+                                            Icon="Switch"
+                                            Text="{helpers:Loc Key=Home_SwitchOfficial}" />
+                        </MenuFlyout>
+                    </Button.ContextFlyout>
 
-                <Grid>
-                    <Border
-                        Background="{ThemeResource LaunchButtonBackgroundBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="24" />
+                    <Button.Shadow>
+                        <ThemeShadow />
+                    </Button.Shadow>
 
-                    <Border
-                        x:Name="LaunchButtonHoverLayer"
-                        Background="{ThemeResource LaunchButtonHoverBrush}"
-                        CornerRadius="24"
-                        Opacity="0"
-                        IsHitTestVisible="False" />
+                    <Grid>
+                        <Border
+                            Background="{ThemeResource LaunchButtonBackgroundBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="24" />
 
-                    <Border
-                        x:Name="LaunchButtonOverlayBorder"
-                        Background="{x:Bind ViewModel.LaunchButtonOverlayBrush, Mode=OneWay}"
-                        CornerRadius="24" />
+                        <Border
+                            x:Name="LaunchButtonHoverLayer"
+                            Background="{ThemeResource LaunchButtonHoverBrush}"
+                            CornerRadius="24"
+                            Opacity="0"
+                            IsHitTestVisible="False" />
 
-                    <StackPanel
-                        Padding="36,18"
-                        Orientation="Horizontal"
-                        Spacing="12">
-                        <ProgressRing
-                            Width="20"
-                            Height="20"
-                            IsActive="{x:Bind ViewModel.IsGameLaunching, Mode=OneWay}"
-                            Visibility="{x:Bind ViewModel.IsGameLaunching, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                        <FontIcon
-                            MinWidth="20"
-                            FontSize="{x:Bind ViewModel.LaunchButtonIconSize, Mode=OneWay}"
-                            Foreground="{x:Bind ViewModel.LaunchButtonTextBrush, Mode=OneWay}"
-                            Glyph="{x:Bind ViewModel.LaunchButtonIcon, Mode=OneWay}" />
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            FontSize="16"
-                            FontWeight="SemiBold"
-                            Foreground="{x:Bind ViewModel.LaunchButtonTextBrush, Mode=OneWay}"
-                            Text="{x:Bind ViewModel.LaunchButtonText, Mode=OneWay}" />
-                    </StackPanel>
-                </Grid>
-            </Button>
+                        <Border
+                            x:Name="LaunchButtonOverlayBorder"
+                            Background="{x:Bind ViewModel.LaunchButtonOverlayBrush, Mode=OneWay}"
+                            CornerRadius="24" />
+
+                        <StackPanel
+                            Padding="36,18"
+                            Orientation="Horizontal"
+                            Spacing="12">
+                            <ProgressRing
+                                Width="20"
+                                Height="20"
+                                IsActive="{x:Bind ViewModel.IsGameLaunching, Mode=OneWay}"
+                                Visibility="{x:Bind ViewModel.IsGameLaunching, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <FontIcon
+                                MinWidth="20"
+                                FontSize="{x:Bind ViewModel.LaunchButtonIconSize, Mode=OneWay}"
+                                Foreground="{x:Bind ViewModel.LaunchButtonTextBrush, Mode=OneWay}"
+                                Glyph="{x:Bind ViewModel.LaunchButtonIcon, Mode=OneWay}" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Foreground="{x:Bind ViewModel.LaunchButtonTextBrush, Mode=OneWay}"
+                                Text="{x:Bind ViewModel.LaunchButtonText, Mode=OneWay}" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+            </Grid>
         </Grid>
     </Grid>
 </Page>

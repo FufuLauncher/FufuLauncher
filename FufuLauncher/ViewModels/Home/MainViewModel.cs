@@ -217,7 +217,7 @@ namespace FufuLauncher.ViewModels
 
         public async Task OnPageReturnedAsync()
         {
-            _ = RefreshGameUpdateAsync();
+            _ = RefreshHomeActionsAsync();
             DebugLog.Info("MainViewModel", "[MainViewModel] Page returned, refreshing server config...");
 
             await RefreshSettingsAsync();

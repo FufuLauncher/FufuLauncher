@@ -25,9 +25,9 @@ public partial class MainViewModel
 
     [ObservableProperty] private string _launchButtonText = "LaunchBtn_SelectPath".GetLocalized();
     [ObservableProperty] private bool _isLaunchButtonEnabled = true;
-    [ObservableProperty] private bool _isGameLaunching;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowPredownloadButton))] private bool _isGameLaunching;
 
-    [ObservableProperty] private bool _isGameRunning;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowPredownloadButton))] private bool _isGameRunning;
     private const string UpdateGameGlyph = "\uE896";
 
     [ObservableProperty]

@@ -3,6 +3,8 @@ Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
 
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using FufuLauncher.Helpers;
 using FufuLauncher.Models.GameServer;
 using FufuLauncher.Services.GameServer;
@@ -16,35 +18,41 @@ public partial class MainViewModel
 
     private InstalledGame? _checkedGame;
     private bool _gameNeedsUpdate;
+    private int _predownloadCacheCheck;
     private Task _gameUpdateCheck = Task.CompletedTask;
     private DateTimeOffset? _nextGameUpdateCheck;
     private readonly Dictionary<string, GameUpdateWindow> _homeUpdateWindows = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, GameUpdateWindow> _homePredownloadWindows = new(StringComparer.OrdinalIgnoreCase);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowPredownloadButton))]
+    private Version? _availablePredownload;
+
+    public bool ShowPredownloadButton => AvailablePredownload is not null && !IsGameLaunching && !IsGameRunning;
 
     private InstalledGame? ReadInstalledGame()
     {
-        string path = _gameLauncherService.GetGamePath();
-        if (!Directory.Exists(path)) return null;
-
-        var configuration = App.GetService<GameServerConfigurationService>();
-        var scheme = configuration.TryDetectCurrentScheme(path);
-        return scheme is not null && Version.TryParse(configuration.TryGetGameVersion(path), out var version)
-            ? new InstalledGame(path, scheme, version)
-            : null;
-    }
-
-    public Task RefreshGameUpdateAsync()
-    {
-        InstalledGame? game;
         try
         {
-            game = ReadInstalledGame();
+            string path = _gameLauncherService.GetGamePath();
+            if (!Directory.Exists(path)) return null;
+
+            var configuration = App.GetService<GameServerConfigurationService>();
+            var scheme = configuration.TryDetectCurrentScheme(path);
+            return scheme is not null && SophonBuildClient.ParseGameVersion(configuration.TryGetGameVersion(path)) is { } version
+                ? new InstalledGame(path, scheme, version)
+                : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             DebugLog.Info("MainViewModel.Game", $"Cannot read installed game version: {ex.Message}");
-            game = null;
+            return null;
         }
+    }
 
+    public Task RefreshGameUpdateAsync()
+    {
+        var game = ReadInstalledGame();
         if (game == _checkedGame && DateTimeOffset.UtcNow < _nextGameUpdateCheck)
         {
             return _gameUpdateCheck;
@@ -53,6 +61,7 @@ public partial class MainViewModel
         if (game != _checkedGame)
         {
             _gameNeedsUpdate = false;
+            AvailablePredownload = null;
             if (!IsGameRunning && !IsGameLaunching) UpdateLaunchButtonState();
         }
 
@@ -69,25 +78,62 @@ public partial class MainViewModel
         try
         {
             var client = App.GetService<SophonBuildClient>();
-            var release = await client.GetBranchPayloadAsync(game.Scheme, isPreDownload: false, timeout.Token);
+            var (release, predownload) = await client.GetBranchVersionsAsync(game.Scheme, timeout.Token);
             if (!ReferenceEquals(_checkedGame, game)) return;
 
-            if (!Version.TryParse(release.Tag, out var latest))
+            _gameNeedsUpdate = release > game.Version;
+            if (!IsGameRunning && !IsGameLaunching) UpdateLaunchButtonState();
+
+            if (release != game.Version || predownload is null || predownload <= release)
             {
-                throw new InvalidDataException($"Invalid game release version: {release.Tag}");
+                AvailablePredownload = null;
+                return;
             }
 
-            // Missing version components in config.ini and the release tag both mean zero.
-            static Version Normalize(Version v) => new(v.Major, v.Minor, Math.Max(0, v.Build), Math.Max(0, v.Revision));
-            _gameNeedsUpdate = Normalize(latest) > Normalize(game.Version);
-            if (!IsGameRunning && !IsGameLaunching) UpdateLaunchButtonState();
+            if (predownload != AvailablePredownload) AvailablePredownload = null;
+            _ = CheckPredownloadCacheAsync(game, predownload);
         }
         catch (Exception ex)
         {
             if (!ReferenceEquals(_checkedGame, game)) return;
+            AvailablePredownload = null;
             _nextGameUpdateCheck = DateTimeOffset.UtcNow.AddMinutes(1);
             DebugLog.Info("MainViewModel.Game", $"Game update check failed: {ex.Message}");
         }
+    }
+
+    private async Task CheckPredownloadCacheAsync(InstalledGame game, Version target)
+    {
+        // Checking cached chunks can take time on a slow drive. Keep it off the launch path.
+        int check = ++_predownloadCacheCheck;
+        bool finished = await Task.Run(() => GameUpdateService.IsPredownloadFinished(game.Directory, out var status) &&
+            SophonBuildClient.ParseGameVersion(status?.Tag) == target);
+        if (check == _predownloadCacheCheck && ReferenceEquals(_checkedGame, game))
+            AvailablePredownload = finished ? null : target;
+    }
+
+    private async Task RefreshHomeActionsAsync()
+    {
+        await RefreshGameUpdateAsync();
+        if (_checkedGame is { } game && AvailablePredownload is { } target)
+            await CheckPredownloadCacheAsync(game, target);
+    }
+
+    [RelayCommand]
+    private async Task HomePredownloadAsync()
+    {
+        var game = _checkedGame;
+        var target = AvailablePredownload;
+        if (!ShowPredownloadButton || game is null) return;
+
+        await RefreshHomeActionsAsync();
+        if (game != _checkedGame || target != AvailablePredownload || !ShowPredownloadButton) return;
+        if (game != ReadInstalledGame())
+        {
+            _ = RefreshGameUpdateAsync();
+            return;
+        }
+        OpenHomeGameWindow(game, GameUpdateOperationKind.Predownload);
     }
 
     private async Task<bool> TryOpenHomeGameUpdateAsync()
@@ -105,19 +151,34 @@ public partial class MainViewModel
         if (IsGameLaunching || IsGameRunning) return true;
         if (!_gameNeedsUpdate || _checkedGame is null) return wasUpdate;
 
-        string path = _checkedGame.Directory;
-        if (!_homeUpdateWindows.TryGetValue(path, out var window))
+        OpenHomeGameWindow(_checkedGame, GameUpdateOperationKind.Update);
+        return true;
+    }
+
+    private void OpenHomeGameWindow(InstalledGame game, GameUpdateOperationKind kind)
+    {
+        string path = game.Directory;
+        var windows = kind == GameUpdateOperationKind.Predownload ? _homePredownloadWindows : _homeUpdateWindows;
+        if (!windows.TryGetValue(path, out var window))
         {
-            window = new GameUpdateWindow(path, GameUpdateOperationKind.Update, autoStart: true);
-            _homeUpdateWindows.Add(path, window);
-            window.UpdateCompleted += (_, _) => _ = RefreshGameUpdateAsync();
+            window = new GameUpdateWindow(path, kind, autoStart: true);
+            windows.Add(path, window);
+            var target = AvailablePredownload;
+            window.OperationCompleted += (_, _) =>
+            {
+                if (kind == GameUpdateOperationKind.Predownload && game == _checkedGame && target == AvailablePredownload)
+                {
+                    _predownloadCacheCheck++;
+                    AvailablePredownload = null;
+                }
+                _ = RefreshHomeActionsAsync();
+            };
             window.Closed += (_, _) =>
             {
-                _homeUpdateWindows.Remove(path);
-                _ = RefreshGameUpdateAsync();
+                windows.Remove(path);
+                _ = RefreshHomeActionsAsync();
             };
         }
         window.Activate();
-        return true;
     }
 }
