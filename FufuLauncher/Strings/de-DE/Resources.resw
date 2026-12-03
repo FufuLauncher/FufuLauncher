@@ -7468,6 +7468,9 @@ Fehlermeldung: {0}</value>
   <data name="MiyousheQr_Honkai3" xml:space="preserve">
     <value>Honkai Impact 3rd</value>
   </data>
+  <data name="MiyousheQr_PetitPlanet" xml:space="preserve">
+    <value>Petit Planet</value>
+  </data>
   <data name="MiyousheQr_Passport" xml:space="preserve">
     <value>miHoYo-Pass</value>
   </data>
@@ -7487,7 +7490,7 @@ Fehlermeldung: {0}</value>
     <value>Der QR-Code ist abgelaufen. Bitte auf dem Zielgerät aktualisieren und erneut auswählen.</value>
   </data>
   <data name="MiyousheQr_Unsupported" xml:space="preserve">
-    <value>Dieser QR-Code wird für die miHoYo-Anmeldung nicht unterstützt. Unterstützt werden miHoYo-Pass sowie China-Server-Codes für Genshin Impact, Star Rail, ZZZ und Honkai Impact 3rd.</value>
+    <value>Dieser QR-Code wird für die miHoYo-Anmeldung nicht unterstützt. Unterstützt werden miHoYo-Pass sowie China-Server-Codes für Genshin Impact, Star Rail, ZZZ, Honkai Impact 3rd und Petit Planet.</value>
   </data>
   <data name="MiyousheQr_NotFound" xml:space="preserve">
     <value>Im ausgewählten Bereich wurde kein QR-Code gefunden. Bitte den gesamten QR-Code mit etwas weißem Rand auswählen.</value>

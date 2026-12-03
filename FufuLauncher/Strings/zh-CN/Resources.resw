@@ -7362,6 +7362,9 @@ UIGF v4.x/3.0/2.x</value>
   <data name="MiyousheQr_Honkai3" xml:space="preserve">
     <value>崩坏3</value>
   </data>
+  <data name="MiyousheQr_PetitPlanet" xml:space="preserve">
+    <value>星布谷地</value>
+  </data>
   <data name="MiyousheQr_Passport" xml:space="preserve">
     <value>米哈游通行证</value>
   </data>
@@ -7381,7 +7384,7 @@ UIGF v4.x/3.0/2.x</value>
     <value>二维码已过期，请在目标设备上刷新后重新框选。</value>
   </data>
   <data name="MiyousheQr_Unsupported" xml:space="preserve">
-    <value>这不是支持的米哈游登录二维码。支持通行证及原神、星穹铁道、绝区零、崩坏3国服的登录二维码。</value>
+    <value>这不是支持的米哈游登录二维码。支持米哈游通行证登录码，以及原神、星穹铁道、绝区零、崩坏3和星布谷地的国服登录码。</value>
   </data>
   <data name="MiyousheQr_NotFound" xml:space="preserve">
     <value>选中区域内未识别到二维码，请完整框选二维码并留出四周空白。</value>

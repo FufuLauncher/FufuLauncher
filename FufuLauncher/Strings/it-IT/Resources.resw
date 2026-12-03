@@ -7474,6 +7474,9 @@ Errore: {0}</value>
   <data name="MiyousheQr_Honkai3" xml:space="preserve">
     <value>Honkai Impact 3rd</value>
   </data>
+  <data name="MiyousheQr_PetitPlanet" xml:space="preserve">
+    <value>Petit Planet</value>
+  </data>
   <data name="MiyousheQr_Passport" xml:space="preserve">
     <value>Passaporto miHoYo</value>
   </data>
@@ -7493,7 +7496,7 @@ Errore: {0}</value>
     <value>Questo codice QR è scaduto. Aggiornalo sul dispositivo di destinazione e selezionalo di nuovo.</value>
   </data>
   <data name="MiyousheQr_Unsupported" xml:space="preserve">
-    <value>Codice QR di accesso non supportato. Sono supportati i codici di accesso dell'account miHoYo cinese, Genshin, Star Rail, ZZZ e Honkai Impact 3rd.</value>
+    <value>Codice QR di accesso non supportato. Sono supportati i codici di accesso dell'account miHoYo cinese, Genshin, Star Rail, ZZZ, Honkai Impact 3rd e Petit Planet.</value>
   </data>
   <data name="MiyousheQr_NotFound" xml:space="preserve">
     <value>Nessun codice QR trovato nell'area selezionata. Inquadra l'intero codice lasciando un po' di spazio vuoto intorno.</value>

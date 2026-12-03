@@ -7468,6 +7468,9 @@ UIGF v4.x/3.0/2.x</value>
   <data name="MiyousheQr_Honkai3" xml:space="preserve">
     <value>Honkai Impact 3rd</value>
   </data>
+  <data name="MiyousheQr_PetitPlanet" xml:space="preserve">
+    <value>Petit Planet</value>
+  </data>
   <data name="MiyousheQr_Passport" xml:space="preserve">
     <value>Аккаунт miHoYo</value>
   </data>
@@ -7487,7 +7490,7 @@ UIGF v4.x/3.0/2.x</value>
     <value>Срок действия QR-кода истёк. Обновите его на целевом устройстве и выделите заново.</value>
   </data>
   <data name="MiyousheQr_Unsupported" xml:space="preserve">
-    <value>Этот QR-код входа не поддерживается. Поддерживаются QR-коды аккаунтов miHoYo, а также китайских версий Genshin Impact, Star Rail, ZZZ и Honkai Impact 3rd.</value>
+    <value>Этот QR-код входа не поддерживается. Поддерживаются QR-коды аккаунтов miHoYo, а также китайских версий Genshin Impact, Star Rail, ZZZ, Honkai Impact 3rd и Petit Planet.</value>
   </data>
   <data name="MiyousheQr_NotFound" xml:space="preserve">
     <value>В выделенной области не найден QR-код. Выделите весь QR-код целиком, захватив немного пустого пространства вокруг.</value>
