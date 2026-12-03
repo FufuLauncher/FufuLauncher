@@ -7468,6 +7468,9 @@ Error: {0}</value>
   <data name="MiyousheQr_Honkai3" xml:space="preserve">
     <value>Honkai Impact 3rd</value>
   </data>
+  <data name="MiyousheQr_PetitPlanet" xml:space="preserve">
+    <value>Petit Planet</value>
+  </data>
   <data name="MiyousheQr_Passport" xml:space="preserve">
     <value>Cuenta de miHoYo</value>
   </data>
@@ -7487,7 +7490,7 @@ Error: {0}</value>
     <value>El código QR ha caducado. Actualízalo en el dispositivo de destino y vuelve a seleccionarlo.</value>
   </data>
   <data name="MiyousheQr_Unsupported" xml:space="preserve">
-    <value>Código QR de inicio de sesión no compatible. Solo se admiten códigos de cuenta miHoYo y de los servidores chinos de Genshin Impact, Honkai: Star Rail, Zenless Zone Zero y Honkai Impact 3rd.</value>
+    <value>Código QR de inicio de sesión no compatible. Solo se admiten códigos de cuenta miHoYo y de los servidores chinos de Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd y Petit Planet.</value>
   </data>
   <data name="MiyousheQr_NotFound" xml:space="preserve">
     <value>No se encontró ningún código QR en la zona seleccionada. Selecciona el código completo dejando algo de margen alrededor.</value>

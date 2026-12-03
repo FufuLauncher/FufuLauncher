@@ -7468,6 +7468,9 @@ Bilibili 서버 지원, Miyoushe 로그인 불필요</value>
   <data name="MiyousheQr_Honkai3" xml:space="preserve">
     <value>붕괴3rd</value>
   </data>
+  <data name="MiyousheQr_PetitPlanet" xml:space="preserve">
+    <value>쁘띠플래닛</value>
+  </data>
   <data name="MiyousheQr_Passport" xml:space="preserve">
     <value>miHoYo 통행증</value>
   </data>
@@ -7487,7 +7490,7 @@ Bilibili 서버 지원, Miyoushe 로그인 불필요</value>
     <value>QR 코드가 만료되었습니다. 대상 기기에서 새로고침한 후 다시 선택하세요.</value>
   </data>
   <data name="MiyousheQr_Unsupported" xml:space="preserve">
-    <value>지원되지 않는 로그인 QR 코드입니다. 통행증 및 원신, 스타레일, 젠레스 존 제로, 붕괴3rd 중국 서버 로그인 QR 코드를 지원합니다.</value>
+    <value>지원되지 않는 로그인 QR 코드입니다. 통행증 및 원신, 스타레일, 젠레스 존 제로, 붕괴3rd, 쁘띠플래닛 중국 서버 로그인 QR 코드를 지원합니다.</value>
   </data>
   <data name="MiyousheQr_NotFound" xml:space="preserve">
     <value>선택 영역에서 QR 코드를 인식하지 못했습니다. QR 코드 전체를 주변 여백과 함께 선택하세요.</value>

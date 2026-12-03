@@ -7362,6 +7362,9 @@ Click the button below to open your browser and download manually.</value>
   <data name="MiyousheQr_Honkai3" xml:space="preserve">
     <value>Honkai Impact 3rd</value>
   </data>
+  <data name="MiyousheQr_PetitPlanet" xml:space="preserve">
+    <value>Petit Planet</value>
+  </data>
   <data name="MiyousheQr_Passport" xml:space="preserve">
     <value>miHoYo account</value>
   </data>
@@ -7381,7 +7384,7 @@ Click the button below to open your browser and download manually.</value>
     <value>This QR code expired. Refresh it on the target device and select it again.</value>
   </data>
   <data name="MiyousheQr_Unsupported" xml:space="preserve">
-    <value>Unsupported login QR code. Chinese miHoYo account, Genshin, Star Rail, ZZZ and Honkai Impact 3rd login codes are supported.</value>
+    <value>Unsupported login QR code. Supports miHoYo Passport login codes and China-server login codes for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd and Petit Planet.</value>
   </data>
   <data name="MiyousheQr_NotFound" xml:space="preserve">
     <value>No QR code found. Select the entire code with some blank space around it.</value>

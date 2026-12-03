@@ -7470,6 +7470,9 @@ Bilibili サーバー対応・Miyoushe ログイン不要</value>
   <data name="MiyousheQr_Honkai3" xml:space="preserve">
     <value>崩壊3rd</value>
   </data>
+  <data name="MiyousheQr_PetitPlanet" xml:space="preserve">
+    <value>プチプラネット</value>
+  </data>
   <data name="MiyousheQr_Passport" xml:space="preserve">
     <value>miHoYo通行証</value>
   </data>
@@ -7489,7 +7492,7 @@ Bilibili サーバー対応・Miyoushe ログイン不要</value>
     <value>QRコードの有効期限が切れました。対象のデバイスで更新してから再度範囲選択してください。</value>
   </data>
   <data name="MiyousheQr_Unsupported" xml:space="preserve">
-    <value>サポートされていないmiHoYoログインQRコードです。miHoYo通行証および原神、崩壊：スターレイル、ゼンレスゾーンゼロ、崩壊3rd（中国サーバー）のログインQRコードに対応しています。</value>
+    <value>サポートされていないmiHoYoログインQRコードです。miHoYo通行証および原神、崩壊：スターレイル、ゼンレスゾーンゼロ、崩壊3rd、プチプラネット（中国サーバー）のログインQRコードに対応しています。</value>
   </data>
   <data name="MiyousheQr_NotFound" xml:space="preserve">
     <value>選択範囲内にQRコードが見つかりませんでした。QRコード全体を囲み、周囲に少し余白を残して選択してください。</value>

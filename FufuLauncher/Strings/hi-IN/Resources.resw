@@ -7459,6 +7459,9 @@ Bilibili समर्थित; Miyoushe लॉगिन आवश्यक न�
   <data name="MiyousheQr_Honkai3" xml:space="preserve">
     <value>Honkai Impact 3rd</value>
   </data>
+  <data name="MiyousheQr_PetitPlanet" xml:space="preserve">
+    <value>Petit Planet</value>
+  </data>
   <data name="MiyousheQr_Passport" xml:space="preserve">
     <value>miHoYo खाता</value>
   </data>
@@ -7478,7 +7481,7 @@ Bilibili समर्थित; Miyoushe लॉगिन आवश्यक न�
     <value>यह QR कोड समाप्त हो गया है। इसे लक्षित डिवाइस पर रीफ़्रेश करें और फिर से चुनें।</value>
   </data>
   <data name="MiyousheQr_Unsupported" xml:space="preserve">
-    <value>असमर्थित लॉगिन QR कोड। चीनी miHoYo खाता, Genshin, Star Rail, ZZZ और Honkai Impact 3rd लॉगिन कोड समर्थित हैं।</value>
+    <value>असमर्थित लॉगिन QR कोड। चीनी miHoYo खाता, Genshin, Star Rail, ZZZ, Honkai Impact 3rd और Petit Planet लॉगिन कोड समर्थित हैं।</value>
   </data>
   <data name="MiyousheQr_NotFound" xml:space="preserve">
     <value>कोई QR कोड नहीं मिला। चारों ओर थोड़ी खाली जगह छोड़ते हुए पूरे कोड का चयन करें।</value>

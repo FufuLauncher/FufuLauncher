@@ -20,6 +20,7 @@ internal sealed record MiyousheLoginQr(
         "hkrpg_cn" => "MiyousheQr_StarRail",
         "nap_cn" => "MiyousheQr_Zzz",
         "bh3_cn" => "MiyousheQr_Honkai3",
+        "hyg_cn" => "MiyousheQr_PetitPlanet",
         _ => "MiyousheQr_Passport"
     };
 
@@ -66,7 +67,15 @@ internal sealed record MiyousheLoginQr(
             || !parameters.TryGetValue("app_id", out var appIdText)
             || !int.TryParse(appIdText, out int appId)
             || !parameters.TryGetValue("biz_key", out var biz)) return false;
-        int expectedId = biz switch { "bh3_cn" => 1, "hk4e_cn" => 4, "hkrpg_cn" => 8, "nap_cn" => 12, _ => 0 };
+        int expectedId = biz switch
+        {
+            "bh3_cn" => 1,
+            "hk4e_cn" => 4,
+            "hkrpg_cn" => 8,
+            "nap_cn" => 12,
+            "hyg_cn" => 13,
+            _ => 0
+        };
         if (expectedId == 0 || appId != expectedId) return false;
         qr = new(gameTicket, "", biz, appId, expiry);
         return true;

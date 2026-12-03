@@ -7466,6 +7466,9 @@ UIGF v4.x/3.0/2.x</value>
   <data name="MiyousheQr_Honkai3" xml:space="preserve">
     <value>崩壞3</value>
   </data>
+  <data name="MiyousheQr_PetitPlanet" xml:space="preserve">
+    <value>星布谷地</value>
+  </data>
   <data name="MiyousheQr_Passport" xml:space="preserve">
     <value>米哈遊通行證</value>
   </data>
@@ -7485,7 +7488,7 @@ UIGF v4.x/3.0/2.x</value>
     <value>QR Code 已過期，請在目標裝置上重新整理後重新框選。</value>
   </data>
   <data name="MiyousheQr_Unsupported" xml:space="preserve">
-    <value>這不是支援的米哈遊登入 QR Code。支援通行證及原神、崩壞：星穹鐵道、絕區零、崩壞3 中國大陸服的登入 QR Code。</value>
+    <value>這不是支援的米哈遊登入 QR Code。支援米哈遊通行證的登入 QR Code，以及原神、崩壞：星穹鐵道、絕區零、崩壞3 和星布谷地的中國大陸服登入 QR Code。</value>
   </data>
   <data name="MiyousheQr_NotFound" xml:space="preserve">
     <value>選取區域內未辨識到 QR Code，請完整框選 QR Code 並留出四周空白。</value>
