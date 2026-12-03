@@ -220,7 +220,8 @@ public abstract class GameCheckin
             {
                 AddHeadersToRequest(request);
 
-                var response = await HttpClient.SendAsync(request);
+                using var response = await HttpClient.SendAsync(request);
+                response.EnsureSuccessStatusCode();
                 var responseText = await response.Content.ReadAsStringAsync();
 
                 var result = JsonSerializer.Deserialize<ApiResponse<IsSignData>>(responseText);
@@ -425,7 +426,7 @@ public abstract class GameCheckin
                 isFirstActive = false;
 
             var isData = await IsSignAsync(account.Region, account.GameUid);
-            if (isData == null)
+            if (isData == null || isData is { FirstBind: false, IsSign: null })
             {
                 returnData += "\n" + account.Nickname + "Checkin_GetInfoFailed".GetLocalized();
                 if (!string.IsNullOrEmpty(LastApiError))
@@ -444,7 +445,7 @@ public abstract class GameCheckin
 
             var signDays = isData.TotalSignDay - 1;
 
-            if (isData.IsSign)
+            if (isData.IsSign == true)
             {
                 if (CheckinRewards != null && CheckinRewards.Count > signDays)
                 {

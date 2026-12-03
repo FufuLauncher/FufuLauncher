@@ -13,6 +13,8 @@ public class UnifiedCheckinResult
     private IEnumerable<CheckinTypeResult> ExecutedResults =>
         new[] { GameResult, CommunityResult, CloudGameResult }.Where(r => r.Executed);
 
+    public bool HasNewCheckinResults => ExecutedResults.Any(r => !r.Success || r.SuccessCount > 0 || r.FailCount > 0);
+
     public bool OverallSuccess
     {
         get

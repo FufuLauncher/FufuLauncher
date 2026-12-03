@@ -50,7 +50,8 @@ public sealed record MiyousheRoleCheckinResult(
     bool? Success,
     string Message,
     int SignDays = 0,
-    string RewardItem = "")
+    string RewardItem = "",
+    bool NewlySigned = false)
 {
     public static string GetFailureSummary(IEnumerable<MiyousheRoleCheckinResult> results) =>
         string.Join("; ", results.Where(r => r.Success == false)

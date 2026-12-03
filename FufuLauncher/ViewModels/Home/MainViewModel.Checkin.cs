@@ -112,15 +112,17 @@ public partial class MainViewModel
     {
         if (_hasAttemptedAutoCheckin || accountId == null) return;
         var enabled = await _localSettingsService.ReadSettingAsync("IsAutoCheckinEnabled");
-        if (version != _checkinStatusVersion ||
+        if (_hasAttemptedAutoCheckin || version != _checkinStatusVersion ||
             App.GetService<AccountManager>().ActiveAccountId != accountId ||
             !bool.TryParse(enabled?.ToString(), out bool isEnabled) || !isEnabled) return;
 
         _hasAttemptedAutoCheckin = true;
-        await ExecuteCheckinAsync();
+        await ExecuteCheckinAsync(automatic: true);
     }
 
-    private async Task ExecuteCheckinAsync()
+    private Task ExecuteCheckinAsync() => ExecuteCheckinAsync(automatic: false);
+
+    private async Task ExecuteCheckinAsync(bool automatic)
     {
         IsCheckinButtonEnabled = false;
         CheckinButtonText = "Checkin_CheckingIn".GetLocalized();
@@ -140,6 +142,7 @@ public partial class MainViewModel
             });
 
             var unifiedResult = await _unifiedCheckinService.ExecuteAllCheckinsAsync(progress);
+            if (automatic && !unifiedResult.HasNewCheckinResults) return;
 
             CheckinStatusText = unifiedResult.OverallSuccess
                 ? "Checkin_Complete".GetLocalized()
@@ -166,8 +169,11 @@ public partial class MainViewModel
         }
         finally
         {
-            await Task.Delay(2000);
-            await LoadCheckinStatusAsync();
+            if (!automatic)
+            {
+                await Task.Delay(2000);
+                await LoadCheckinStatusAsync();
+            }
         }
     }
 

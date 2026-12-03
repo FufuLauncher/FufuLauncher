@@ -54,6 +54,20 @@ public class CommunityCheckinService : ICommunityCheckinService
         try
         {
             var identity = await _accountIdentityService.BuildAsync(account.ConfigPath);
+            var status = await GetSignInStatusAsync(identity.Cookies);
+            if (status.IsSigned == true)
+            {
+                result.SkippedCount = 1;
+                return result;
+            }
+
+            if (status.IsSigned == null)
+            {
+                result.FailCount = 1;
+                result.Message = status.Error ?? "Checkin_GetStatusFailed".GetLocalized();
+                return result;
+            }
+
             string? stoken = identity.Stoken;
             string mid = identity.Mid;
             if (string.IsNullOrWhiteSpace(stoken) || string.IsNullOrWhiteSpace(mid))
@@ -70,7 +84,7 @@ public class CommunityCheckinService : ICommunityCheckinService
 
             var (code, message, _) = response;
             if (code is int retcode && MiyousheCheckinGame.IsLoginExpired(retcode) &&
-                await IsAlreadySignedAsync(identity.Cookies))
+                (await GetSignInStatusAsync(identity.Cookies)).IsSigned == true)
                 code = AlreadySignedCode;
 
             result.Success = code == 0;
@@ -101,7 +115,8 @@ public class CommunityCheckinService : ICommunityCheckinService
     private static string FormatSignFailure(int code, string? message) =>
         $"[{code}] {message}".TrimEnd();
 
-    private async Task<bool> IsAlreadySignedAsync(IReadOnlyDictionary<string, string> cookies)
+    private async Task<(bool? IsSigned, string? Error)> GetSignInStatusAsync(
+        IReadOnlyDictionary<string, string> cookies)
     {
         var pairs = new List<string>();
         foreach (var name in new[] { "ltuid", "ltoken", "account_id", "cookie_token" })
@@ -111,7 +126,7 @@ public class CommunityCheckinService : ICommunityCheckinService
             if (!string.IsNullOrEmpty(value)) pairs.Add($"{name}={value}");
         }
 
-        if (pairs.Count == 0) return false;
+        if (pairs.Count == 0) return (null, "CheckinCommunity_LoginRequired".GetLocalized());
 
         try
         {
@@ -122,20 +137,33 @@ public class CommunityCheckinService : ICommunityCheckinService
             request.Headers.Add(HeaderNames.RpcClientType, ClientTypes.Web);
             request.Headers.Add(HeaderNames.Cookie, string.Join("; ", pairs));
             using var response = await _httpClient.SendAsync(request);
-            if (!response.IsSuccessStatusCode) return false;
+            if (!response.IsSuccessStatusCode) return (null, null);
 
             using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
             var root = json.RootElement;
-            return root.ValueKind == JsonValueKind.Object &&
-                   root.TryGetProperty("retcode", out var retcode) && retcode.ValueKind == JsonValueKind.Number &&
-                   retcode.TryGetInt32(out var code) && code == 0 &&
-                   root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object &&
-                   data.TryGetProperty("is_signed", out var signed) && signed.ValueKind == JsonValueKind.True;
+            if (root.ValueKind != JsonValueKind.Object ||
+                !root.TryGetProperty("retcode", out var retcode) || retcode.ValueKind != JsonValueKind.Number ||
+                !retcode.TryGetInt32(out var code))
+                return (null, null);
+
+            if (MiyousheCheckinGame.IsLoginExpired(code))
+                return (null, "CheckinCommunity_LoginRequired".GetLocalized());
+
+            if (code != 0 || !root.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Object ||
+                !data.TryGetProperty("is_signed", out var signed))
+                return (null, null);
+
+            return signed.ValueKind switch
+            {
+                JsonValueKind.True => (true, null),
+                JsonValueKind.False => (false, null),
+                _ => (null, null)
+            };
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
             DebugLog.Info(nameof(CommunityCheckinService), $"Unable to read community check-in status: {ex.Message}");
-            return false;
+            return (null, null);
         }
     }
 

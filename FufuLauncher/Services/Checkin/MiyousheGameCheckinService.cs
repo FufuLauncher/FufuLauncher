@@ -132,14 +132,17 @@ public sealed class MiyousheGameCheckinService : IDisposable
             return new(game.GameBiz, game.LocalizedName, role.GameUid, false,
                 "Checkin_FirstBindWarning".GetLocalized());
 
-        bool alreadySigned = status.Data.IsSign;
+        if (status.Data.IsSign is not bool alreadySigned)
+            return new(game.GameBiz, game.LocalizedName, role.GameUid, false, "Checkin_GetStatusFailed".GetLocalized());
+
         if (!alreadySigned)
         {
             string body =
                 JsonSerializer.Serialize(new { act_id = game.ActId, region = role.Region, uid = role.GameUid });
             var sign = await RequestAsync<SignResponseData>(session, pacer,
                 $"{game.ApiBase}{ApiEndpoints.GameCheckinSignPath}", game, body);
-            if (sign.RetCode != 0)
+            alreadySigned = sign.RetCode == -5003;
+            if (sign.RetCode != 0 && !alreadySigned)
                 return new(game.GameBiz, game.LocalizedName, role.GameUid, false, sign.Message);
             if (sign.RetCode == 0 && sign.Data is { Success: not 0 })
                 return new(game.GameBiz, game.LocalizedName, role.GameUid, false,
@@ -149,17 +152,20 @@ public sealed class MiyousheGameCheckinService : IDisposable
             status = await RequestAsync<IsSignData>(session, pacer, infoUrl, game);
             if (status.RetCode != 0 || status.Data == null)
                 return new(game.GameBiz, game.LocalizedName, role.GameUid, false, status.Message);
-            if (!status.Data.IsSign)
+            if (status.Data.IsSign != true)
                 return new(game.GameBiz, game.LocalizedName, role.GameUid, false,
                     "Checkin_SignNotConfirmed".GetLocalized());
         }
 
         int days = status.Data.TotalSignDay;
         string rewardItem = "";
-        var rewards = await RequestAsync<CheckinRewardsData>(session, pacer,
-            $"{game.ApiBase}{ApiEndpoints.GameCheckinHomePath}?lang=zh-cn&act_id={game.ActId}", game);
-        if (rewards.RetCode == 0 && rewards.Data?.Awards is { } awards && days > 0 && days <= awards.Count)
-            rewardItem = Tools.GetItem(awards[days - 1]);
+        if (!alreadySigned)
+        {
+            var rewards = await RequestAsync<CheckinRewardsData>(session, pacer,
+                $"{game.ApiBase}{ApiEndpoints.GameCheckinHomePath}?lang=zh-cn&act_id={game.ActId}", game);
+            if (rewards.RetCode == 0 && rewards.Data?.Awards is { } awards && days > 0 && days <= awards.Count)
+                rewardItem = Tools.GetItem(awards[days - 1]);
+        }
 
         string message = alreadySigned
             ? "Checkin_AlreadySignedToday".GetLocalized()
@@ -167,7 +173,8 @@ public sealed class MiyousheGameCheckinService : IDisposable
         message += $" | {string.Format("Checkin_SignedDays".GetLocalized(), days)}";
         if (rewardItem.Length > 0)
             message += $" | {string.Format("Checkin_RewardIs".GetLocalized(), rewardItem)}";
-        return new(game.GameBiz, game.LocalizedName, role.GameUid, true, message, days, rewardItem);
+        return new(game.GameBiz, game.LocalizedName, role.GameUid, true, message, days, rewardItem,
+            NewlySigned: !alreadySigned);
     }
 
     private async Task<CheckinResponse<T>> RequestAsync<T>(CheckinSession session, MiyousheRequestPacer pacer,

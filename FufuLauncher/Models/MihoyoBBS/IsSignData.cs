@@ -24,7 +24,7 @@ public class IsSignData
     }
 
     [JsonPropertyName("is_sign")]
-    public bool IsSign
+    public bool? IsSign
     {
         get;
         set;

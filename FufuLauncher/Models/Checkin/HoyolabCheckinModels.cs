@@ -212,7 +212,7 @@ namespace FufuLauncher.Models
         }
 
         [JsonPropertyName("is_sign")]
-        public bool IsSign
+        public bool? IsSign
         {
             get;
             set;
@@ -271,6 +271,8 @@ namespace FufuLauncher.Models
 
     public class HoyolabSignResult
     {
+        internal int NewlySignedCount { get; set; }
+
         public bool Success
         {
             get;
