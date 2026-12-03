@@ -21,6 +21,7 @@ public class UnifiedCheckinService : IUnifiedCheckinService
     private readonly AccountManager _accountManager;
     private readonly IHoyolabRoleResolverService _hoyolabRoleResolverService;
     private readonly MiyousheGameCheckinService _miyousheGameCheckinService;
+    private readonly SemaphoreSlim _executionGate = new(1);
 
     public UnifiedCheckinService(
         ILocalSettingsService localSettingsService,
@@ -41,6 +42,19 @@ public class UnifiedCheckinService : IUnifiedCheckinService
     }
 
     public async Task<UnifiedCheckinResult> ExecuteAllCheckinsAsync(IProgress<string>? progress = null)
+    {
+        await _executionGate.WaitAsync();
+        try
+        {
+            return await ExecuteAllCoreAsync(progress);
+        }
+        finally
+        {
+            _executionGate.Release();
+        }
+    }
+
+    private async Task<UnifiedCheckinResult> ExecuteAllCoreAsync(IProgress<string>? progress)
     {
         var result = new UnifiedCheckinResult();
 
@@ -184,6 +198,7 @@ public class UnifiedCheckinService : IUnifiedCheckinService
                         bool isOs = account.ConfigPath.StartsWith("os_");
                         string signResult;
                         bool success;
+                        bool newlySigned = false;
 
                         if (isOs)
                         {
@@ -201,6 +216,7 @@ public class UnifiedCheckinService : IUnifiedCheckinService
                                 var osSignResult = await os.SignAccountWithResultAsync(account.Cookie, disabledUids);
                                 signResult = osSignResult.Message;
                                 success = osSignResult.Success;
+                                newlySigned = osSignResult.NewlySignedCount > 0;
                                 result.GameSignDays = HoyolabCheckinService.LastSignDays.ToString();
                                 result.GameRewardItem = HoyolabCheckinService.LastRewardItem;
                             }
@@ -211,7 +227,7 @@ public class UnifiedCheckinService : IUnifiedCheckinService
                                 () => RefreshCheckinCookieAsync(account), progress, enabledGames);
                             success = roleResults.All(r => r.Success != false);
                             if (!success) result.GameResult.FailCount++;
-                            else if (roleResults.Any(r => r.Success == true)) result.GameResult.SuccessCount++;
+                            else if (roleResults.Any(r => r.NewlySigned)) result.GameResult.SuccessCount++;
                             else result.GameResult.SkippedCount++;
                             result.AccountResults.Add(new AccountCheckinDetail
                             {
@@ -234,8 +250,9 @@ public class UnifiedCheckinService : IUnifiedCheckinService
                             continue;
                         }
 
-                        if (success) result.GameResult.SuccessCount++;
-                        else result.GameResult.FailCount++;
+                        if (!success) result.GameResult.FailCount++;
+                        else if (newlySigned) result.GameResult.SuccessCount++;
+                        else result.GameResult.SkippedCount++;
 
                         result.AccountResults.Add(new AccountCheckinDetail
                         {

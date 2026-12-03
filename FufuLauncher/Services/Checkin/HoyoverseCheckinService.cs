@@ -104,9 +104,9 @@ public class HoyoverseCheckinService : IHoyoverseCheckinService
             await os.InitializeAsync(cookieStr, rolesResult.Roles.Select(ToOsAccountItem).ToList());
 
             var isData = await os.IsSignAsync(role.region, role.game_uid);
-            if (isData == null)
+            if (isData?.IsSign == null)
                 return ("Checkin_GetStatusFailed".GetLocalized(), HoyolabCheckinService.LastApiError);
-            return (isData.IsSign ? "Checkin_SignedToday".GetLocalized() : "Checkin_UnsignedToday".GetLocalized(),
+            return (isData.IsSign == true ? "Checkin_SignedToday".GetLocalized() : "Checkin_UnsignedToday".GetLocalized(),
                 $"HoYoLAB: {role.nickname}");
         }
 
@@ -121,7 +121,7 @@ public class HoyoverseCheckinService : IHoyoverseCheckinService
         if (cnAccount == null)
             return ("Checkin_NotDetectedAccount".GetLocalized(), "Checkin_NoBoundAccount".GetLocalized());
         var isSignData = await genshin.IsSignAsync(cnAccount.Region, cnAccount.GameUid, false);
-        if (isSignData == null)
+        if (isSignData?.IsSign == null)
             return ("Checkin_GetStatusFailed".GetLocalized(), GameCheckin.LastApiError);
         return (
             isSignData.IsSign == true ? "Checkin_SignedToday".GetLocalized() : "Checkin_UnsignedToday".GetLocalized(),

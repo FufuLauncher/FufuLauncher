@@ -288,7 +288,8 @@ public class HoyolabCheckinService
             var url = $"{BaseApi}{ApiEndpoints.OverseaSignInfoPath}?{query}";
             using var req = new HttpRequestMessage(HttpMethod.Get, url);
             AddHeaders(req);
-            var resp = await _httpClient.SendAsync(req);
+            using var resp = await _httpClient.SendAsync(req);
+            resp.EnsureSuccessStatusCode();
             var text = await resp.Content.ReadAsStringAsync();
             var result = JsonSerializer.Deserialize<OsApiResponse<OsIsSignData>>(text);
             if (result != null && result.RetCode == 0 && result.Data != null)
@@ -380,7 +381,7 @@ public class HoyolabCheckinService
             await Task.Delay(new Random().Next(2000, 8000));
 
             var isData = await IsSignAsync(account.Region, account.GameUid);
-            if (isData == null)
+            if (isData == null || isData is { FirstBind: false, IsSign: null })
             {
                 message += "\n" + account.Nickname + "Checkin_GetInfoFailed".GetLocalized();
                 if (!string.IsNullOrEmpty(LastApiError))
@@ -398,7 +399,7 @@ public class HoyolabCheckinService
 
             var signDays = isData.TotalSignDay;
 
-            if (isData.IsSign)
+            if (isData.IsSign == true)
             {
                 message += "\n" + account.Nickname + "Checkin_AlreadySignedToday".GetLocalized();
                 var idx = signDays - 1;
@@ -439,6 +440,7 @@ public class HoyolabCheckinService
 
                 if (data.RetCode == 0 && data.Data?.Code == "ok")
                 {
+                    signResult.NewlySignedCount++;
                     signDays++;
                     message += "\n" + account.Nickname + "Checkin_SignSuccess".GetLocalized();
                 }
