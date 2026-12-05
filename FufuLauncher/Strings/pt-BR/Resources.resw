@@ -7573,6 +7573,9 @@ Erro: {0}</value>
   <data name="Checkin_Game_nxx_cn" xml:space="preserve">
     <value>Tears of Themis</value>
   </data>
+  <data name="Checkin_Game_hyg_cn" xml:space="preserve">
+    <value>Petit Planet</value>
+  </data>
   <data name="Checkin_RequestTooFrequent" xml:space="preserve">
     <value>Requisições muito frequentes. Tente novamente mais tarde.</value>
   </data>
