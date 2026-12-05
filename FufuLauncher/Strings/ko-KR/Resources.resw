@@ -7573,6 +7573,9 @@ Bilibili 서버 지원, Miyoushe 로그인 불필요</value>
   <data name="Checkin_Game_nxx_cn" xml:space="preserve">
     <value>미정사건부</value>
   </data>
+  <data name="Checkin_Game_hyg_cn" xml:space="preserve">
+    <value>쁘띠플래닛</value>
+  </data>
   <data name="Checkin_RequestTooFrequent" xml:space="preserve">
     <value>요청이 너무 빈번합니다. 잠시 후 다시 시도하세요</value>
   </data>

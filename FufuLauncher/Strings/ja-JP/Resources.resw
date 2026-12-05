@@ -7575,6 +7575,9 @@ Bilibili サーバー対応・Miyoushe ログイン不要</value>
   <data name="Checkin_Game_nxx_cn" xml:space="preserve">
     <value>未定事件簿</value>
   </data>
+  <data name="Checkin_Game_hyg_cn" xml:space="preserve">
+    <value>プチプラネット</value>
+  </data>
   <data name="Checkin_RequestTooFrequent" xml:space="preserve">
     <value>リクエストが頻繁すぎます。しばらく待ってから再試行してください</value>
   </data>

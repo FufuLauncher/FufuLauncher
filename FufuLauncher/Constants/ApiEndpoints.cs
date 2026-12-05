@@ -553,6 +553,7 @@ namespace FufuLauncher.Constants
         public const string LunaResignInfoUrl = LunaEventApiBase + "/resign_info";
         public const string LunaResignUrl = LunaEventApiBase + "/resign";
         public const string LunaZzzEventApiBase = ActNapApiBase + "/event/luna/zzz";
+        public const string LunaHygEventApiBase = LunaEventApiBase + "/hyg";
         public const string GameCheckinInfoPath = "/info";
         public const string GameCheckinSignPath = "/sign";
         public const string GameCheckinHomePath = "/home";

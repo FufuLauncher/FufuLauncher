@@ -37,7 +37,9 @@ public sealed record MiyousheCheckinGame(
         new("bh2_cn", "崩坏学园2", "e202203291431091", LunaApi,
             ApiEndpoints.WebstaticSigninBh2Url),
         new("nxx_cn", "未定事件簿", "e202202251749321", LunaApi,
-            ApiEndpoints.WebstaticSigninNxxUrl)
+            ApiEndpoints.WebstaticSigninNxxUrl),
+        new("hyg_cn", "星布谷地", "e202611241658231", ApiEndpoints.LunaHygEventApiBase,
+            ApiEndpoints.ActMihoyoBase + "/", "hyg")
     ];
 
     public static bool IsLoginExpired(int retCode) => retCode is -100 or 10001;
