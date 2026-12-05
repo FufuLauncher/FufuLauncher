@@ -82,21 +82,6 @@ public sealed partial class CloudSyncWindow : Window
         window.Activate();
     }
 
-    internal static void ShowFromSidebar()
-    {
-        var window = GetOrCreateWindow();
-        if (window._closed) return;
-
-        if (window.AppWindow?.Presenter is OverlappedPresenter presenter &&
-            presenter.State == OverlappedPresenterState.Minimized)
-        {
-            presenter.Restore();
-        }
-
-        window.Activate();
-        window.SetForegroundWindow();
-    }
-
     public CloudSyncWindow() : this(
         App.GetService<ICloudSyncService>(),
         App.GetService<IHutaoCloudService>(),

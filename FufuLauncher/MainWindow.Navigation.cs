@@ -215,21 +215,6 @@ public sealed partial class MainWindow
         }
     }
 
-    private const string CloudStorageNavTag = "CloudStorageWindow";
-
-    private void NavigationView_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
-    {
-        if (args.InvokedItemContainer is NavigationViewItem invokedItem &&
-            invokedItem.Tag?.ToString() == CloudStorageNavTag)
-        {
-            dispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
-            {
-                if (_isExit) return;
-                Views.CloudSyncWindow.ShowFromSidebar();
-            });
-        }
-    }
-
     private void NavigationView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
         RefreshAccountMenu();
@@ -565,7 +550,6 @@ public sealed partial class MainWindow
         var configs = new List<NavItemConfig>();
         foreach (var item in GetAllNavItems())
         {
-            // Tags also identify buttons that open a separate window, such as Cloud Storage.
             var key = item.Tag as string ?? item.Name;
             if (string.IsNullOrWhiteSpace(key)) continue;
 
