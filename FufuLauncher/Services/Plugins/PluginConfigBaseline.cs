@@ -18,7 +18,7 @@ internal sealed class PluginConfigBaseline
     private static readonly byte[] Magic = [(byte)'F', (byte)'C', (byte)'L', (byte)'B'];
 
     private static readonly Regex BuildDatePattern =
-        new(@"(\d{1,2})\s*月\s*(\d{1,2})\s*号\s*构建版本", RegexOptions.Compiled);
+        new(@"(\d{1,2})\s*月\s*(\d{1,2})\s*[号日]\s*构建版本", RegexOptions.Compiled);
 
     public string SourceUrl
     {
