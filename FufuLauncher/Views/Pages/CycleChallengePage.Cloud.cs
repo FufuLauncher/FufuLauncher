@@ -14,18 +14,6 @@ public sealed partial class CycleChallengePage
 {
     private const string ChallengeArchiveDataType = "challenge";
 
-    private async void OnCloudArchiveManageClick(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            await ShowCloudChallengeManagerDialogAsync();
-        }
-        catch (Exception ex)
-        {
-            DebugLog.Info("CycleChallengePage", $"[CloudSync] Failed to open challenge cloud dialog: {ex.Message}");
-        }
-    }
-
     private async Task ShowCloudChallengeManagerDialogAsync()
     {
         var cloudSync = App.GetService<ICloudSyncService>();

@@ -18,59 +18,6 @@ namespace FufuLauncher.Views;
 
 public sealed partial class AchievementWindow
 {
-    private async void OnCloudArchiveManageClick(object sender, RoutedEventArgs e)
-    {
-        var cloudSync = App.GetService<ICloudSyncService>();
-        if (!cloudSync.IsLoggedIn)
-        {
-            var loginPrompt = new ContentDialog
-            {
-                Title = "CloudSync_NotSignedInDialogTitle".GetLocalized(),
-                Content = "CloudSync_AchievementNotSignedInMsg".GetLocalized(),
-                PrimaryButtonText = "CloudSync_OpenCenterBtn".GetLocalized(),
-                CloseButtonText = "CloudSync_CancelBtn".GetLocalized(),
-                DefaultButton = ContentDialogButton.Primary,
-                XamlRoot = Content.XamlRoot
-            };
-            if (await loginPrompt.ShowAsync() == ContentDialogResult.Primary)
-            {
-                CloudSyncWindow.ShowOrActivate("Account");
-            }
-
-            return;
-        }
-
-        if (_isBatchProcessing)
-        {
-            await ShowDialogAsync("CloudSync_HintTitle".GetLocalized(), "CloudSync_BusyWaitMsg".GetLocalized());
-            return;
-        }
-
-        await cloudSync.EnsureAuthenticatedAsync();
-        await cloudSync.GetAccountStatusAsync();
-
-        if (cloudSync.IsLocked)
-        {
-            var lockDialog = new ContentDialog
-            {
-                Title = "CloudSync_LockedBannerTitle".GetLocalized(),
-                Content = "CloudSync_ErrLocked".GetLocalized(),
-                PrimaryButtonText = "CloudSync_GotoUnlockBtn".GetLocalized(),
-                CloseButtonText = "CloudSync_CloseBtn".GetLocalized(),
-                DefaultButton = ContentDialogButton.Primary,
-                XamlRoot = Content.XamlRoot
-            };
-            if (await lockDialog.ShowAsync() == ContentDialogResult.Primary)
-            {
-                CloudSyncWindow.ShowOrActivate("Account");
-            }
-
-            return;
-        }
-
-        await ShowCloudUiafManagerDialogAsync(cloudSync);
-    }
-
     private async Task ShowCloudUiafManagerDialogAsync(ICloudSyncService cloudSync)
     {
         var defaultSlot = cloudSync.SuggestValidSlot(CurrentProfileName, "achievements");
@@ -537,7 +484,7 @@ public sealed partial class AchievementWindow
         var currentTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var appVersion = !string.IsNullOrWhiteSpace(AppVersionHelper.NumericVersion)
             ? AppVersionHelper.NumericVersion
-            : "1.7.2.5";
+            : "1.7.2.6";
         if (appVersion.Length > 64) appVersion = appVersion[..64];
 
         var list = new List<UiafItem>();

@@ -15,65 +15,6 @@ namespace FufuLauncher.Views;
 
 public sealed partial class GachaAnalysisWindow
 {
-    private async void OnCloudArchiveManageClick(object sender, RoutedEventArgs e)
-    {
-        var cloudSync = App.GetService<ICloudSyncService>();
-        if (!cloudSync.IsLoggedIn)
-        {
-            var loginPrompt = new ContentDialog
-            {
-                Title = "CloudSync_NotSignedInDialogTitle".GetLocalized(),
-                Content = "CloudSync_GachaNotSignedInMsg".GetLocalized(),
-                PrimaryButtonText = "CloudSync_OpenCenterBtn".GetLocalized(),
-                CloseButtonText = "CloudSync_CancelBtn".GetLocalized(),
-                DefaultButton = ContentDialogButton.Primary,
-                XamlRoot = Content.XamlRoot
-            };
-            if (await loginPrompt.ShowAsync() == ContentDialogResult.Primary)
-            {
-                CloudSyncWindow.ShowOrActivate("Account");
-            }
-
-            return;
-        }
-
-        if (ViewModel.IsFetching)
-        {
-            await new ContentDialog
-            {
-                Title = "CloudSync_HintTitle".GetLocalized(),
-                Content = "CloudSync_BusyWaitMsg".GetLocalized(),
-                CloseButtonText = "CloudSync_CloseBtn".GetLocalized(),
-                XamlRoot = Content.XamlRoot
-            }.ShowAsync();
-            return;
-        }
-
-        await cloudSync.EnsureAuthenticatedAsync();
-        await cloudSync.GetAccountStatusAsync();
-
-        if (cloudSync.IsLocked)
-        {
-            var lockDialog = new ContentDialog
-            {
-                Title = "CloudSync_LockedBannerTitle".GetLocalized(),
-                Content = "CloudSync_ErrLocked".GetLocalized(),
-                PrimaryButtonText = "CloudSync_GotoUnlockBtn".GetLocalized(),
-                CloseButtonText = "CloudSync_CloseBtn".GetLocalized(),
-                DefaultButton = ContentDialogButton.Primary,
-                XamlRoot = Content.XamlRoot
-            };
-            if (await lockDialog.ShowAsync() == ContentDialogResult.Primary)
-            {
-                CloudSyncWindow.ShowOrActivate("Account");
-            }
-
-            return;
-        }
-
-        await ShowCloudGachaManagerDialogAsync(cloudSync);
-    }
-
     private sealed class GachaUploadSourceOption
     {
         public string Label
