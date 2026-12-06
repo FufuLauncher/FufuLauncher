@@ -183,8 +183,8 @@ internal static class PluginConfigRepair
             baselineSections.TryAdd(section.Name, section);
         }
 
-        var output = new List<string>(liveLines.Count + 16);
-        output.AddRange(liveDocument.PrefixLines);
+        var repairedSections = new List<(string Name, List<string> Lines, bool IsAdded)>(
+            liveDocument.Sections.Count + 4);
 
         foreach (var section in liveDocument.Sections)
         {
@@ -236,28 +236,60 @@ internal static class PluginConfigRepair
                 kept.InsertRange(insertAt, additions);
             }
 
-            output.AddRange(kept);
+            repairedSections.Add((section.Name, kept, false));
         }
 
         var liveSectionNames = new HashSet<string>(liveDocument.Sections.Select(section => section.Name),
             StringComparer.OrdinalIgnoreCase);
 
-        foreach (var section in baselineDocument.Sections)
+        for (var baselineIndex = 0; baselineIndex < baselineDocument.Sections.Count; baselineIndex++)
         {
+            var section = baselineDocument.Sections[baselineIndex];
             if (liveSectionNames.Contains(section.Name))
             {
                 continue;
             }
 
-            if (output.Count > 0 && !string.IsNullOrWhiteSpace(output[^1]))
+            // 按基准中的相对顺序插入首个后续已存在段落之前，避免普通配置落入 [DEV] 之后被界面隐藏
+            var targetIndex = FindInsertionIndex(repairedSections, baselineDocument.Sections, baselineIndex);
+            repairedSections.Insert(targetIndex, (section.Name, [.. section.Lines], true));
+            summary.AddedSections++;
+        }
+
+        var output = new List<string>(liveLines.Count + 16);
+        output.AddRange(liveDocument.PrefixLines);
+
+        for (var index = 0; index < repairedSections.Count; index++)
+        {
+            var (_, lines, isAdded) = repairedSections[index];
+            if ((index > 0 || isAdded) && output.Count > 0 && !string.IsNullOrWhiteSpace(output[^1]) &&
+                lines.Count > 0 && !string.IsNullOrWhiteSpace(lines[0]))
             {
                 output.Add(string.Empty);
             }
 
-            output.AddRange(section.Lines);
-            summary.AddedSections++;
+            output.AddRange(lines);
         }
 
         return output;
+    }
+
+    private static int FindInsertionIndex(
+        List<(string Name, List<string> Lines, bool IsAdded)> repairedSections,
+        IReadOnlyList<PluginConfigSection> baselineSections,
+        int missingBaselineIndex)
+    {
+        for (var nextIndex = missingBaselineIndex + 1; nextIndex < baselineSections.Count; nextIndex++)
+        {
+            var nextName = baselineSections[nextIndex].Name;
+            var existingIndex = repairedSections.FindIndex(section =>
+                string.Equals(section.Name, nextName, StringComparison.OrdinalIgnoreCase));
+            if (existingIndex >= 0)
+            {
+                return existingIndex;
+            }
+        }
+
+        return repairedSections.Count;
     }
 }
