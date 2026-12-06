@@ -192,7 +192,7 @@ internal static class PluginConfigRepair
 
         // 按基准的普通区 / [DEV] / DEV 区严格分区，防止普通配置落在 [DEV] 之后被界面隐藏
         var ordinarySections = new List<RepairedSection>(liveDocument.Sections.Count + 4);
-        RepairedSection? devSection = null;
+        var devSections = new List<RepairedSection>();
         var devZoneSections = new List<RepairedSection>();
 
         foreach (var section in liveDocument.Sections)
@@ -249,7 +249,7 @@ internal static class PluginConfigRepair
             var repaired = new RepairedSection(section.Name, baselineIndex, kept, false);
             if (devBaselineIndex >= 0 && baselineIndex == devBaselineIndex)
             {
-                devSection = repaired;
+                devSections.Add(repaired);
             }
             else if (devBaselineIndex >= 0 && baselineIndex > devBaselineIndex)
             {
@@ -276,7 +276,7 @@ internal static class PluginConfigRepair
             var repaired = new RepairedSection(section.Name, baselineIndex, [.. section.Lines], true);
             if (devBaselineIndex >= 0 && baselineIndex == devBaselineIndex)
             {
-                devSection = repaired;
+                devSections.Add(repaired);
             }
             else if (devBaselineIndex >= 0 && baselineIndex > devBaselineIndex)
             {
@@ -295,12 +295,9 @@ internal static class PluginConfigRepair
         }
 
         var orderedSections = new List<RepairedSection>(
-            ordinarySections.Count + devZoneSections.Count + (devSection != null ? 1 : 0));
+            ordinarySections.Count + devSections.Count + devZoneSections.Count);
         orderedSections.AddRange(ordinarySections);
-        if (devSection != null)
-        {
-            orderedSections.Add(devSection);
-        }
+        orderedSections.AddRange(devSections);
 
         orderedSections.AddRange(devZoneSections);
 
