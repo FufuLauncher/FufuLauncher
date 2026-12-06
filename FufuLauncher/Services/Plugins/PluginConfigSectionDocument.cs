@@ -177,23 +177,33 @@ internal static class PluginConfigRepair
         var baselineDocument = PluginConfigDocument.Parse(PluginConfigBaseline.SplitLines(baseline.Content));
         var liveDocument = PluginConfigDocument.Parse(liveLines);
 
-        var baselineSections = new Dictionary<string, PluginConfigSection>(StringComparer.OrdinalIgnoreCase);
-        foreach (var section in baselineDocument.Sections)
+        var baselineSections = new Dictionary<string, (PluginConfigSection Section, int Index)>(
+            StringComparer.OrdinalIgnoreCase);
+        var devBaselineIndex = -1;
+        for (var index = 0; index < baselineDocument.Sections.Count; index++)
         {
-            baselineSections.TryAdd(section.Name, section);
+            var section = baselineDocument.Sections[index];
+            baselineSections.TryAdd(section.Name, (section, index));
+            if (devBaselineIndex < 0 && string.Equals(section.Name, "DEV", StringComparison.OrdinalIgnoreCase))
+            {
+                devBaselineIndex = index;
+            }
         }
 
-        var output = new List<string>(liveLines.Count + 16);
-        output.AddRange(liveDocument.PrefixLines);
+        // 按基准的普通区 / [DEV] / DEV 区严格分区，防止普通配置落在 [DEV] 之后被界面隐藏
+        var ordinarySections = new List<RepairedSection>(liveDocument.Sections.Count + 4);
+        var devSections = new List<RepairedSection>();
+        var devZoneSections = new List<RepairedSection>();
 
         foreach (var section in liveDocument.Sections)
         {
-            if (!baselineSections.TryGetValue(section.Name, out var baselineSection))
+            if (!baselineSections.TryGetValue(section.Name, out var baselineEntry))
             {
                 summary.RemovedSections++;
                 continue;
             }
 
+            var (baselineSection, baselineIndex) = baselineEntry;
             var kept = new List<string>(section.Lines.Count);
             var present = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             kept.Add(section.Lines[0]);
@@ -236,28 +246,113 @@ internal static class PluginConfigRepair
                 kept.InsertRange(insertAt, additions);
             }
 
-            output.AddRange(kept);
+            var repaired = new RepairedSection(section.Name, baselineIndex, kept, false);
+            if (devBaselineIndex >= 0 && baselineIndex == devBaselineIndex)
+            {
+                devSections.Add(repaired);
+            }
+            else if (devBaselineIndex >= 0 && baselineIndex > devBaselineIndex)
+            {
+                devZoneSections.Add(repaired);
+            }
+            else
+            {
+                ordinarySections.Add(repaired);
+            }
         }
 
         var liveSectionNames = new HashSet<string>(liveDocument.Sections.Select(section => section.Name),
             StringComparer.OrdinalIgnoreCase);
 
-        foreach (var section in baselineDocument.Sections)
+        var ordinaryEndIndex = devBaselineIndex >= 0 ? devBaselineIndex : baselineDocument.Sections.Count;
+        for (var baselineIndex = 0; baselineIndex < baselineDocument.Sections.Count; baselineIndex++)
         {
+            var section = baselineDocument.Sections[baselineIndex];
             if (liveSectionNames.Contains(section.Name))
             {
                 continue;
             }
 
-            if (output.Count > 0 && !string.IsNullOrWhiteSpace(output[^1]))
+            var repaired = new RepairedSection(section.Name, baselineIndex, [.. section.Lines], true);
+            if (devBaselineIndex >= 0 && baselineIndex == devBaselineIndex)
+            {
+                devSections.Add(repaired);
+            }
+            else if (devBaselineIndex >= 0 && baselineIndex > devBaselineIndex)
+            {
+                var targetIndex = FindInsertionIndex(
+                    devZoneSections, baselineDocument.Sections, baselineIndex, baselineDocument.Sections.Count);
+                devZoneSections.Insert(targetIndex, repaired);
+            }
+            else
+            {
+                var targetIndex = FindInsertionIndex(
+                    ordinarySections, baselineDocument.Sections, baselineIndex, ordinaryEndIndex);
+                ordinarySections.Insert(targetIndex, repaired);
+            }
+
+            summary.AddedSections++;
+        }
+
+        var orderedSections = new List<RepairedSection>(
+            ordinarySections.Count + devSections.Count + devZoneSections.Count);
+        orderedSections.AddRange(ordinarySections);
+        orderedSections.AddRange(devSections);
+
+        orderedSections.AddRange(devZoneSections);
+
+        var output = new List<string>(liveLines.Count + 16);
+        output.AddRange(liveDocument.PrefixLines);
+
+        for (var index = 0; index < orderedSections.Count; index++)
+        {
+            var section = orderedSections[index];
+            if ((index > 0 || section.IsAdded) && output.Count > 0 && !string.IsNullOrWhiteSpace(output[^1]) &&
+                section.Lines.Count > 0 && !string.IsNullOrWhiteSpace(section.Lines[0]))
             {
                 output.Add(string.Empty);
             }
 
             output.AddRange(section.Lines);
-            summary.AddedSections++;
         }
 
         return output;
     }
+
+    private static int FindInsertionIndex(
+        List<RepairedSection> sections,
+        IReadOnlyList<PluginConfigSection> baselineSections,
+        int missingBaselineIndex,
+        int partitionEndBaselineIndex)
+    {
+        // 已补回且基准索引更小的段落必须保持在当前段落之前，防止乱序文件下补回段反序
+        var minIndex = 0;
+        for (var index = 0; index < sections.Count; index++)
+        {
+            if (sections[index].IsAdded && sections[index].BaselineIndex < missingBaselineIndex)
+            {
+                minIndex = index + 1;
+            }
+        }
+
+        if (minIndex >= sections.Count)
+        {
+            return sections.Count;
+        }
+
+        for (var nextIndex = missingBaselineIndex + 1; nextIndex < partitionEndBaselineIndex; nextIndex++)
+        {
+            var nextName = baselineSections[nextIndex].Name;
+            var existingIndex = sections.FindIndex(minIndex, section =>
+                string.Equals(section.Name, nextName, StringComparison.OrdinalIgnoreCase));
+            if (existingIndex >= 0)
+            {
+                return existingIndex;
+            }
+        }
+
+        return sections.Count;
+    }
+
+    private sealed record RepairedSection(string Name, int BaselineIndex, List<string> Lines, bool IsAdded);
 }
