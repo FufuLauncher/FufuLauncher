@@ -132,7 +132,7 @@ public partial class SettingsViewModel
     private void LoadCheckinGames()
     {
         var games = new ObservableCollection<CheckinGameItem>();
-        string[] gameOrder = ["nap_cn", "hkrpg_cn", "nxx_cn", "bh3_cn", "bh2_cn"];
+        string[] gameOrder = ["nap_cn", "hkrpg_cn", "nxx_cn", "bh3_cn", "bh2_cn", "hyg_cn"];
         foreach (var gameBiz in gameOrder)
         {
             var game = MiyousheCheckinGame.SupportedGames.First(g => g.GameBiz == gameBiz);

@@ -7524,6 +7524,9 @@ Click the button below to open your browser and download manually.</value>
   <data name="Checkin_Game_nxx_cn" xml:space="preserve">
     <value>Tears of Themis</value>
   </data>
+  <data name="Checkin_Game_hyg_cn" xml:space="preserve">
+    <value>Petit Planet</value>
+  </data>
   <data name="Checkin_RequestTooFrequent" xml:space="preserve">
     <value>Requests are too frequent. Please try again later.</value>
   </data>
