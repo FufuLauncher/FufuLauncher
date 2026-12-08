@@ -60,6 +60,7 @@ public partial class AccountViewModel
         if (_accountManager.GetAllAccounts().Count >= MaxAccounts)
         {
             StatusMessage = string.Format("Account_MaxAccounts_Format".GetLocalized(), MaxAccounts);
+            _notificationService.Show("Common_Warning".GetLocalized(), StatusMessage, NotificationType.Warning);
             return;
         }
 
@@ -156,6 +157,7 @@ public partial class AccountViewModel
         if (_accountManager.GetAllAccounts().Count >= MaxAccounts)
         {
             StatusMessage = string.Format("Account_MaxAccounts_Format".GetLocalized(), MaxAccounts);
+            _notificationService.Show("Common_Warning".GetLocalized(), StatusMessage, NotificationType.Warning);
             return;
         }
 
