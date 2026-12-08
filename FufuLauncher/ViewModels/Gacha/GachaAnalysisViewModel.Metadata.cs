@@ -202,6 +202,8 @@ public partial class GachaAnalysisViewModel
         await UpdateCollectionImagesAsync(CharacterFourStars, metaDict);
         await UpdateCollectionImagesAsync(WeaponFiveStars, metaDict);
         await UpdateCollectionImagesAsync(WeaponFourStars, metaDict);
+        await UpdateCollectionImagesAsync(ChronicledFiveStars, metaDict);
+        await UpdateCollectionImagesAsync(ChronicledFourStars, metaDict);
         await UpdateCollectionImagesAsync(StandardFiveStars, metaDict);
         await UpdateCollectionImagesAsync(StandardFourStars, metaDict);
     }
