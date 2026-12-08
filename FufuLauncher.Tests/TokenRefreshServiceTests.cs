@@ -127,16 +127,28 @@ public sealed class TokenRefreshServiceTests
     public async Task FailedSecondExchangeCannotReplaceExistingCookies(string secondResponse)
     {
         var requests = 0;
-        using var cnClient = Client((_, _) => throw new InvalidOperationException("Wrong region."));
+        var cnRequests = 0;
+        var deviceRequests = 0;
+        using var cnClient = Client((_, _) =>
+        {
+            cnRequests++;
+            throw new InvalidOperationException("Wrong region.");
+        });
         using var osClient = Client((_, _) => Task.FromResult(Json(++requests == 1
             ? """{"retcode":0,"data":{"cookie_token":"v2_new_cookie","uid":"123456"}}"""
             : secondResponse)));
-        using var service = Service(cnClient, new PassportClient(cnClient,
-            _ => throw new InvalidOperationException("Wrong region.")), osClient);
+        var cnPassport = new PassportClient(cnClient, _ =>
+        {
+            deviceRequests++;
+            throw new InvalidOperationException("Wrong region.");
+        });
+        using var service = Service(cnClient, cnPassport, osClient);
         var cookies = Cookies();
         var original = new Dictionary<string, string>(cookies);
 
         Assert.Null(await service.RefreshCookieAsync(cookies, ServerType.Os, isManual: true));
+        Assert.Equal(0, cnRequests);
+        Assert.Equal(0, deviceRequests);
         Assert.Equal(2, requests);
         Assert.Equal(original.OrderBy(pair => pair.Key), cookies.OrderBy(pair => pair.Key));
     }
@@ -148,7 +160,13 @@ public sealed class TokenRefreshServiceTests
     public async Task HttpOrVerificationFailureStopsWithoutCallingCn(HttpStatusCode status, string header)
     {
         var requests = 0;
-        using var cnClient = Client((_, _) => throw new InvalidOperationException("Wrong region."));
+        var cnRequests = 0;
+        var deviceRequests = 0;
+        using var cnClient = Client((_, _) =>
+        {
+            cnRequests++;
+            throw new InvalidOperationException("Wrong region.");
+        });
         using var osClient = Client((_, _) =>
         {
             requests++;
@@ -160,10 +178,16 @@ public sealed class TokenRefreshServiceTests
             }
             return Task.FromResult(response);
         });
-        using var service = Service(cnClient, new PassportClient(cnClient,
-            _ => throw new InvalidOperationException("Wrong region.")), osClient);
+        var cnPassport = new PassportClient(cnClient, _ =>
+        {
+            deviceRequests++;
+            throw new InvalidOperationException("Wrong region.");
+        });
+        using var service = Service(cnClient, cnPassport, osClient);
 
         Assert.Null(await service.RefreshCookieAsync(Cookies(), ServerType.Os, isManual: true));
+        Assert.Equal(0, cnRequests);
+        Assert.Equal(0, deviceRequests);
         Assert.Equal(1, requests);
     }
 
@@ -171,16 +195,28 @@ public sealed class TokenRefreshServiceTests
     public async Task AccountMismatchStopsBeforeFetchingLtoken()
     {
         var requests = 0;
-        using var cnClient = Client((_, _) => throw new InvalidOperationException("Wrong region."));
+        var cnRequests = 0;
+        var deviceRequests = 0;
+        using var cnClient = Client((_, _) =>
+        {
+            cnRequests++;
+            throw new InvalidOperationException("Wrong region.");
+        });
         using var osClient = Client((_, _) =>
         {
             requests++;
             return Task.FromResult(Json("""{"retcode":0,"data":{"cookie_token":"v2_cookie","uid":"other"}}"""));
         });
-        using var service = Service(cnClient, new PassportClient(cnClient,
-            _ => throw new InvalidOperationException("Wrong region.")), osClient);
+        var cnPassport = new PassportClient(cnClient, _ =>
+        {
+            deviceRequests++;
+            throw new InvalidOperationException("Wrong region.");
+        });
+        using var service = Service(cnClient, cnPassport, osClient);
 
         Assert.Null(await service.RefreshCookieAsync(Cookies(), ServerType.Os, isManual: true));
+        Assert.Equal(0, cnRequests);
+        Assert.Equal(0, deviceRequests);
         Assert.Equal(1, requests);
     }
 
