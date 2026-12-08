@@ -3,10 +3,10 @@ Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
 
-using System.Diagnostics;
 using System.Text.Json;
-using FufuLauncher.Models.MiHoYo.Passport;
+using System.Text.Json.Serialization;
 using FufuLauncher.Helpers;
+using FufuLauncher.Models.MiHoYo.Passport;
 
 namespace FufuLauncher.Services.MiHoYo.Passport;
 
@@ -46,6 +46,42 @@ internal static class PassportHttpUtil
         {
             DebugLog.Info("PassportHttpUtil", $"[Passport] Failed to parse response: {ex.Message}");
             return CreateFailure(string.Format("Passport_ParseResponseFailedDetail_Format".GetLocalized(), ex.Message));
+        }
+    }
+
+    internal static async Task<TData?> DeserializeExchangeAsync<TData>(HttpResponseMessage response,
+        CancellationToken token) where TData : class
+    {
+        var json = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
+        try
+        {
+            var body = JsonSerializer.Deserialize<ExchangeResponse<TData>>(json);
+            DebugLog.Info("PassportHttpUtil",
+                $"Token exchange: retcode={body?.RetCode}, hasData={body?.Data != null}");
+            return body?.RetCode == 0 ? body.Data : null;
+        }
+        catch (JsonException)
+        {
+            DebugLog.Info("PassportHttpUtil", "Invalid token exchange response");
+            return null;
+        }
+    }
+
+    private sealed class ExchangeResponse<TData>
+    {
+        // A missing retcode must not be treated as a successful token exchange.
+        [JsonPropertyName("retcode")]
+        public int? RetCode
+        {
+            get;
+            set;
+        }
+
+        [JsonPropertyName("data")]
+        public TData? Data
+        {
+            get;
+            set;
         }
     }
 

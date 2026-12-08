@@ -3,13 +3,12 @@ Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
 
-using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using FufuLauncher.Constants;
 using FufuLauncher.Constants.MiHoYo;
-using FufuLauncher.Models.MiHoYo.Passport;
 using FufuLauncher.Helpers;
+using FufuLauncher.Models.MiHoYo.Passport;
 
 namespace FufuLauncher.Services.MiHoYo.Passport;
 
@@ -18,13 +17,23 @@ public sealed class OverseaPassportClient
     private const string AigisHeader = "X-Rpc-Aigis";
     private const string VerifyHeader = "X-Rpc-Verify";
 
-    private static readonly HttpClient _httpClient = new(new HttpClientHandler { UseCookies = false })
+    private static readonly HttpClient SharedHttpClient = new(new HttpClientHandler { UseCookies = false })
     {
         Timeout = TimeSpan.FromSeconds(30),
     };
 
+    private readonly HttpClient _httpClient;
     private readonly string _deviceId53 = PassportDeviceId.Generate53();
     private readonly string _deviceId36 = Guid.NewGuid().ToString();
+
+    public OverseaPassportClient() : this(SharedHttpClient)
+    {
+    }
+
+    internal OverseaPassportClient(HttpClient httpClient)
+    {
+        _httpClient = httpClient;
+    }
 
     public async Task<(string? Aigis, string? Risk, PassportResponse<LoginResult> Response)> LoginByPasswordAsync(
         string account, string password, string? aigis, string? verify, CancellationToken token = default)
@@ -107,22 +116,67 @@ public sealed class OverseaPassportClient
     public async Task<string> GetLTokenBySTokenAsync(string stoken, string mid, string aid,
         CancellationToken token = default)
     {
-        using var request = CreateStokenExchangeRequest(ApiEndpoints.OverseaGetLTokenBySTokenUrl, stoken, mid, aid);
-        using HttpResponseMessage response = await _httpClient.SendAsync(request, token).ConfigureAwait(false);
-        PassportResponse<LTokenWrapper> body =
-            await PassportHttpUtil.DeserializeAsync<LTokenWrapper>(response, token).ConfigureAwait(false);
-        return body.IsSuccess ? body.Data?.LToken ?? string.Empty : string.Empty;
+        var login = await ExchangeAsync<LTokenWrapper>(ApiEndpoints.OverseaGetLTokenBySTokenUrl,
+            stoken, mid, aid, token).ConfigureAwait(false);
+        return string.IsNullOrWhiteSpace(login?.LToken) ? string.Empty : login.LToken;
     }
 
     public async Task<string> GetCookieAccountInfoBySTokenAsync(string stoken, string mid, string aid,
         CancellationToken token = default)
     {
-        using var request =
-            CreateStokenExchangeRequest(ApiEndpoints.OverseaGetCookieAccountInfoBySTokenUrl, stoken, mid, aid);
-        using HttpResponseMessage response = await _httpClient.SendAsync(request, token).ConfigureAwait(false);
-        PassportResponse<UidCookieToken> body =
-            await PassportHttpUtil.DeserializeAsync<UidCookieToken>(response, token).ConfigureAwait(false);
-        return body.IsSuccess ? body.Data?.CookieToken ?? string.Empty : string.Empty;
+        var account = await ExchangeAsync<UidCookieToken>(ApiEndpoints.OverseaGetCookieAccountInfoBySTokenUrl,
+            stoken, mid, aid, token).ConfigureAwait(false);
+        if (account == null || string.IsNullOrWhiteSpace(account.CookieToken))
+        {
+            return string.Empty;
+        }
+        if (!string.IsNullOrEmpty(account.Uid) && account.Uid != aid)
+        {
+            DebugLog.Info("OverseaPassportClient", "Cookie exchange returned a different account");
+            return string.Empty;
+        }
+        return account.CookieToken;
+    }
+
+    internal async Task<Dictionary<string, string>?> ExchangeWebCookiesAsync(string stoken, string mid, string aid,
+        CancellationToken token = default)
+    {
+        var cookieToken = await GetCookieAccountInfoBySTokenAsync(stoken, mid, aid, token).ConfigureAwait(false);
+        if (cookieToken.Length == 0)
+        {
+            return null;
+        }
+        var ltoken = await GetLTokenBySTokenAsync(stoken, mid, aid, token).ConfigureAwait(false);
+        if (ltoken.Length == 0)
+        {
+            return null;
+        }
+
+        return new Dictionary<string, string>
+        {
+            ["cookie_token_v2"] = cookieToken,
+            ["account_id_v2"] = aid,
+            ["account_mid_v2"] = mid,
+            ["ltoken_v2"] = ltoken,
+            ["ltuid_v2"] = aid,
+            ["ltmid_v2"] = mid,
+        };
+    }
+
+    private async Task<T?> ExchangeAsync<T>(string url, string stoken, string mid, string aid,
+        CancellationToken token) where T : class
+    {
+        using var request = CreateStokenExchangeRequest(url, stoken, mid, aid);
+        using var response = await _httpClient.SendAsync(request, token).ConfigureAwait(false);
+        var aigis = response.Headers.Contains(AigisHeader);
+        var verify = response.Headers.Contains(VerifyHeader);
+        DebugLog.Info("OverseaPassportClient",
+            $"Token exchange: HTTP={(int)response.StatusCode}, aigis={aigis}, verify={verify}");
+        if (!response.IsSuccessStatusCode || aigis || verify)
+        {
+            return null;
+        }
+        return await PassportHttpUtil.DeserializeExchangeAsync<T>(response, token).ConfigureAwait(false);
     }
 
     private HttpRequestMessage CreateMaVerifierRequest(string url, ActionTicketInfoRequest data, string? aigis)

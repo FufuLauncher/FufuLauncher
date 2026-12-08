@@ -109,6 +109,11 @@ public static class UserAgents
     public const string AndroidBbs293 =
         "Mozilla/5.0 (Linux; Android 12; Unspecified Device) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/103.0.5060.129 Mobile Safari/537.36 miHoYoBBS/2.93.1";
 
+    public const string PassportExchange =
+        "Mozilla/5.0 (Linux; Android 12; Unspecified Device) AppleWebKit/537.36 "
+        + "(KHTML, like Gecko) Version/4.0 Chrome/103.0.5060.129 Mobile Safari/537.36 "
+        + "miHoYoBBS/" + HeaderVersions.PassportExchangeAppVersion;
+
     public const string AndroidBbsTemplate =
         "Mozilla/5.0 (Linux; Android {0}; {1} Build/{2}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/110.0.5481.154 Safari/537.36 miHoYoBBS/{3}";
 

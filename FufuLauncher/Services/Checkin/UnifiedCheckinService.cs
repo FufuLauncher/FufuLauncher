@@ -9,6 +9,7 @@ using FufuLauncher.Contracts.Services;
 using FufuLauncher.Helpers;
 using FufuLauncher.Models;
 using MihoyoBBS;
+using AccountServerType = FufuLauncher.Models.MiHoYo.Identity.ServerType;
 
 namespace FufuLauncher.Services;
 
@@ -464,7 +465,7 @@ public class UnifiedCheckinService : IUnifiedCheckinService
         if (cookies == null || cookies.Count == 0) return null;
         using var refreshService = new TokenRefreshService();
 
-        var refreshed = await refreshService.RefreshCookieAsync(cookies, forceRefresh: true);
+        var refreshed = await refreshService.RefreshCookieAsync(cookies, AccountServerType.Cn, forceRefresh: true);
         if (refreshed == null) return null;
         if (!await _accountManager.UpdateCookiesAsync(account.ConfigPath, cookies, refreshed))
         {

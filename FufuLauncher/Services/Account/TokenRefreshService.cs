@@ -4,15 +4,16 @@ Licensed under the MIT License.
 */
 
 using System.Text.Json;
-using FufuLauncher.Constants;
 using CommunityToolkit.Mvvm.Messaging;
+using FufuLauncher.Constants;
+using FufuLauncher.Constants.MiHoYo;
+using FufuLauncher.Helpers;
 using FufuLauncher.Messages;
 using FufuLauncher.Models;
-using FufuLauncher.Helpers;
-using FufuLauncher.Constants.MiHoYo;
+using FufuLauncher.Models.MiHoYo.Identity;
 using FufuLauncher.Services.MiHoYo.Networking;
 using FufuLauncher.Services.MiHoYo.Passport;
-using FufuLauncher.Models.MiHoYo.Identity;
+using AccountServerType = FufuLauncher.Models.MiHoYo.Identity.ServerType;
 
 namespace FufuLauncher.Services;
 
@@ -20,25 +21,34 @@ public class TokenRefreshService : IDisposable
 {
     private readonly HttpClient _httpClient;
     private readonly PassportClient _passportClient;
+    private readonly OverseaPassportClient _overseaPassportClient;
 
     public TokenRefreshService() : this(new HttpClient(new HttpClientHandler { UseCookies = false })
     {
         Timeout = TimeSpan.FromSeconds(30)
-    }, App.GetService<PassportClient>())
+    }, App.GetService<PassportClient>(), App.GetService<OverseaPassportClient>())
     {
     }
 
-    internal TokenRefreshService(HttpClient httpClient, PassportClient passportClient)
+    internal TokenRefreshService(HttpClient httpClient, PassportClient passportClient,
+        OverseaPassportClient overseaPassportClient)
     {
         _httpClient = httpClient;
         _passportClient = passportClient;
+        _overseaPassportClient = overseaPassportClient;
     }
 
     public async Task<Dictionary<string, string>?> RefreshCookieAsync(Dictionary<string, string> currentCookies,
-        bool isManual = false, bool forceRefresh = false)
+        AccountServerType serverType, bool isManual = false, bool forceRefresh = false)
     {
         try
         {
+            if (serverType is not (AccountServerType.Cn or AccountServerType.Os))
+            {
+                return null;
+            }
+            DebugLog.Info("TokenRefreshService", $"Refreshing cookies for server {serverType.ToWire()}");
+
             if (currentCookies == null || currentCookies.Count == 0)
             {
                 if (isManual) SendErrorNotification("Token_InvalidCookie".GetLocalized());
@@ -62,17 +72,21 @@ public class TokenRefreshService : IDisposable
                 return null;
             }
 
-            var device = await _passportClient.GetDeviceAsync();
-            if (!isManual && !forceRefresh)
+            DeviceIdentity? device = null;
+            if (serverType == AccountServerType.Cn)
             {
-                bool? isValid = await CheckCookieValidAsync(currentCookies, device);
-                if (isValid != false)
+                device = await _passportClient.GetDeviceAsync();
+                if (!isManual && !forceRefresh)
                 {
-                    DebugLog.Info("TokenRefreshService",
-                        isValid == true
-                            ? "Cookie still valid, no refresh needed"
-                            : "Cannot confirm cookie validity, keeping current credentials");
-                    return null;
+                    bool? isValid = await CheckCookieValidAsync(currentCookies, device);
+                    if (isValid != false)
+                    {
+                        DebugLog.Info("TokenRefreshService",
+                            isValid == true
+                                ? "Cookie still valid, no refresh needed"
+                                : "Cannot confirm cookie validity, keeping current credentials");
+                        return null;
+                    }
                 }
             }
 
@@ -84,7 +98,9 @@ public class TokenRefreshService : IDisposable
                     "Token_RefreshTitle".GetLocalized(),
                     "Token_ManualRefreshProgress".GetLocalized(), NotificationType.Warning, 3000));
 
-            var webCookies = await _passportClient.ExchangeWebCookiesAsync(stoken, mid, uid, device);
+            var webCookies = serverType == AccountServerType.Os
+                ? await _overseaPassportClient.ExchangeWebCookiesAsync(stoken, mid, uid)
+                : await _passportClient.ExchangeWebCookiesAsync(stoken, mid, uid, device!);
             if (webCookies == null)
             {
                 if (isManual) SendErrorNotification("Token_GetNewCookieFailed".GetLocalized());

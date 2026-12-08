@@ -19,6 +19,10 @@ public static class HeaderVersions
 
     public const string PassportSdkVersion = "2.16.0";
 
+    public const string PassportExchangeAppVersion = "2.106.2";
+
+    public const string PassportExchangeSdkVersion = "2.44.0";
+
     public const string BbsCn295 = "2.95.1";
 
     public const string BbsOs254 = "2.54.0";

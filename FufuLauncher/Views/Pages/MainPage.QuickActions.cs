@@ -9,6 +9,7 @@ using FufuLauncher.Contracts.Services;
 using FufuLauncher.Helpers;
 using FufuLauncher.Messages;
 using FufuLauncher.Models;
+using FufuLauncher.Models.MiHoYo.Identity;
 using FufuLauncher.Services;
 using FufuLauncher.Services.Background;
 using Microsoft.UI.Xaml;
@@ -62,7 +63,8 @@ public sealed partial class MainPage
         try
         {
             var accountManager = App.GetService<AccountManager>();
-            var activeId = accountManager.ActiveAccountId;
+            var account = accountManager.GetActiveAccountEntry();
+            var activeId = account?.Id;
             if (activeId == null)
             {
                 WeakReferenceMessenger.Default.Send(new NotificationMessage("Home_RefreshFailed".GetLocalized(),
@@ -70,6 +72,7 @@ public sealed partial class MainPage
                 return;
             }
 
+            var serverType = ServerTypeExtensions.ParseServerType(account!.ServerType);
             var cookies = await accountManager.LoadCookiesAsync(activeId);
             if (cookies == null || cookies.Count == 0)
             {
@@ -79,7 +82,7 @@ public sealed partial class MainPage
             }
 
             using var tokenService = new TokenRefreshService();
-            var newCookies = await tokenService.RefreshCookieAsync(cookies, true);
+            var newCookies = await tokenService.RefreshCookieAsync(cookies, serverType, isManual: true);
 
             if (newCookies != null)
             {

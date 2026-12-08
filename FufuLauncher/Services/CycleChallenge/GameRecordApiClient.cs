@@ -17,6 +17,7 @@ using FufuLauncher.Services.MiHoYo;
 using FufuLauncher.Services.MiHoYo.Networking;
 using FufuLauncher.Services.MiHoYo.Passport;
 using FufuLauncher.Services.MiHoYo.Transport;
+using AccountServerType = FufuLauncher.Models.MiHoYo.Identity.ServerType;
 
 namespace FufuLauncher.Services.CycleChallenge;
 
@@ -638,7 +639,8 @@ public sealed class GameRecordApiClient
             }
 
             using var refreshService = new TokenRefreshService();
-            var refreshed = await refreshService.RefreshCookieAsync(cookies, forceRefresh: true).ConfigureAwait(false);
+            var refreshed = await refreshService.RefreshCookieAsync(cookies, AccountServerType.Cn, forceRefresh: true)
+                .ConfigureAwait(false);
             if (refreshed is null || refreshed.Count == 0)
             {
                 return false;

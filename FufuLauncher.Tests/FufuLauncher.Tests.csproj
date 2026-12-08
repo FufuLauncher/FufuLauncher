@@ -8,10 +8,35 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <Compile Include="..\FufuLauncher\Constants\ApiEndpoints.cs" Link="ApiEndpoints.cs" />
+        <Compile Include="..\FufuLauncher\Constants\MiHoYo\HeaderConstants.cs" Link="HeaderConstants.cs" />
+        <Compile Include="..\FufuLauncher\Constants\MiHoYo\HeaderSalts.cs" Link="HeaderSalts.cs" />
+        <Compile Include="..\FufuLauncher\Constants\MiHoYo\HeaderVersions.cs" Link="HeaderVersions.cs" />
+        <Compile Include="..\FufuLauncher\Models\MiHoYo\Identity\AccountContext.cs" Link="AccountContext.cs" />
+        <Compile Include="..\FufuLauncher\Models\MiHoYo\Passport\LoginResult.cs" Link="LoginResult.cs" />
+        <Compile Include="..\FufuLauncher\Models\MiHoYo\Passport\TokenModels.cs" Link="TokenModels.cs" />
+        <Compile Include="..\FufuLauncher\Services\MiHoYo\Networking\MiHoYoHeaderFactory.cs" Link="MiHoYoHeaderFactory.cs" />
+        <Compile Include="..\FufuLauncher\Services\MiHoYo\Passport\PassportTokenExchange.cs" Link="PassportTokenExchange.cs" />
+        <Compile Include="..\FufuLauncher\Helpers\DebugLog.cs" Link="DebugLog.cs" />
+        <Compile Include="..\FufuLauncher\Messages\NotificationMessage.cs" Link="NotificationMessage.cs" />
+        <Compile Include="..\FufuLauncher\Models\Checkin\MiyousheCheckinGame.cs" Link="MiyousheCheckinGame.cs" />
+        <Compile Include="..\FufuLauncher\Models\Game\ServerType.cs" Link="GameServerType.cs" />
+        <Compile Include="..\FufuLauncher\Models\MiHoYo\Passport\ActionTicketInfo.cs" Link="ActionTicketInfo.cs" />
+        <Compile Include="..\FufuLauncher\Models\MiHoYo\Passport\MobileCaptcha.cs" Link="MobileCaptcha.cs" />
+        <Compile Include="..\FufuLauncher\Models\MiHoYo\Passport\PassportProviders.cs" Link="PassportProviders.cs" />
+        <Compile Include="..\FufuLauncher\Models\MiHoYo\Passport\PassportResponse.cs" Link="PassportResponse.cs" />
+        <Compile Include="..\FufuLauncher\Models\MiHoYo\Passport\ThirdPartyToken.cs" Link="ThirdPartyToken.cs" />
+        <Compile Include="..\FufuLauncher\Services\Account\TokenRefreshService.cs" Link="TokenRefreshService.cs" />
+        <Compile Include="..\FufuLauncher\Services\MiHoYo\Passport\PassportClient.cs" Link="PassportClient.cs" />
+        <Compile Include="..\FufuLauncher\Services\MiHoYo\Passport\OverseaPassportClient.cs" Link="OverseaPassportClient.cs" />
+        <Compile Include="..\FufuLauncher\Services\MiHoYo\Passport\PassportDeviceId.cs" Link="PassportDeviceId.cs" />
+        <Compile Include="..\FufuLauncher\Services\MiHoYo\Passport\PassportHttpUtil.cs" Link="PassportHttpUtil.cs" />
+        <Compile Include="..\FufuLauncher\Services\MiHoYo\Passport\PassportRsaCrypto.cs" Link="PassportRsaCrypto.cs" />
         <Compile Include="..\FufuLauncher\Services\GameServer\GameDirectoryLock.cs" Link="GameDirectoryLock.cs" />
         <Compile Include="..\FufuLauncher\Services\Mcp\McpAgentConfigService.cs" Link="McpAgentConfigService.cs" />
         <Compile Include="..\FufuLauncher\ViewModels\Home\HomePredownloadOffer.cs" Link="HomePredownloadOffer.cs" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+        <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
         <PackageReference Include="YamlDotNet" Version="18.1.0" />
         <PackageReference Include="xunit" Version="2.9.2" />
         <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
