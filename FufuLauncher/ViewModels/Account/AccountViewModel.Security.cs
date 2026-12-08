@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using FufuLauncher.Constants;
 using FufuLauncher.Helpers;
 using FufuLauncher.Messages;
+using FufuLauncher.Models.MiHoYo.Identity;
 using FufuLauncher.Services;
 using FufuLauncher.Views;
 using Windows.ApplicationModel.DataTransfer;
@@ -81,7 +82,8 @@ public partial class AccountViewModel
     {
         try
         {
-            var activeId = _accountManager.ActiveAccountId;
+            var account = _accountManager.GetActiveAccountEntry();
+            var activeId = account?.Id;
             if (activeId == null)
             {
                 RunOnUIThread(() =>
@@ -93,6 +95,7 @@ public partial class AccountViewModel
                 return;
             }
 
+            var serverType = ServerTypeExtensions.ParseServerType(account!.ServerType);
             var cookies = await _accountManager.LoadCookiesAsync(activeId);
             if (cookies == null || cookies.Count == 0)
             {
@@ -108,7 +111,7 @@ public partial class AccountViewModel
             RunOnUIThread(() => StatusMessage = "Account_RefreshingCookie".GetLocalized());
 
             using var tokenService = new TokenRefreshService();
-            var newCookies = await tokenService.RefreshCookieAsync(cookies, true);
+            var newCookies = await tokenService.RefreshCookieAsync(cookies, serverType, isManual: true);
 
             if (newCookies == null || newCookies.Count == 0)
             {

@@ -14,6 +14,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media.Animation;
+using AccountServerType = FufuLauncher.Models.MiHoYo.Identity.ServerType;
 
 namespace FufuLauncher;
 
@@ -100,7 +101,7 @@ public sealed partial class MainWindow
                         if (cookies != null && cookies.Count > 0)
                         {
                             using var refreshService = new TokenRefreshService();
-                            var newCookies = await refreshService.RefreshCookieAsync(cookies);
+                            var newCookies = await refreshService.RefreshCookieAsync(cookies, AccountServerType.Cn);
                             if (newCookies != null)
                             {
                                 await accountManager.UpdateCookiesAsync(activeId, cookies, newCookies);

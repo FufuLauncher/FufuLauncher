@@ -14,6 +14,7 @@ using FufuLauncher.Models;
 using FufuLauncher.Services.MiHoYo.Networking;
 using FufuLauncher.Services.MiHoYo.Record;
 using FufuLauncher.Services.MiHoYo.Transport;
+using AccountServerType = FufuLauncher.Models.MiHoYo.Identity.ServerType;
 
 namespace FufuLauncher.Services.MiHoYo.DailyNote;
 
@@ -143,7 +144,7 @@ public sealed class DailyNoteService
 
         using var refreshService = _createTokenRefreshService();
 
-        var refreshed = await refreshService.RefreshCookieAsync(currentCookies, forceRefresh: true);
+        var refreshed = await refreshService.RefreshCookieAsync(currentCookies, AccountServerType.Cn, forceRefresh: true);
         if (refreshed is null || refreshed.Count == 0)
         {
             DebugLog.Info("DailyNoteService", "[DailyNoteService] Cookie refresh failed");
