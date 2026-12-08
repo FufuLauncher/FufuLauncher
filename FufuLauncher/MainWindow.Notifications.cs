@@ -211,7 +211,7 @@ public sealed partial class MainWindow
         storyboard.Children.Add(opacityAnim);
 
         var isLastNotification = NotificationPanel.Children
-            .OfType<FrameworkElement>()
+            .OfType<InfoBar>()
             .All(c => c.Tag is string state && state == "Closing");
 
         if (isLastNotification)
