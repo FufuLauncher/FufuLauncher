@@ -12,6 +12,28 @@ namespace FufuLauncher.Services.MiHoYo.Networking;
 
 public static class MiHoYoHeaderFactory
 {
+    internal static void ApplyCnPassportHeaders(HttpRequestMessage request, string body, string? aigis, string? cookie,
+        DeviceIdentity device)
+    {
+        request.Headers.TryAddWithoutValidation(HeaderNames.UserAgent, UserAgents.WindowsBbs295);
+        request.Headers.TryAddWithoutValidation(HeaderNames.Accept, "application/json");
+        request.Headers.TryAddWithoutValidation("Accept-Language", "zh-cn");
+        if (!string.IsNullOrEmpty(cookie))
+        {
+            request.Headers.TryAddWithoutValidation(HeaderNames.Cookie, cookie);
+        }
+
+        request.Headers.TryAddWithoutValidation(HeaderNames.RpcAigis, aigis ?? string.Empty);
+        request.Headers.TryAddWithoutValidation(HeaderNames.RpcAppId, AppIds.Passport);
+        request.Headers.TryAddWithoutValidation(HeaderNames.RpcAppVersion, HeaderVersions.BbsCn295);
+        request.Headers.TryAddWithoutValidation(HeaderNames.RpcClientType, ClientTypes.AndroidApp);
+        ApplyDeviceIdentityHeaders(request, device, device.DeviceId);
+        request.Headers.TryAddWithoutValidation(HeaderNames.RpcGameBiz, GameBizValues.BbsCn);
+        request.Headers.TryAddWithoutValidation(HeaderNames.RpcSdkVersion, HeaderVersions.PassportSdkVersion);
+        request.Headers.TryAddWithoutValidation(HeaderNames.DS,
+            CalculateDsGen2(HeaderSalts.PassportProd, body));
+    }
+
     public static string CalculateDs1(string salt, string query = "", string body = "")
     {
         long t = DateTimeOffset.UtcNow.ToUnixTimeSeconds();

@@ -120,6 +120,9 @@ namespace FufuLauncher.Constants
         public const string GetCookieAccountInfoBySTokenUrl =
             "https://passport-api.mihoyo.com/account/auth/api/getCookieAccountInfoBySToken";
 
+        public const string PassportSessionExchangeUrl =
+            "https://passport-api.mihoyo.com/account/ma-cn-session/app/exchange";
+
         public const string GetLTokenBySTokenUrl = "https://passport-api.mihoyo.com/account/auth/api/getLTokenBySToken";
         public const string UserMihoyoLoginPlatformUrl = UserMihoyoBase + "/login-platform/index.html";
 
