@@ -40,6 +40,18 @@
                                       OnContent="{helpers:Loc Key=OnLabel}" OffContent="{helpers:Loc Key=OffLabel}" />
                     </StackPanel>
 
+                    <InfoBar Severity="Warning"
+                             IsClosable="False"
+                             IsOpen="{x:Bind ViewModel.IsAdminWarningVisible, Mode=OneWay}"
+                             Visibility="{x:Bind ViewModel.AdminWarningVisibility, Mode=OneWay}"
+                             Title="{helpers:Loc Key=QuickFpsAdminWarningTitle}"
+                             Message="{helpers:Loc Key=QuickFpsAdminWarningMessage}">
+                        <InfoBar.ActionButton>
+                            <Button Content="{helpers:Loc Key=QuickFpsRestartAsAdmin}"
+                                    Click="OnRestartAsAdminClick" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
+
                     <ContentControl IsEnabled="{x:Bind ViewModel.IsEnabled, Mode=OneWay}"
                                     HorizontalContentAlignment="Stretch"
                                     VerticalContentAlignment="Stretch"

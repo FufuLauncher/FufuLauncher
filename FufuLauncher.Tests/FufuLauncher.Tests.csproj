@@ -32,7 +32,12 @@
         <Compile Include="..\FufuLauncher\Services\MiHoYo\Passport\PassportDeviceId.cs" Link="PassportDeviceId.cs" />
         <Compile Include="..\FufuLauncher\Services\MiHoYo\Passport\PassportHttpUtil.cs" Link="PassportHttpUtil.cs" />
         <Compile Include="..\FufuLauncher\Services\MiHoYo\Passport\PassportRsaCrypto.cs" Link="PassportRsaCrypto.cs" />
+        <Compile Include="..\FufuLauncher\Contracts\Services\ILocalSettingsService.cs" Link="ILocalSettingsService.cs" />
+        <Compile Include="..\FufuLauncher\Helpers\GameExeManager.cs" Link="GameExeManager.cs" />
+        <Compile Include="..\FufuLauncher\Helpers\GameProcessHelper.cs" Link="GameProcessHelper.cs" />
         <Compile Include="..\FufuLauncher\Helpers\PluginInjectionResolver.cs" Link="PluginInjectionResolver.cs" />
+        <Compile Include="..\FufuLauncher\Helpers\QuickFpsKeyPressTracker.cs" Link="QuickFpsKeyPressTracker.cs" />
+        <Compile Include="..\FufuLauncher\Services\App\MemoryOptimizationService.cs" Link="MemoryOptimizationService.cs" />
         <Compile Include="..\FufuLauncher\Services\GameServer\GameDirectoryLock.cs" Link="GameDirectoryLock.cs" />
         <Compile Include="..\FufuLauncher\Services\Mcp\McpAgentConfigService.cs" Link="McpAgentConfigService.cs" />
         <Compile Include="..\FufuLauncher\ViewModels\Home\HomePredownloadOffer.cs" Link="HomePredownloadOffer.cs" />

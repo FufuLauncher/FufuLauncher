@@ -270,6 +270,7 @@ namespace FufuLauncher.Services
 
                 if (_keyboardHookId != IntPtr.Zero || _mouseHookId != IntPtr.Zero)
                 {
+                    using var hookMemoryGuard = MemoryOptimizationService.RegisterActiveLowLevelHook();
                     MSG msg;
                     while (GetMessage(out msg, IntPtr.Zero, 0, 0) > 0)
                     {

@@ -354,6 +354,7 @@ public partial class GameLauncherService
                 if (gamePid > 0)
                 {
                     _ = LaunchBetterGIAsync(cancellationToken);
+                    _quickFpsHotkeyService.NotifyGameStarted();
                     await CheckAndLaunchFpsOverlayAsync(logBuilder, gamePid);
                     await CheckAndLaunchScreenshotServiceAsync(logBuilder, gamePid);
 

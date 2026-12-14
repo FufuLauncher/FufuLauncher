@@ -186,6 +186,7 @@ public class ScreenshotService : IScreenshotService, IDisposable
 
             if (_keyboardHookId != IntPtr.Zero)
             {
+                using var hookMemoryGuard = MemoryOptimizationService.RegisterActiveLowLevelHook();
                 MSG msg;
                 while (GetMessage(out msg, IntPtr.Zero, 0, 0) > 0)
                 {

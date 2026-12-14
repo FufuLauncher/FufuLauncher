@@ -22,6 +22,7 @@ public partial class GameLauncherService : IGameLauncherService
     private readonly PluginGameVersionGuard _pluginGameVersionGuard;
     private readonly ConstraintService _constraintService;
     private readonly IScreenshotService _screenshotService;
+    private readonly QuickFpsHotkeyService _quickFpsHotkeyService;
     private readonly IAuthTicketService _authTicketService;
     private readonly AccountManager _accountManager;
     private readonly GameRegistrySnapshot _registrySnapshot = new();
@@ -35,6 +36,7 @@ public partial class GameLauncherService : IGameLauncherService
         ILauncherService launcherService,
         ControlPanelViewModel controlPanelModel,
         IScreenshotService screenshotService,
+        QuickFpsHotkeyService quickFpsHotkeyService,
         IAuthTicketService authTicketService,
         AccountManager accountManager,
         GameServerConfigurationService gameServerConfigurationService,
@@ -48,6 +50,7 @@ public partial class GameLauncherService : IGameLauncherService
         _launcherService = launcherService;
         _controlPanelModel = controlPanelModel;
         _screenshotService = screenshotService;
+        _quickFpsHotkeyService = quickFpsHotkeyService;
         _authTicketService = authTicketService;
         _accountManager = accountManager;
         _gameServerConfigurationService = gameServerConfigurationService;

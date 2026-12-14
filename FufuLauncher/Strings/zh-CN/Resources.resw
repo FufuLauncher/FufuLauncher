@@ -237,6 +237,15 @@
   <data name="QuickFpsUnbound" xml:space="preserve">
     <value>未绑定</value>
   </data>
+  <data name="QuickFpsAdminWarningTitle" xml:space="preserve">
+    <value>需要管理员权限</value>
+  </data>
+  <data name="QuickFpsAdminWarningMessage" xml:space="preserve">
+    <value>注入启动的游戏以管理员权限运行，普通权限下的启动器无法在游戏窗口内响应全局快捷键。请以管理员身份重启启动器。</value>
+  </data>
+  <data name="QuickFpsRestartAsAdmin" xml:space="preserve">
+    <value>以管理员身份重启</value>
+  </data>
   <data name="SectionUpdate" xml:space="preserve">
     <value>检查更新</value>
   </data>
