@@ -2011,6 +2011,20 @@
                                                   Toggled="OnQuickFpsEnabledToggled" />
                                 </Grid>
 
+                                <InfoBar x:Name="QuickFpsAdminInfoBar"
+                                         Severity="Warning"
+                                         IsClosable="False"
+                                         IsOpen="False"
+                                         Visibility="Collapsed"
+                                         Margin="0,8,0,4"
+                                         Title="{helpers:Loc Key=QuickFpsAdminWarningTitle}"
+                                         Message="{helpers:Loc Key=QuickFpsAdminWarningMessage}">
+                                    <InfoBar.ActionButton>
+                                        <Button Content="{helpers:Loc Key=QuickFpsRestartAsAdmin}"
+                                                Click="OnQuickFpsRestartAsAdminClick" />
+                                    </InfoBar.ActionButton>
+                                </InfoBar>
+
                                 <Rectangle Style="{StaticResource RowDividerStyle}" />
 
                                 <Grid Style="{StaticResource SettingsRowStyle}">

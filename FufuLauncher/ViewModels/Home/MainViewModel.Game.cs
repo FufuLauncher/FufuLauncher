@@ -273,18 +273,8 @@ public partial class MainViewModel
         return _cachedGameRunning;
     }
 
-    private static bool HasRunningProcess(string processName)
-    {
-        foreach (var process in Process.GetProcessesByName(processName))
-        {
-            using (process)
-            {
-                if (!process.HasExited) return true;
-            }
-        }
-
-        return false;
-    }
+    private static bool HasRunningProcess(string processName) =>
+        GameProcessHelper.HasRunningProcess(processName);
 
     private async Task SetGameRunningStateAsync(bool isRunning, string temporaryText = null)
     {

@@ -3,35 +3,27 @@ Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
 
+using System.ComponentModel;
 using System.Diagnostics;
 
 namespace FufuLauncher.Helpers;
 
 public static class GameProcessHelper
 {
+    private const int ErrorAccessDenied = 5;
+
     public static async Task<bool> IsGameRunningAsync()
     {
         try
         {
-            var exeNames = await GameExeManager.GetExeNamesAsync();
+            var exeNames = await GameExeManager.GetExeNamesAsync().ConfigureAwait(false);
 
             foreach (var exeName in exeNames)
             {
                 var processName = Path.GetFileNameWithoutExtension(exeName);
-                if (string.IsNullOrWhiteSpace(processName))
+                if (HasRunningProcess(processName))
                 {
-                    continue;
-                }
-
-                foreach (var process in Process.GetProcessesByName(processName))
-                {
-                    using (process)
-                    {
-                        if (!process.HasExited)
-                        {
-                            return true;
-                        }
-                    }
+                    return true;
                 }
             }
         }
@@ -41,5 +33,55 @@ public static class GameProcessHelper
         }
 
         return false;
+    }
+
+    public static bool HasRunningProcess(string? processName)
+    {
+        if (string.IsNullOrWhiteSpace(processName))
+        {
+            return false;
+        }
+
+        var processes = Process.GetProcessesByName(processName);
+        var running = false;
+
+        foreach (var process in processes)
+        {
+            using (process)
+            {
+                if (running)
+                {
+                    continue;
+                }
+
+                if (IsProcessAlive(() => process.HasExited))
+                {
+                    running = true;
+                }
+            }
+        }
+
+        return running;
+    }
+
+    internal static bool IsProcessAlive(Func<bool> hasExitedProbe)
+    {
+        try
+        {
+            return !hasExitedProbe();
+        }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == ErrorAccessDenied)
+        {
+            // Access denied on HasExited indicates a running elevated/protected process (e.g. UAC or HoYoKProtect).
+            return true;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+        catch (Win32Exception)
+        {
+            return false;
+        }
     }
 }

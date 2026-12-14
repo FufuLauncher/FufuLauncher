@@ -217,53 +217,19 @@ public partial class GameLauncherService
 
                     logBuilder.AppendLine($"[LaunchFlow] Config mask: {configMask}");
 
-                    string targetDllPath = null;
                     var defaultDllPath = _launcherService.GetDefaultDllPath();
+                    var targetDllPath = PluginInjectionResolver.ResolvePrimaryDllPath(
+                        LightweightPluginService.PluginsDir,
+                        _lightweightPluginService.IsLightweightMode,
+                        defaultDllPath);
 
-                    if (_lightweightPluginService.IsLightweightMode &&
-                        File.Exists(LightweightPluginService.LitePluginDllPath))
+                    if (!string.IsNullOrEmpty(targetDllPath) && File.Exists(targetDllPath))
                     {
-                        targetDllPath = LightweightPluginService.LitePluginDllPath;
-                        logBuilder.AppendLine(
-                            $"[LaunchFlow] Lightweight mode enabled, using lightweight plugin DLL: '{targetDllPath}'");
-                    }
-                    else if (!string.IsNullOrEmpty(defaultDllPath) && File.Exists(defaultDllPath))
-                    {
-                        targetDllPath = defaultDllPath;
-                        logBuilder.AppendLine($"[LaunchFlow] Using default plugin DLL: '{targetDllPath}'");
+                        logBuilder.AppendLine($"[LaunchFlow] Resolved primary plugin DLL: '{targetDllPath}'");
                     }
                     else
                     {
-                        try
-                        {
-                            var pluginsDir = Path.Combine(AppContext.BaseDirectory, "Plugins");
-                            if (Directory.Exists(pluginsDir))
-                            {
-                                logBuilder.AppendLine($"[LaunchFlow] Scanning plugin directory: '{pluginsDir}'");
-
-                                var pluginDll = Directory.GetFiles(pluginsDir, "*.dll", SearchOption.AllDirectories)
-                                    .FirstOrDefault(f =>
-                                        !f.EndsWith(".disabled", StringComparison.OrdinalIgnoreCase));
-
-                                if (!string.IsNullOrEmpty(pluginDll))
-                                {
-                                    targetDllPath = pluginDll;
-                                    logBuilder.AppendLine($"[LaunchFlow] Plugin DLL found: '{targetDllPath}'");
-                                }
-                                else
-                                {
-                                    logBuilder.AppendLine("[LaunchFlow] No valid plugin DLL found in plugin directory");
-                                }
-                            }
-                            else
-                            {
-                                logBuilder.AppendLine($"[LaunchFlow] Plugin directory does not exist: '{pluginsDir}'");
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            logBuilder.AppendLine($"[LaunchFlow] Plugin directory scan failed: {ex.Message}");
-                        }
+                        logBuilder.AppendLine("[LaunchFlow] No valid plugin DLL found in plugin directory");
                     }
 
                     if (!string.IsNullOrEmpty(targetDllPath) && File.Exists(targetDllPath))
@@ -388,6 +354,7 @@ public partial class GameLauncherService
                 if (gamePid > 0)
                 {
                     _ = LaunchBetterGIAsync(cancellationToken);
+                    _quickFpsHotkeyService.NotifyGameStarted();
                     await CheckAndLaunchFpsOverlayAsync(logBuilder, gamePid);
                     await CheckAndLaunchScreenshotServiceAsync(logBuilder, gamePid);
 

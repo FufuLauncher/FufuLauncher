@@ -3,10 +3,10 @@ Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
 
-using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using System.Threading.Channels;
 using CommunityToolkit.Mvvm.Messaging;
 using FufuLauncher.Contracts.Services;
 using FufuLauncher.Helpers;
@@ -23,39 +23,59 @@ public sealed class QuickFpsHotkeyService : IDisposable
     private const string TargetFpsValueKey = "Value";
     private const string MainPluginConfigName = "config.ini";
     private static readonly TimeSpan GameWatchInterval = TimeSpan.FromSeconds(3);
+    private const uint KeyPollIntervalMs = 20;
 
-    private const int WhKeyboardLl = 13;
-    private const int WmKeyDown = 0x0100;
-    private const int WmSysKeyDown = 0x0104;
-    private const int WmKeyUp = 0x0101;
-    private const int WmSysKeyUp = 0x0105;
-    private const int WmQuit = 0x0012;
-    private const int LlkhfInjected = 0x10;
+    private static readonly IntPtr HwndMessage = new(-3);
+    private static readonly IntPtr PollTimerId = new(1);
+
+    private const uint WmClose = 0x0010;
+    private const uint WmDestroy = 0x0002;
+    private const uint WmInput = 0x00FF;
+    private const uint WmTimer = 0x0113;
+    private const uint WmKeyDown = 0x0100;
+    private const uint WmKeyUp = 0x0101;
+    private const uint WmSysKeyDown = 0x0104;
+    private const uint WmSysKeyUp = 0x0105;
+
+    private const uint RidInput = 0x10000003;
+    private const uint RimTypeKeyboard = 1;
+    private const uint RidevInputSink = 0x00000100;
+    private const uint RidevRemove = 0x00000001;
+    private const ushort RiKeyBreak = 0x0001;
+    private const ushort HidUsagePageGeneric = 0x01;
+    private const ushort HidUsageGenericKeyboard = 0x06;
+    private const uint MapVkVscToVkEx = 3;
 
     private readonly ILocalSettingsService _settingsService;
     private readonly LightweightPluginService _lightweightPlugin;
     private readonly object _stateLock = new();
-    private readonly HashSet<int> _downKeys = new();
-    private readonly LowLevelKeyboardProc _hookProc;
-    private readonly ManualResetEventSlim _hookReady = new(false);
-    private readonly SemaphoreSlim _updateGate = new(1, 1);
+    private readonly object _listenerLifecycleLock = new();
     private readonly object _watcherLock = new();
+    private readonly QuickFpsKeyPressTracker _keyTracker = new();
+    private readonly WndProcDelegate _wndProc;
+    private readonly SemaphoreSlim _updateGate = new(1, 1);
+    private readonly Channel<KeyTrigger> _keyChannel;
+    private readonly CancellationTokenSource _disposeCts = new();
 
     private QuickFpsSettings _settings = new();
-    private string[] _gameProcessNames = ["YuanShen", "GenshinImpact"];
-    private Thread? _hookThread;
-    private IntPtr _hookHandle = IntPtr.Zero;
-    private uint _hookThreadId;
-    private int _stopRequested;
+    private QuickFpsSettings _activeSettings = new();
+    private InputListenerSession? _listenerSession;
     private CancellationTokenSource? _gameWatchCts;
     private volatile bool _gameRunning;
-    private bool _disposed;
+    private volatile bool _disposed;
 
     public QuickFpsHotkeyService(ILocalSettingsService settingsService, LightweightPluginService lightweightPlugin)
     {
         _settingsService = settingsService;
         _lightweightPlugin = lightweightPlugin;
-        _hookProc = KeyboardHookCallback;
+        _wndProc = ListenerWndProc;
+        _keyChannel = Channel.CreateBounded<KeyTrigger>(new BoundedChannelOptions(32)
+        {
+            SingleReader = true,
+            SingleWriter = false,
+            FullMode = BoundedChannelFullMode.DropOldest
+        });
+        _ = Task.Run(() => ProcessKeyEventsAsync(_disposeCts.Token));
     }
 
     public QuickFpsSettings Settings
@@ -75,29 +95,32 @@ public sealed class QuickFpsHotkeyService : IDisposable
 
     public bool IsMainPluginConfigAvailable => File.Exists(GetMainPluginConfigPath());
 
+    private bool IsListenerAlive
+    {
+        get
+        {
+            lock (_listenerLifecycleLock)
+            {
+                return _listenerSession is { Thread.IsAlive: true };
+            }
+        }
+    }
+
     public async Task InitializeAsync()
     {
-        await _updateGate.WaitAsync();
+        await _updateGate.WaitAsync().ConfigureAwait(false);
         try
         {
             DebugLog.Info("QuickFpsHotkeyService", "Initialize start");
-            await RefreshGameProcessNamesAsync();
-            await LoadSettingsAsync();
+            await LoadSettingsAsync().ConfigureAwait(false);
             ApplyListeningState();
 
-            QuickFpsSettings settings;
-            string[] processNames;
-            lock (_stateLock)
-            {
-                settings = _settings.Clone();
-                processNames = _gameProcessNames;
-            }
-
+            var settings = Settings;
             DebugLog.Info("QuickFpsHotkeyService", $"Initialize done: {Describe(settings)}");
-            DebugLog.Info("QuickFpsHotkeyService", $"Game process names: {string.Join(", ", processNames)}");
             DebugLog.Info("QuickFpsHotkeyService",
                 $"Main plugin config: {GetMainPluginConfigPath()} (exists={File.Exists(GetMainPluginConfigPath())})");
-            DebugLog.Info("QuickFpsHotkeyService", $"Lightweight mode: {_lightweightPlugin.IsLightweightMode}");
+            DebugLog.Info("QuickFpsHotkeyService",
+                $"Lightweight mode: {_lightweightPlugin.IsLightweightMode}, isAdmin={SystemEnvironmentHelper.IsRunningAsAdministrator()}");
         }
         catch (Exception ex)
         {
@@ -112,17 +135,20 @@ public sealed class QuickFpsHotkeyService : IDisposable
     public async Task UpdateSettingsAsync(QuickFpsSettings settings)
     {
         var applied = false;
-        await _updateGate.WaitAsync();
+        await _updateGate.WaitAsync().ConfigureAwait(false);
         try
         {
             settings.Normalize();
+            var snapshot = settings.Clone();
             lock (_stateLock)
             {
-                _settings = settings.Clone();
+                _settings = snapshot;
             }
 
+            Volatile.Write(ref _activeSettings, snapshot);
+
             DebugLog.Info("QuickFpsHotkeyService", $"Settings update: {Describe(settings)}");
-            await _settingsService.SaveSettingAsync(SettingsKey, settings);
+            await _settingsService.SaveSettingAsync(SettingsKey, settings).ConfigureAwait(false);
             DebugLog.Info("QuickFpsHotkeyService", "Settings saved");
             ApplyListeningState();
             applied = true;
@@ -151,6 +177,25 @@ public sealed class QuickFpsHotkeyService : IDisposable
         }
     }
 
+    public void NotifyGameStarted()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        var settings = Settings;
+        if (!settings.Enabled)
+        {
+            return;
+        }
+
+        _gameRunning = true;
+        _keyTracker.Clear();
+        DebugLog.Info("QuickFpsHotkeyService", "Game launch confirmed; ensuring input listener is active");
+        StartListener();
+    }
+
     private void ApplyListeningState()
     {
         var settings = Settings;
@@ -159,21 +204,29 @@ public sealed class QuickFpsHotkeyService : IDisposable
         if (!settings.Enabled)
         {
             StopGameWatcher();
-            StopHook();
+            StopListener();
+            _gameRunning = false;
             DebugLog.Info("QuickFpsHotkeyService", "Listening disabled");
             return;
         }
 
-        StartHook();
+        StartGameWatcher();
 
         if (settings.ListenOnlyWhileGameRunning)
         {
-            StartGameWatcher();
+            if (_gameRunning)
+            {
+                StartListener();
+            }
+            else
+            {
+                StopListener();
+            }
         }
         else
         {
-            StopGameWatcher();
             _gameRunning = true;
+            StartListener();
         }
     }
 
@@ -181,7 +234,7 @@ public sealed class QuickFpsHotkeyService : IDisposable
     {
         lock (_watcherLock)
         {
-            if (_gameWatchCts != null)
+            if (_gameWatchCts != null || _disposed)
             {
                 return;
             }
@@ -189,7 +242,7 @@ public sealed class QuickFpsHotkeyService : IDisposable
             var cancellation = new CancellationTokenSource();
             _gameWatchCts = cancellation;
             DebugLog.Info("QuickFpsHotkeyService", "Game watcher started");
-            _ = WatchGameAsync(cancellation);
+            _ = Task.Run(() => WatchGameAsync(cancellation));
         }
     }
 
@@ -201,8 +254,6 @@ public sealed class QuickFpsHotkeyService : IDisposable
             cancellation = _gameWatchCts;
             _gameWatchCts = null;
         }
-
-        _gameRunning = false;
 
         if (cancellation == null)
         {
@@ -223,37 +274,72 @@ public sealed class QuickFpsHotkeyService : IDisposable
     private async Task WatchGameAsync(CancellationTokenSource cancellation)
     {
         var token = cancellation.Token;
-        var wasRunning = false;
+        bool? previousDetectedRunning = null;
 
-        while (!token.IsCancellationRequested)
+        while (!token.IsCancellationRequested && !_disposed)
         {
             var isRunning = false;
             try
             {
-                isRunning = await GameProcessHelper.IsGameRunningAsync();
+                isRunning = await GameProcessHelper.IsGameRunningAsync().ConfigureAwait(false);
             }
             catch (Exception ex)
             {
                 DebugLog.Info("QuickFpsHotkeyService", $"Game process check failed: {ex.Message}");
             }
 
-            if (token.IsCancellationRequested)
+            if (token.IsCancellationRequested || _disposed)
             {
                 break;
             }
 
-            if (isRunning != wasRunning)
+            var settings = Settings;
+            if (!settings.Enabled)
             {
-                _gameRunning = isRunning;
-                DebugLog.Info("QuickFpsHotkeyService",
-                    isRunning ? "Game running detected" : "Game not running detected");
+                break;
             }
 
-            wasRunning = isRunning;
+            if (isRunning)
+            {
+                if (previousDetectedRunning != true)
+                {
+                    _gameRunning = true;
+                    _keyTracker.Clear();
+                    DebugLog.Info("QuickFpsHotkeyService", "Game running detected; starting input listener");
+                    StartListener();
+                }
+                else if (!IsListenerAlive)
+                {
+                    DebugLog.Info("QuickFpsHotkeyService",
+                        "Input listener thread inactive while game running; restarting listener");
+                    RestartListener();
+                }
+            }
+            else
+            {
+                if (previousDetectedRunning == true)
+                {
+                    _keyTracker.Clear();
+                    DebugLog.Info("QuickFpsHotkeyService", "Game not running detected");
+                }
+
+                if (settings.ListenOnlyWhileGameRunning)
+                {
+                    _gameRunning = false;
+                    StopListener();
+                }
+                else
+                {
+                    _gameRunning = true;
+                    StartListener();
+                }
+            }
+
+            previousDetectedRunning = isRunning;
 
             try
             {
-                await Task.Delay(GameWatchInterval, token);
+                await Task.Delay(GameWatchInterval, token).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -262,12 +348,33 @@ public sealed class QuickFpsHotkeyService : IDisposable
         }
     }
 
+    private async Task ProcessKeyEventsAsync(CancellationToken token)
+    {
+        try
+        {
+            await foreach (var trigger in _keyChannel.Reader.ReadAllAsync(token).ConfigureAwait(false))
+            {
+                try
+                {
+                    HandleKeyPress(trigger.VkCode, trigger.Source);
+                }
+                catch (Exception ex)
+                {
+                    DebugLog.Info("QuickFpsHotkeyService", $"Key event processing failed: {ex.Message}");
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
     private async Task LoadSettingsAsync()
     {
         QuickFpsSettings? loaded = null;
         try
         {
-            var stored = await _settingsService.ReadSettingAsync(SettingsKey);
+            var stored = await _settingsService.ReadSettingAsync(SettingsKey).ConfigureAwait(false);
             var json = stored switch
             {
                 JsonElement element when element.ValueKind == JsonValueKind.Object => element.GetRawText(),
@@ -290,207 +397,458 @@ public sealed class QuickFpsHotkeyService : IDisposable
 
         loaded ??= new QuickFpsSettings();
         loaded.Normalize();
+        var snapshot = loaded.Clone();
         lock (_stateLock)
         {
-            _settings = loaded;
+            _settings = snapshot;
         }
+
+        Volatile.Write(ref _activeSettings, snapshot);
     }
 
-    private async Task RefreshGameProcessNamesAsync()
+    private void RestartListener()
     {
-        try
+        lock (_listenerLifecycleLock)
         {
-            var exeNames = await GameExeManager.GetExeNamesAsync();
-            var processNames = exeNames
-                .Select(Path.GetFileNameWithoutExtension)
-                .Where(name => !string.IsNullOrWhiteSpace(name))
-                .Select(name => name!)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToArray();
-
-            if (processNames.Length > 0)
-            {
-                lock (_stateLock)
-                {
-                    _gameProcessNames = processNames;
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            DebugLog.Info("QuickFpsHotkeyService", $"Failed to resolve game process names: {ex.Message}");
-        }
-    }
-
-    private void StartHook()
-    {
-        lock (_stateLock)
-        {
-            if (_hookThread is { IsAlive: true })
+            if (_disposed)
             {
                 return;
             }
 
-            Interlocked.Exchange(ref _stopRequested, 0);
-            _hookReady.Reset();
-            _hookThread = new Thread(HookThreadProc)
-            {
-                IsBackground = true,
-                Name = "QuickFpsHotkeyThread"
-            };
-            _hookThread.Start();
-            DebugLog.Info("QuickFpsHotkeyService", "Hook thread starting");
+            StopListenerLocked();
+            StartListenerLocked();
         }
     }
 
-    private void StopHook()
+    private void StartListener()
     {
-        Thread? thread;
-        lock (_stateLock)
+        lock (_listenerLifecycleLock)
         {
-            thread = _hookThread;
-            if (thread == null)
-            {
-                return;
-            }
-
-            _hookThread = null;
+            StartListenerLocked();
         }
+    }
 
-        DebugLog.Info("QuickFpsHotkeyService", "Stopping hook");
-        Interlocked.Exchange(ref _stopRequested, 1);
-        if (!thread.IsAlive)
+    private void StartListenerLocked()
+    {
+        if (_disposed || _listenerSession is { Thread.IsAlive: true })
         {
             return;
         }
 
-        _hookReady.Wait(500);
-
-        uint threadId;
-        IntPtr handle;
-        lock (_stateLock)
+        var session = new InputListenerSession();
+        var thread = new Thread(() => ListenerThreadProc(session))
         {
-            threadId = _hookThreadId;
-            handle = _hookHandle;
-        }
+            IsBackground = true,
+            Name = "QuickFpsInputThread"
+        };
+        session.Thread = thread;
+        _listenerSession = session;
+        thread.Start();
+        DebugLog.Info("QuickFpsHotkeyService", "Input listener thread starting");
+    }
 
-        if (threadId != 0)
+    private void StopListener()
+    {
+        lock (_listenerLifecycleLock)
         {
-            PostThreadMessage(threadId, WmQuit, IntPtr.Zero, IntPtr.Zero);
-        }
-
-        if (handle != IntPtr.Zero)
-        {
-            UnhookWindowsHookEx(handle);
+            StopListenerLocked();
         }
     }
 
-    private void HookThreadProc()
+    private void StopListenerLocked()
     {
+        var session = _listenerSession;
+        _listenerSession = null;
+        _keyTracker.Clear();
+
+        if (session == null)
+        {
+            return;
+        }
+
+        DebugLog.Info("QuickFpsHotkeyService", "Stopping input listener");
+        Interlocked.Exchange(ref session.StopRequested, 1);
+
+        var thread = session.Thread;
+        if (thread is not { IsAlive: true })
+        {
+            return;
+        }
+
+        session.Ready.Wait(500);
+
+        var hwnd = Volatile.Read(ref session.WindowHandle);
+        if (hwnd != IntPtr.Zero)
+        {
+            PostMessage(hwnd, WmClose, IntPtr.Zero, IntPtr.Zero);
+        }
+
+        if (Thread.CurrentThread != thread)
+        {
+            thread.Join(500);
+        }
+    }
+
+    private void ListenerThreadProc(InputListenerSession session)
+    {
+        var hInstance = GetModuleHandle(null);
+        var className = $"FufuQuickFpsInput_{Guid.NewGuid():N}";
+        ushort classAtom = 0;
+
         try
         {
-            _hookThreadId = GetCurrentThreadId();
-            using var process = Process.GetCurrentProcess();
-            using var module = process.MainModule;
-            var moduleHandle = module != null ? GetModuleHandle(module.ModuleName) : IntPtr.Zero;
-            _hookHandle = SetWindowsHookEx(WhKeyboardLl, _hookProc, moduleHandle, 0);
-            _hookReady.Set();
-
-            if (_hookHandle == IntPtr.Zero)
+            var wc = new WndClassEx
             {
-                var error = Marshal.GetLastWin32Error();
-                DebugLog.Info("QuickFpsHotkeyService", $"SetWindowsHookEx failed, win32={error}");
-                _hookThreadId = 0;
+                cbSize = (uint)Marshal.SizeOf<WndClassEx>(),
+                lpfnWndProc = _wndProc,
+                hInstance = hInstance,
+                lpszClassName = className
+            };
+
+            classAtom = RegisterClassEx(ref wc);
+            if (classAtom == 0)
+            {
+                var err = Marshal.GetLastWin32Error();
+                DebugLog.Info("QuickFpsHotkeyService",
+                    $"RegisterClassEx failed (win32={err}); falling back to async key polling");
+                session.Ready.Set();
+                RunFallbackPollingLoop(session);
                 return;
             }
 
-            if (Volatile.Read(ref _stopRequested) != 0)
+            var hwnd = CreateWindowEx(
+                0,
+                className,
+                string.Empty,
+                0,
+                0,
+                0,
+                0,
+                0,
+                HwndMessage,
+                IntPtr.Zero,
+                hInstance,
+                IntPtr.Zero);
+
+            if (hwnd == IntPtr.Zero)
             {
-                DebugLog.Info("QuickFpsHotkeyService", "Hook thread stop requested before loop");
-                UnhookWindowsHookEx(_hookHandle);
-                _hookHandle = IntPtr.Zero;
-                _hookThreadId = 0;
+                var err = Marshal.GetLastWin32Error();
+                DebugLog.Info("QuickFpsHotkeyService",
+                    $"CreateWindowEx failed (win32={err}); falling back to async key polling");
+                session.Ready.Set();
+                RunFallbackPollingLoop(session);
                 return;
             }
 
-            DebugLog.Info("QuickFpsHotkeyService", $"Keyboard hook installed, thread={_hookThreadId}");
+            Volatile.Write(ref session.WindowHandle, hwnd);
+
+            var rid = new RawInputDevice
+            {
+                UsagePage = HidUsagePageGeneric,
+                Usage = HidUsageGenericKeyboard,
+                Flags = RidevInputSink,
+                TargetWindow = hwnd
+            };
+
+            var rawRegistered = RegisterRawInputDevices([rid], 1, (uint)Marshal.SizeOf<RawInputDevice>());
+            var rawError = rawRegistered ? 0 : Marshal.GetLastWin32Error();
+
+            // Seed currently held keys so keys already pressed at start do not trigger spuriously.
+            SeedCurrentlyPressedConfiguredKeys();
+
+            var timerHandle = SetTimer(hwnd, PollTimerId, KeyPollIntervalMs, IntPtr.Zero);
+            session.Ready.Set();
+
+            if (Volatile.Read(ref session.StopRequested) != 0)
+            {
+                DestroyWindow(hwnd);
+                return;
+            }
+
+            DebugLog.Info("QuickFpsHotkeyService",
+                $"Input listener active: rawInput={rawRegistered} (err={rawError}), pollTimer={timerHandle != IntPtr.Zero} ({KeyPollIntervalMs}ms)");
+
             while (GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0)
             {
                 TranslateMessage(ref msg);
                 DispatchMessage(ref msg);
             }
 
-            DebugLog.Info("QuickFpsHotkeyService", "Keyboard hook message loop exited");
-            UnhookWindowsHookEx(_hookHandle);
-            _hookHandle = IntPtr.Zero;
-            _hookThreadId = 0;
+            DebugLog.Info("QuickFpsHotkeyService", "Input listener message loop exited");
         }
         catch (Exception ex)
         {
-            _hookReady.Set();
-            DebugLog.Info("QuickFpsHotkeyService", $"Hook thread failed: {ex}");
+            session.Ready.Set();
+            DebugLog.Info("QuickFpsHotkeyService", $"Input listener thread failed: {ex}");
+        }
+        finally
+        {
+            Volatile.Write(ref session.WindowHandle, IntPtr.Zero);
+            if (classAtom != 0)
+            {
+                UnregisterClass(className, hInstance);
+            }
+
+            session.Ready.Set();
         }
     }
 
-    private IntPtr KeyboardHookCallback(int nCode, IntPtr wParam, IntPtr lParam)
+    private void RunFallbackPollingLoop(InputListenerSession session)
+    {
+        SeedCurrentlyPressedConfiguredKeys();
+        while (Volatile.Read(ref session.StopRequested) == 0 && !_disposed)
+        {
+            PollConfiguredKeys();
+            Thread.Sleep((int)KeyPollIntervalMs);
+        }
+    }
+
+    private IntPtr ListenerWndProc(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam)
+    {
+        switch (msg)
+        {
+            case WmInput:
+                ProcessRawInputMessage(lParam);
+                return IntPtr.Zero;
+
+            case WmTimer:
+                if (wParam == PollTimerId)
+                {
+                    PollConfiguredKeys();
+                }
+
+                return IntPtr.Zero;
+
+            case WmClose:
+                DestroyWindow(hwnd);
+                return IntPtr.Zero;
+
+            case WmDestroy:
+                try
+                {
+                    KillTimer(hwnd, PollTimerId);
+                    var removeRid = new RawInputDevice
+                    {
+                        UsagePage = HidUsagePageGeneric,
+                        Usage = HidUsageGenericKeyboard,
+                        Flags = RidevRemove,
+                        TargetWindow = IntPtr.Zero
+                    };
+                    RegisterRawInputDevices([removeRid], 1, (uint)Marshal.SizeOf<RawInputDevice>());
+                }
+                catch
+                {
+                }
+
+                PostQuitMessage(0);
+                return IntPtr.Zero;
+        }
+
+        return DefWindowProc(hwnd, msg, wParam, lParam);
+    }
+
+    private void ProcessRawInputMessage(IntPtr rawInputHandle)
     {
         try
         {
-            if (nCode >= 0 && lParam != IntPtr.Zero)
+            var settings = Volatile.Read(ref _activeSettings);
+            if (!settings.Enabled)
             {
-                var message = wParam.ToInt32();
-                if (message is WmKeyDown or WmSysKeyDown or WmKeyUp or WmSysKeyUp)
-                {
-                    var vkCode = Marshal.ReadInt32(lParam);
-                    var flags = Marshal.ReadInt32(lParam, 8);
-                    if ((flags & LlkhfInjected) == 0)
-                    {
-                        if (message is WmKeyDown or WmSysKeyDown)
-                        {
-                            bool isFirstPress;
-                            lock (_downKeys)
-                            {
-                                isFirstPress = _downKeys.Add(vkCode);
-                            }
+                return;
+            }
 
-                            if (isFirstPress)
-                            {
-                                HandleKeyPress(vkCode);
-                            }
-                        }
-                        else
-                        {
-                            lock (_downKeys)
-                            {
-                                _downKeys.Remove(vkCode);
-                            }
-                        }
+            var headerSize = (uint)Marshal.SizeOf<RawInputHeader>();
+            uint dataSize = 0;
+            if (GetRawInputData(rawInputHandle, RidInput, IntPtr.Zero, ref dataSize, headerSize) != 0 ||
+                dataSize < Marshal.SizeOf<RawKeyboardInput>() ||
+                dataSize > 1024)
+            {
+                return;
+            }
+
+            var buffer = Marshal.AllocHGlobal((int)dataSize);
+            try
+            {
+                if (GetRawInputData(rawInputHandle, RidInput, buffer, ref dataSize, headerSize) != dataSize)
+                {
+                    return;
+                }
+
+                var header = Marshal.PtrToStructure<RawInputHeader>(buffer);
+                if (header.Type != RimTypeKeyboard)
+                {
+                    return;
+                }
+
+                var keyboard = Marshal.PtrToStructure<RawKeyboard>(IntPtr.Add(buffer, (int)headerSize));
+                var isKeyUp = (keyboard.Flags & RiKeyBreak) != 0 ||
+                              keyboard.Message is WmKeyUp or WmSysKeyUp;
+                var isKeyDown = !isKeyUp &&
+                                (keyboard.Message is WmKeyDown or WmSysKeyDown or 0);
+
+                if (!isKeyDown && !isKeyUp)
+                {
+                    return;
+                }
+
+                var normalizedVk = QuickFpsKeyPressTracker.NormalizeRawInputVirtualKey(
+                    keyboard.VKey,
+                    keyboard.MakeCode,
+                    keyboard.Flags,
+                    code => MapVirtualKey(code, MapVkVscToVkEx));
+
+                if (normalizedVk == 0)
+                {
+                    return;
+                }
+
+                var matchedVk = ResolveConfiguredKey(settings, normalizedVk, keyboard.VKey);
+                if (matchedVk == 0)
+                {
+                    return;
+                }
+
+                if (isKeyDown)
+                {
+                    if (_keyTracker.TryAcceptKeyDown(matchedVk, Environment.TickCount64))
+                    {
+                        _keyChannel.Writer.TryWrite(new KeyTrigger(matchedVk, "RawInput"));
                     }
                 }
+                else
+                {
+                    _keyTracker.ReleaseKey(matchedVk);
+                }
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
             }
         }
-        catch (Exception ex)
+        catch
         {
-            DebugLog.Info("QuickFpsHotkeyService", $"Hook callback failed: {ex.Message}");
         }
-
-        return CallNextHookEx(IntPtr.Zero, nCode, wParam, lParam);
     }
 
-    private void HandleKeyPress(int vkCode)
+    private void SeedCurrentlyPressedConfiguredKeys()
     {
-        QuickFpsSettings settings;
-        lock (_stateLock)
+        var settings = Volatile.Read(ref _activeSettings);
+        if (!settings.Enabled)
         {
-            settings = _settings.Clone();
+            return;
         }
 
+        var now = Environment.TickCount64;
+        foreach (var vk in EnumerateConfiguredKeys(settings))
+        {
+            if ((GetAsyncKeyState(vk) & 0x8000) != 0)
+            {
+                _keyTracker.TryAcceptKeyDown(vk, now);
+            }
+        }
+    }
+
+    private void PollConfiguredKeys()
+    {
+        var settings = Volatile.Read(ref _activeSettings);
+        if (!settings.Enabled)
+        {
+            return;
+        }
+
+        if (settings.ListenOnlyWhileGameRunning && !_gameRunning)
+        {
+            return;
+        }
+
+        var now = Environment.TickCount64;
+        foreach (var vk in EnumerateConfiguredKeys(settings))
+        {
+            var isDown = (GetAsyncKeyState(vk) & 0x8000) != 0;
+            if (isDown)
+            {
+                if (_keyTracker.TryAcceptKeyDown(vk, now))
+                {
+                    _keyChannel.Writer.TryWrite(new KeyTrigger(vk, "AsyncKeyState"));
+                }
+            }
+            else
+            {
+                _keyTracker.ReleaseKey(vk);
+            }
+        }
+    }
+
+    private static int[] EnumerateConfiguredKeys(QuickFpsSettings settings)
+    {
+        Span<int> seen = stackalloc int[QuickFpsSettings.SlotCount + 2];
+        var count = 0;
+
+        static void AddUnique(Span<int> buffer, ref int length, int vk)
+        {
+            if (vk <= 0 || vk >= 256)
+            {
+                return;
+            }
+
+            for (var i = 0; i < length; i++)
+            {
+                if (buffer[i] == vk)
+                {
+                    return;
+                }
+            }
+
+            buffer[length++] = vk;
+        }
+
+        if (settings.SwitchPresetsEnabled)
+        {
+            for (var i = 0; i < QuickFpsSettings.SlotCount; i++)
+            {
+                AddUnique(seen, ref count, settings.SlotKeys[i]);
+            }
+        }
+
+        if (settings.AdjustEnabled)
+        {
+            AddUnique(seen, ref count, settings.IncreaseKey);
+            AddUnique(seen, ref count, settings.DecreaseKey);
+        }
+
+        var result = new int[count];
+        for (var i = 0; i < count; i++)
+        {
+            result[i] = seen[i];
+        }
+
+        return result;
+    }
+
+    private static int ResolveConfiguredKey(QuickFpsSettings settings, int normalizedVk, ushort rawVk)
+    {
+        if (IsConfiguredKey(settings, normalizedVk))
+        {
+            return normalizedVk;
+        }
+
+        if (rawVk != normalizedVk && IsConfiguredKey(settings, rawVk))
+        {
+            return rawVk;
+        }
+
+        return 0;
+    }
+
+    private void HandleKeyPress(int vkCode, string source)
+    {
+        var settings = Settings;
         if (!IsConfiguredKey(settings, vkCode))
         {
             return;
         }
 
-        DebugLog.Info("QuickFpsHotkeyService", $"Hotkey matched: enabled={settings.Enabled}, " +
+        DebugLog.Info("QuickFpsHotkeyService", $"Hotkey matched: vk={vkCode}, source={source}, enabled={settings.Enabled}, " +
                                                $"listenOnlyWhileGame={settings.ListenOnlyWhileGameRunning}, gameRunning={_gameRunning}");
 
         if (!settings.Enabled)
@@ -565,8 +923,12 @@ public sealed class QuickFpsHotkeyService : IDisposable
 
     private static bool IsConfiguredKey(QuickFpsSettings settings, int vkCode)
     {
-        if (settings.IncreaseKey != 0 && vkCode == settings.IncreaseKey) return true;
-        if (settings.DecreaseKey != 0 && vkCode == settings.DecreaseKey) return true;
+        if (settings.AdjustEnabled)
+        {
+            if (settings.IncreaseKey != 0 && vkCode == settings.IncreaseKey) return true;
+            if (settings.DecreaseKey != 0 && vkCode == settings.DecreaseKey) return true;
+        }
+
         if (!settings.SwitchPresetsEnabled) return false;
 
         for (var i = 0; i < QuickFpsSettings.SlotCount; i++)
@@ -622,6 +984,17 @@ public sealed class QuickFpsHotkeyService : IDisposable
         {
             var presetsDirectory = PluginPresetStorage.GetDirectory(LightweightPluginService.MainPluginFolderName);
             var activeId = PluginPresetStorage.ReadActivePresetId(presetsDirectory, includeLegacyMain: true);
+            if (string.IsNullOrWhiteSpace(activeId))
+            {
+                var fallbackDir =
+                    PluginPresetStorage.GetFallbackDirectory(LightweightPluginService.MainPluginFolderName);
+                if (!string.Equals(presetsDirectory, fallbackDir, StringComparison.OrdinalIgnoreCase))
+                {
+                    presetsDirectory = fallbackDir;
+                    activeId = PluginPresetStorage.ReadActivePresetId(presetsDirectory, includeLegacyMain: true);
+                }
+            }
+
             if (string.IsNullOrWhiteSpace(activeId))
             {
                 DebugLog.Info("QuickFpsHotkeyService", "[QuickFps] Active preset update skipped: no active preset");
@@ -711,10 +1084,29 @@ public sealed class QuickFpsHotkeyService : IDisposable
         _disposed = true;
         DebugLog.Info("QuickFpsHotkeyService", "Dispose");
         StopGameWatcher();
-        StopHook();
+        StopListener();
+        _keyChannel.Writer.TryComplete();
+        try
+        {
+            _disposeCts.Cancel();
+            _disposeCts.Dispose();
+        }
+        catch
+        {
+        }
     }
 
-    private delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
+    private readonly record struct KeyTrigger(int VkCode, string Source);
+
+    private sealed class InputListenerSession
+    {
+        public readonly ManualResetEventSlim Ready = new(false);
+        public Thread? Thread;
+        public int StopRequested;
+        public IntPtr WindowHandle;
+    }
+
+    private delegate IntPtr WndProcDelegate(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Point
@@ -734,6 +1126,92 @@ public sealed class QuickFpsHotkeyService : IDisposable
         public Point pt;
     }
 
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct WndClassEx
+    {
+        public uint cbSize;
+        public uint style;
+        public WndProcDelegate lpfnWndProc;
+        public int cbClsExtra;
+        public int cbWndExtra;
+        public IntPtr hInstance;
+        public IntPtr hIcon;
+        public IntPtr hCursor;
+        public IntPtr hbrBackground;
+        public string? lpszMenuName;
+        public string lpszClassName;
+        public IntPtr hIconSm;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RawInputDevice
+    {
+        public ushort UsagePage;
+        public ushort Usage;
+        public uint Flags;
+        public IntPtr TargetWindow;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RawInputHeader
+    {
+        public uint Type;
+        public uint Size;
+        public IntPtr Device;
+        public IntPtr WParam;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RawKeyboard
+    {
+        public ushort MakeCode;
+        public ushort Flags;
+        public ushort Reserved;
+        public ushort VKey;
+        public uint Message;
+        public uint ExtraInformation;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RawKeyboardInput
+    {
+        public RawInputHeader Header;
+        public RawKeyboard Keyboard;
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern ushort RegisterClassEx(ref WndClassEx lpwcx);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool UnregisterClass(string lpClassName, IntPtr hInstance);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr CreateWindowEx(
+        uint dwExStyle,
+        string lpClassName,
+        string lpWindowName,
+        uint dwStyle,
+        int x,
+        int y,
+        int nWidth,
+        int nHeight,
+        IntPtr hWndParent,
+        IntPtr hMenu,
+        IntPtr hInstance,
+        IntPtr lpParam);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool DestroyWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr DefWindowProc(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern void PostQuitMessage(int nExitCode);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+
     [DllImport("user32.dll")]
     private static extern int GetMessage(out Msg lpMsg, IntPtr hWnd, uint wMsgFilterMin, uint wMsgFilterMax);
 
@@ -743,22 +1221,32 @@ public sealed class QuickFpsHotkeyService : IDisposable
     [DllImport("user32.dll")]
     private static extern IntPtr DispatchMessage(ref Msg lpMsg);
 
-    [DllImport("user32.dll")]
-    private static extern bool PostThreadMessage(uint idThread, uint msg, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr SetTimer(IntPtr hWnd, IntPtr nIDEvent, uint uElapse, IntPtr lpTimerFunc);
 
-    [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
-    private static extern IntPtr SetWindowsHookEx(int idHook, LowLevelKeyboardProc lpfn, IntPtr hMod,
-        uint dwThreadId);
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool KillTimer(IntPtr hWnd, IntPtr uIDEvent);
 
-    [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
-    private static extern bool UnhookWindowsHookEx(IntPtr hhk);
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool RegisterRawInputDevices(
+        [MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 1)] RawInputDevice[] pRawInputDevices,
+        uint uiNumDevices,
+        uint cbSize);
 
-    [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
-    private static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint GetRawInputData(
+        IntPtr hRawInput,
+        uint uiCommand,
+        IntPtr pData,
+        ref uint pcbSize,
+        uint cbSizeHeader);
 
-    [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
-    private static extern IntPtr GetModuleHandle(string lpModuleName);
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern short GetAsyncKeyState(int vKey);
 
-    [DllImport("kernel32.dll")]
-    private static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint MapVirtualKey(uint uCode, uint uMapType);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr GetModuleHandle(string? lpModuleName);
 }

@@ -19,7 +19,10 @@ public partial class QuickFpsConfigurationViewModel : ObservableObject
     private readonly QuickFpsHotkeyService _quickFpsService;
     private bool _isApplyingSettings = true;
 
-    [ObservableProperty] private bool _isEnabled;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAdminWarningVisible))]
+    [NotifyPropertyChangedFor(nameof(AdminWarningVisibility))]
+    private bool _isEnabled;
     [ObservableProperty] private bool _listenOnlyWhileGameRunning = true;
     [ObservableProperty] private bool _switchPresetsEnabled = true;
     [ObservableProperty] private bool _adjustEnabled = true;
@@ -63,6 +66,11 @@ public partial class QuickFpsConfigurationViewModel : ObservableObject
 
     public QuickFpsSlotItem Slot5 => Slots[4];
 
+    public bool IsAdminWarningVisible => IsEnabled && !SystemEnvironmentHelper.IsRunningAsAdministrator();
+
+    public Microsoft.UI.Xaml.Visibility AdminWarningVisibility =>
+        IsAdminWarningVisible ? Microsoft.UI.Xaml.Visibility.Visible : Microsoft.UI.Xaml.Visibility.Collapsed;
+
     public void Load() => ApplySettings(_quickFpsService.Settings);
 
     private void ApplySettings(QuickFpsSettings settings)
@@ -90,6 +98,8 @@ public partial class QuickFpsConfigurationViewModel : ObservableObject
         }
 
         IsReady = true;
+        OnPropertyChanged(nameof(IsAdminWarningVisible));
+        OnPropertyChanged(nameof(AdminWarningVisibility));
     }
 
     private VirtualKeyOption? FindKeyOption(int keyCode) =>

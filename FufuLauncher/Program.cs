@@ -10,7 +10,6 @@ using FufuLauncher.Services.CodeSigning;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
-using System.Text.Json;
 using FufuLauncher.Helpers;
 using Sentry;
 
@@ -72,6 +71,7 @@ namespace FufuLauncher
 
             if (args.Length > 0 && string.Equals(args[0], "--elevated-inject", StringComparison.OrdinalIgnoreCase))
             {
+                AppPaths.EnsureDirectories();
                 InitializeSubprocessLanguage(args);
                 RunElevatedInjection(args);
                 return;
@@ -121,8 +121,6 @@ namespace FufuLauncher
             var exitCode = 1;
             try
             {
-                AppPaths.EnsureDirectories();
-
                 if (args.Length < 2)
                 {
                     return;
@@ -245,100 +243,65 @@ namespace FufuLauncher
 
         private static string ResolveInjectDllPath(LauncherService launcher)
         {
-            var defaultDllPath = launcher.GetDefaultDllPath();
-            if (!string.IsNullOrEmpty(defaultDllPath) && File.Exists(defaultDllPath) &&
-                PluginGameVersionGuard.IsPluginUsable(defaultDllPath))
-            {
-                return defaultDllPath;
-            }
-
-            var lightweightDllPath = LightweightPluginService.LitePluginDllPath;
-            if (File.Exists(lightweightDllPath) && PluginGameVersionGuard.IsPluginUsable(lightweightDllPath))
-            {
-                return lightweightDllPath;
-            }
-
-            try
-            {
-                var pluginsDir = LightweightPluginService.PluginsDir;
-                if (Directory.Exists(pluginsDir))
-                {
-                    var pluginDll = Directory.GetFiles(pluginsDir, "*.dll", SearchOption.AllDirectories)
-                        .FirstOrDefault(file =>
-                            !file.EndsWith(".disabled", StringComparison.OrdinalIgnoreCase) &&
-                            PluginGameVersionGuard.IsPluginUsable(file));
-
-                    if (!string.IsNullOrEmpty(pluginDll))
-                    {
-                        return pluginDll;
-                    }
-                }
-            }
-            catch
-            {
-            }
-
-            return defaultDllPath;
+            var isLightweightMode = ReadIsLightweightMode();
+            return PluginInjectionResolver.ResolvePrimaryDllPath(
+                LightweightPluginService.PluginsDir,
+                isLightweightMode,
+                launcher.GetDefaultDllPath(),
+                PluginGameVersionGuard.IsPluginUsable);
         }
 
-        private static string ResolvePluginConfigPath(string pluginDirectory)
+        private static bool ReadIsLightweightMode()
         {
-            if (string.IsNullOrEmpty(pluginDirectory) || !Directory.Exists(pluginDirectory))
+            try
             {
-                return Path.Combine(AppContext.BaseDirectory, "Plugins", LightweightPluginService.MainPluginFolderName,
-                    "config.ini");
+                var dbPath = AppPaths.LocalSettingsDb;
+                if (!File.Exists(dbPath))
+                {
+                    return false;
+                }
+
+                using var connection = new Microsoft.Data.Sqlite.SqliteConnection(
+                    new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder
+                    {
+                        DataSource = dbPath,
+                        Mode = Microsoft.Data.Sqlite.SqliteOpenMode.ReadOnly
+                    }.ToString());
+                connection.Open();
+                using var cmd = connection.CreateCommand();
+                cmd.CommandText = "SELECT \"Value\" FROM \"Settings\" WHERE \"Key\" = $key LIMIT 1;";
+                cmd.Parameters.AddWithValue("$key", LightweightPluginService.SettingKey);
+                if (cmd.ExecuteScalar() is string raw)
+                {
+                    return PluginInjectionResolver.ParseBoolSetting(raw);
+                }
+            }
+            catch (Exception ex)
+            {
+                DebugLog.Info("Program", $"[Program] Failed to read lightweight mode setting: {ex.Message}");
             }
 
-            var lowerCaseConfig = Path.Combine(pluginDirectory, "config.ini");
-            if (File.Exists(lowerCaseConfig)) return lowerCaseConfig;
-
-            var upperCaseConfig = Path.Combine(pluginDirectory, LightweightPluginService.LitePluginConfigName);
-            if (File.Exists(upperCaseConfig)) return upperCaseConfig;
-
-            return lowerCaseConfig;
+            return false;
         }
 
         private static void ApplyPreset(string presetId, string pluginDirectory)
         {
-            try
-            {
-                var folder = string.IsNullOrWhiteSpace(pluginDirectory)
-                    ? LightweightPluginService.MainPluginFolderName
-                    : Path.GetFileName(Path.TrimEndingDirectorySeparator(pluginDirectory));
-                var presetsDir = PluginPresetStorage.GetDirectory(folder);
-                var includeLegacyMain = folder.Equals(LightweightPluginService.MainPluginFolderName,
-                    StringComparison.OrdinalIgnoreCase);
-                var presetFile = PluginPresetStorage.ReadPresets(presetsDir, includeLegacyMain)
-                    .FirstOrDefault(preset => preset.Id == presetId)?.FilePath;
-
-                if (!string.IsNullOrEmpty(presetFile) && File.Exists(presetFile))
+            var fallbackPresetsRoot = Path.Combine(AppPaths.RootDir, "Data", "PluginPresets");
+            var result = PluginInjectionResolver.TryApplyPreset(
+                presetId,
+                pluginDirectory,
+                LightweightPluginService.PluginsDir,
+                AppPaths.PluginPresetsDir,
+                fallbackPresetsRoot,
+                (iniPath, dict) =>
                 {
-                    var content = File.ReadAllText(presetFile);
-                    using var doc = JsonDocument.Parse(content);
+                    var iniFile = new IniFile(iniPath);
+                    iniFile.UpdateMultiple(dict);
+                });
 
-                    if (doc.RootElement.TryGetProperty("ConfigData", out var configData))
-                    {
-                        var iniPath = ResolvePluginConfigPath(pluginDirectory);
-
-                        var iniFile = new IniFile(iniPath);
-                        var dict =
-                            JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(
-                                configData.GetRawText());
-
-                        if (dict != null)
-                        {
-                            dict.Remove("General");
-                            iniFile.UpdateMultiple(dict);
-
-                            var stateFile = Path.Combine(presetsDir, "active_state.json");
-                            var stateDict = new Dictionary<string, string> { { "ActiveId", presetId } };
-                            File.WriteAllText(stateFile, JsonSerializer.Serialize(stateDict));
-                        }
-                    }
-                }
-            }
-            catch
+            if (!result.Applied)
             {
+                DebugLog.Info("Program", $"[Program] Preset '{presetId}' was not applied: {result.Reason}");
             }
         }
 

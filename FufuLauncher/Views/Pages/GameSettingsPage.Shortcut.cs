@@ -58,7 +58,29 @@ public sealed partial class GameSettingsPage
 
             var appPath = Environment.ProcessPath;
 
-            var presets = await Task.Run(() => PluginPresetStorage.ReadPresets(AppPaths.PluginPresetsDir));
+            var isLightweightMode = App.GetService<LightweightPluginService>().IsLightweightMode;
+            var targetPluginFolder = isLightweightMode
+                ? LightweightPluginService.LitePluginFolderName
+                : LightweightPluginService.MainPluginFolderName;
+            var includeLegacyMain = !isLightweightMode;
+
+            var presets = await Task.Run(() =>
+            {
+                var primaryDir = PluginPresetStorage.GetDirectory(targetPluginFolder);
+                var loaded = PluginPresetStorage.ReadPresets(primaryDir, includeLegacyMain);
+                if (loaded.Count > 0)
+                {
+                    return loaded;
+                }
+
+                var fallbackDir = PluginPresetStorage.GetFallbackDirectory(targetPluginFolder);
+                if (!string.Equals(primaryDir, fallbackDir, StringComparison.OrdinalIgnoreCase))
+                {
+                    return PluginPresetStorage.ReadPresets(fallbackDir, includeLegacyMain);
+                }
+
+                return loaded;
+            });
 
             var presetComboBox = new ComboBox
             {

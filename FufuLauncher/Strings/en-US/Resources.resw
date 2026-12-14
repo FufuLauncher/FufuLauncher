@@ -237,6 +237,15 @@
   <data name="QuickFpsUnbound" xml:space="preserve">
     <value>Unbound</value>
   </data>
+  <data name="QuickFpsAdminWarningTitle" xml:space="preserve">
+    <value>Administrator privileges required</value>
+  </data>
+  <data name="QuickFpsAdminWarningMessage" xml:space="preserve">
+    <value>Games launched with injection run as administrator. Without administrator privileges, the launcher cannot receive global hotkeys while the game window is focused. Restart the launcher as administrator.</value>
+  </data>
+  <data name="QuickFpsRestartAsAdmin" xml:space="preserve">
+    <value>Restart as administrator</value>
+  </data>
   <data name="SectionUpdate" xml:space="preserve">
     <value>Check for Updates</value>
   </data>
