@@ -8060,9 +8060,6 @@ Details: {0}</value>
   <data name="Gacha_CapturingReadingData" xml:space="preserve">
     <value>Capture program is reading data...</value>
   </data>
-  <data name="Account_MaxAccounts_Format" xml:space="preserve">
-    <value>You can add up to {0} accounts</value>
-  </data>
   <data name="Genshin_DiaryFailed_Format" xml:space="preserve">
     <value>Request failed ({0}): {1}</value>
   </data>

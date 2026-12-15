@@ -57,13 +57,6 @@ public partial class AccountViewModel
 
     private async Task LoginAsync()
     {
-        if (_accountManager.GetAllAccounts().Count >= MaxAccounts)
-        {
-            StatusMessage = string.Format("Account_MaxAccounts_Format".GetLocalized(), MaxAccounts);
-            _notificationService.Show("Common_Warning".GetLocalized(), StatusMessage, NotificationType.Warning);
-            return;
-        }
-
         try
         {
             RunOnUIThread(() => StatusMessage = "Account_OpeningLoginWindow".GetLocalized());
@@ -154,13 +147,6 @@ public partial class AccountViewModel
 
     private async Task AddNewAccountAsync()
     {
-        if (_accountManager.GetAllAccounts().Count >= MaxAccounts)
-        {
-            StatusMessage = string.Format("Account_MaxAccounts_Format".GetLocalized(), MaxAccounts);
-            _notificationService.Show("Common_Warning".GetLocalized(), StatusMessage, NotificationType.Warning);
-            return;
-        }
-
         try
         {
             var loginWindow = new LoginQrWindow();

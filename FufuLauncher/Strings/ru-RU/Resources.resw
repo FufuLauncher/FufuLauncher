@@ -7899,9 +7899,6 @@ UIGF v4.x/3.0/2.x</value>
   <data name="Gacha_CapturingReadingData" xml:space="preserve">
     <value>Программа захвата считывает данные...</value>
   </data>
-  <data name="Account_MaxAccounts_Format" xml:space="preserve">
-    <value>Можно добавить не более {0} аккаунтов</value>
-  </data>
   <data name="Genshin_DiaryFailed_Format" xml:space="preserve">
     <value>Запрос не удался ({0}): {1}</value>
   </data>

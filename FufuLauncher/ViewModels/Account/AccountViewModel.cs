@@ -25,7 +25,6 @@ public partial class AccountViewModel : ObservableRecipient
     private readonly INavigationService _navigationService;
     private readonly INotificationService _notificationService;
     private readonly Microsoft.UI.Dispatching.DispatcherQueue _dispatcherQueue;
-    private const int MaxAccounts = 4;
     private readonly AccountManager _accountManager;
     private int _loadVersion;
     private string? _lastNotifiedAccountId;

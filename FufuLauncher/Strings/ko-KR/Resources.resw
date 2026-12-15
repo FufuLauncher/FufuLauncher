@@ -7899,9 +7899,6 @@ Bilibili 서버 지원, Miyoushe 로그인 불필요</value>
   <data name="Gacha_CapturingReadingData" xml:space="preserve">
     <value>캡처 프로그램이 데이터를 읽고 있습니다...</value>
   </data>
-  <data name="Account_MaxAccounts_Format" xml:space="preserve">
-    <value>최대 {0}개의 계정만 추가할 수 있습니다</value>
-  </data>
   <data name="Genshin_DiaryFailed_Format" xml:space="preserve">
     <value>요청 실패({0}): {1}</value>
   </data>

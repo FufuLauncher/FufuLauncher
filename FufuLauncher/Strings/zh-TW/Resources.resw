@@ -7897,9 +7897,6 @@ UIGF v4.x/3.0/2.x</value>
   <data name="Gacha_CapturingReadingData" xml:space="preserve">
     <value>抓取程式正在讀取資料...</value>
   </data>
-  <data name="Account_MaxAccounts_Format" xml:space="preserve">
-    <value>最多只能新增 {0} 個帳戶</value>
-  </data>
   <data name="Genshin_DiaryFailed_Format" xml:space="preserve">
     <value>請求失敗（{0}）：{1}</value>
   </data>

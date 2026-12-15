@@ -7898,9 +7898,6 @@ Détails : {0}</value>
   <data name="Gacha_CapturingReadingData" xml:space="preserve">
     <value>Le programme de capture lit les données...</value>
   </data>
-  <data name="Account_MaxAccounts_Format" xml:space="preserve">
-    <value>Vous pouvez ajouter jusqu'à {0} comptes</value>
-  </data>
   <data name="Genshin_DiaryFailed_Format" xml:space="preserve">
     <value>Échec de la requête ({0}) : {1}</value>
   </data>

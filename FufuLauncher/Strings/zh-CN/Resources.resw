@@ -8060,9 +8060,6 @@ UIGF v4.x/3.0/2.x</value>
   <data name="Gacha_CapturingReadingData" xml:space="preserve">
     <value>抓取程序正在读取数据...</value>
   </data>
-  <data name="Account_MaxAccounts_Format" xml:space="preserve">
-    <value>最多只能添加 {0} 个账户</value>
-  </data>
   <data name="Genshin_DiaryFailed_Format" xml:space="preserve">
     <value>请求失败（{0}）：{1}</value>
   </data>

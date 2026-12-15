@@ -7897,9 +7897,6 @@ Detail: {0}</value>
   <data name="Gacha_CapturingReadingData" xml:space="preserve">
     <value>Program penangkap sedang membaca data...</value>
   </data>
-  <data name="Account_MaxAccounts_Format" xml:space="preserve">
-    <value>Maksimal hanya dapat menambahkan {0} akun</value>
-  </data>
   <data name="Genshin_DiaryFailed_Format" xml:space="preserve">
     <value>Permintaan gagal ({0}): {1}</value>
   </data>

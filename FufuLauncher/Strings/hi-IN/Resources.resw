@@ -7890,9 +7890,6 @@ Bilibili समर्थित; Miyoushe लॉगिन आवश्यक न�
   <data name="Gacha_CapturingReadingData" xml:space="preserve">
     <value>कैप्चर प्रोग्राम डेटा पढ़ रहा है...</value>
   </data>
-  <data name="Account_MaxAccounts_Format" xml:space="preserve">
-    <value>अधिकतम {0} खाते जोड़े जा सकते हैं</value>
-  </data>
   <data name="Genshin_DiaryFailed_Format" xml:space="preserve">
     <value>अनुरोध विफल ({0}): {1}</value>
   </data>

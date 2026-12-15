@@ -7901,9 +7901,6 @@ Bilibili サーバー対応・Miyoushe ログイン不要</value>
   <data name="Gacha_CapturingReadingData" xml:space="preserve">
     <value>キャプチャツールがデータを読み込んでいます...</value>
   </data>
-  <data name="Account_MaxAccounts_Format" xml:space="preserve">
-    <value>最大 {0} 個のアカウントを追加できます</value>
-  </data>
   <data name="Genshin_DiaryFailed_Format" xml:space="preserve">
     <value>リクエスト失敗（{0}）：{1}</value>
   </data>

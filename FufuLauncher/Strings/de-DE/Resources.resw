@@ -7899,9 +7899,6 @@ Details: {0}</value>
   <data name="Gacha_CapturingReadingData" xml:space="preserve">
     <value>Erfassungsprogramm liest Daten...</value>
   </data>
-  <data name="Account_MaxAccounts_Format" xml:space="preserve">
-    <value>Sie können maximal {0} Konten hinzufügen</value>
-  </data>
   <data name="Genshin_DiaryFailed_Format" xml:space="preserve">
     <value>Anfrage fehlgeschlagen ({0}): {1}</value>
   </data>
