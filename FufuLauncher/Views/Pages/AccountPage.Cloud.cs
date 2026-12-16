@@ -172,7 +172,7 @@ public sealed partial class AccountPage
         {
             var appVersion = !string.IsNullOrWhiteSpace(AppVersionHelper.NumericVersion)
                 ? AppVersionHelper.NumericVersion
-                : "1.7.2.6";
+                : "1.7.3.0";
             return appVersion.Length > 64 ? appVersion[..64] : appVersion;
         }
 

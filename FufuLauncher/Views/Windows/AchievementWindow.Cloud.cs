@@ -484,7 +484,7 @@ public sealed partial class AchievementWindow
         var currentTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var appVersion = !string.IsNullOrWhiteSpace(AppVersionHelper.NumericVersion)
             ? AppVersionHelper.NumericVersion
-            : "1.7.2.6";
+            : "1.7.3.0";
         if (appVersion.Length > 64) appVersion = appVersion[..64];
 
         var list = new List<UiafItem>();
