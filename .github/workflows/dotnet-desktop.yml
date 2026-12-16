@@ -148,7 +148,7 @@ jobs:
         path: pe-files-to-sign\**
 
     - name: Sign PE files with SignPath
-      uses: signpath/github-action-submit-signing-request@v2
+      uses: signpath/github-action-submit-signing-request@v3
       with:
         api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
         organization-id: '73c13632-948a-4aa1-b946-5d9760dd50e5'
@@ -227,7 +227,7 @@ jobs:
         path: FufuLauncher.Installer\installer\*.exe
 
     - name: Sign Installer with SignPath
-      uses: signpath/github-action-submit-signing-request@v2
+      uses: signpath/github-action-submit-signing-request@v3
       with:
         api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
         organization-id: '73c13632-948a-4aa1-b946-5d9760dd50e5'
