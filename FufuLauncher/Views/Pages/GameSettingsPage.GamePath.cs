@@ -314,7 +314,6 @@ public sealed partial class GameSettingsPage
                 DispatcherQueue.TryEnqueue(() => ShowInfo());
             });
 
-            _ = GetGameBranchesInfoAsync();
             _ = RefreshUpdateStateAsync();
         }
         catch (Exception ex)

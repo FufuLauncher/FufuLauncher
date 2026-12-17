@@ -2341,6 +2341,21 @@
   <data name="PreDownload_Start" xml:space="preserve">
     <value>प्री-डाउनलोड प्रारंभ करें</value>
   </data>
+  <data name="GameUpdate_ClearPredownload" xml:space="preserve">
+    <value>प्री-डाउनलोड हटाएँ</value>
+  </data>
+  <data name="GameUpdate_ClearConfirm" xml:space="preserve">
+    <value>साझा डाउनलोड कैश की {0} फ़ाइलें ({1}) हटाएँ? पहले आधिकारिक लॉन्चर में डाउनलोड रोकें। इंस्टॉल किया गया गेम और वॉइस पैक बने रहेंगे।</value>
+  </data>
+  <data name="GameUpdate_CacheEmpty" xml:space="preserve">
+    <value>हटाने के लिए कोई प्री-डाउनलोड फ़ाइल नहीं है।</value>
+  </data>
+  <data name="GameUpdate_CacheCleared" xml:space="preserve">
+    <value>प्री-डाउनलोड कैश साफ़ हो गया।</value>
+  </data>
+  <data name="GameUpdate_ClearSkipped" xml:space="preserve">
+    <value>{0} फ़ाइलें नहीं हट सकीं। वे उपयोग में हो सकती हैं या बदल गई हैं। डाउनलोड रोककर फिर कोशिश करें।</value>
+  </data>
   <data name="GameUpdate_PredownloadTitle" xml:space="preserve">
     <value>प्री-डाउनलोड</value>
   </data>

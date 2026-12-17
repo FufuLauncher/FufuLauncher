@@ -335,12 +335,26 @@
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
-                                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,0,0,16">
-                                        <FontIcon Glyph="&#xE946;" FontSize="18" />
-                                        <TextBlock Text="{helpers:Loc Key=ClientStatusTitle}" FontSize="16"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{ThemeResource SafeTextBrush}" />
-                                    </StackPanel>
+                                    <Grid Margin="0,0,0,12" ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                            <FontIcon Glyph="&#xE946;" FontSize="18" />
+                                            <TextBlock Text="{helpers:Loc Key=ClientStatusTitle}" FontSize="16"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{ThemeResource SafeTextBrush}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" x:Name="ClearPredownloadButton"
+                                                Click="ClearPredownload_Click" Padding="10,5">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                                                <TextBlock Text="{helpers:Loc Key=GameUpdate_ClearPredownload}"
+                                                           FontSize="12" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
 
                                     <Grid x:Name="StatsGrid" Grid.Row="1" ColumnSpacing="8" RowSpacing="8">
                                         <Grid.ColumnDefinitions>

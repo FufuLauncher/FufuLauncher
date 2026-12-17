@@ -34,8 +34,9 @@ public sealed class ChunkDownloader
         AsyncKeyedLocker<string> chunkLocks,
         CancellationToken token = default, Action<long>? onBytesTransferred = null)
     {
+        GameChunkCache.ValidateDirectory(chunksDir);
+        string chunkPath = GameChunkCache.BlockPath(chunksDir, name);
         Directory.CreateDirectory(chunksDir);
-        string chunkPath = Path.Combine(chunksDir, name);
         string expectedHashPrefix = GetHashPrefix(name);
 
         using (await chunkLocks.LockAsync(name, token).ConfigureAwait(false))
@@ -45,13 +46,14 @@ public sealed class ChunkDownloader
                 return chunkPath;
             }
 
-            TryDeleteFile(chunkPath);
+            if (new FileInfo(chunkPath).LinkTarget != null)
+                throw new IOException($"Invalid Sophon block path: {chunkPath}");
 
             for (int attempt = 1; attempt <= MaxAttempts; attempt++)
             {
                 token.ThrowIfCancellationRequested();
 
-                string tempPath = chunkPath + ".tmp";
+                string tempPath = $"{chunkPath}.fufu-{Guid.NewGuid():N}.tmp";
                 try
                 {
                     await DownloadFileCoreAsync(url, tempPath, expectedSize, token, onBytesTransferred)
@@ -59,6 +61,8 @@ public sealed class ChunkDownloader
 
                     if (await IsValidChunkAsync(tempPath, expectedHashPrefix, token).ConfigureAwait(false))
                     {
+                        token.ThrowIfCancellationRequested();
+                        GameChunkCache.ValidateDirectory(chunksDir);
                         File.Move(tempPath, chunkPath, overwrite: true);
                         return chunkPath;
                     }
@@ -223,11 +227,11 @@ public sealed class ChunkDownloader
     public async Task<bool> IsCachedBlobValidAsync(string chunksDir, string name, long expectedSize,
         CancellationToken token = default)
     {
-        string chunkPath = Path.Combine(chunksDir, name);
+        string chunkPath = GameChunkCache.BlockPath(chunksDir, name);
         try
         {
             var info = new FileInfo(chunkPath);
-            if (!info.Exists || info.Length != expectedSize)
+            if (!info.Exists || (info.Attributes & FileAttributes.ReparsePoint) != 0 || info.Length != expectedSize)
             {
                 return false;
             }

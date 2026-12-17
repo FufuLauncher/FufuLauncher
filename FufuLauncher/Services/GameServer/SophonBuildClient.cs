@@ -53,20 +53,46 @@ public sealed class SophonBuildClient
         GetBranchManifestSourcesByTagAsync(GameServerScheme scheme, string tag, IEnumerable<string> languageFields,
             CancellationToken token)
     {
-        var requested = languageFields.ToHashSet(StringComparer.OrdinalIgnoreCase);
         JsonElement data = await GetBuildDataByTagAsync(scheme, tag, token).ConfigureAwait(false);
-        SophonBranchInfo game = ParseBranchInfo(data);
+        return ParseManifestSources(data, languageFields);
+    }
+
+    internal async Task<(SophonBranchInfo Game, Dictionary<string, SophonBranchInfo> Languages)>
+        GetUpdateSourcesAsync(GameServerScheme scheme, bool predownload, string tag,
+            IEnumerable<string> languageFields, CancellationToken token)
+    {
+        using var doc = await GetBuildDocumentAsync(scheme, predownload, token).ConfigureAwait(false);
+        var data = doc.RootElement.GetProperty("data");
+        if (data.ValueKind != JsonValueKind.Object || !data.TryGetProperty("tag", out var version) ||
+            version.GetString() != tag)
+            throw new InvalidDataException("GameServer_BranchDataNull".GetLocalized());
+
+        var sources = ParseManifestSources(data, languageFields);
+        if (languageFields.Any(field => !sources.Languages.ContainsKey(field)))
+            throw new InvalidDataException("GameServer_NoManifests".GetLocalized());
+        return sources;
+    }
+
+    private static (SophonBranchInfo Game, Dictionary<string, SophonBranchInfo> Languages)
+        ParseManifestSources(JsonElement data, IEnumerable<string> languageFields)
+    {
+        var requested = languageFields.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        SophonBranchInfo? game = null;
         var languages = new Dictionary<string, SophonBranchInfo>(StringComparer.OrdinalIgnoreCase);
         foreach (JsonElement manifest in data.GetProperty("manifests").EnumerateArray())
         {
-            if (manifest.TryGetProperty("matching_field", out JsonElement field)
-                && field.ValueKind == JsonValueKind.String && requested.Contains(field.GetString()!))
-            {
-                languages.TryAdd(field.GetString()!, ParseManifestSource(manifest));
-            }
+            if (!manifest.TryGetProperty("matching_field", out JsonElement field) ||
+                field.ValueKind != JsonValueKind.String) continue;
+
+            string name = field.GetString()!;
+            if (name.Equals("game", StringComparison.OrdinalIgnoreCase))
+                game = ParseManifestSource(manifest);
+            else if (requested.Contains(name))
+                languages.TryAdd(name, ParseManifestSource(manifest));
         }
 
-        return (game, languages);
+        if (game is null) throw new InvalidDataException("GameServer_NoManifests".GetLocalized());
+        return (game.Value, languages);
     }
 
     private async Task<JsonElement> GetBuildDataByTagAsync(GameServerScheme scheme, string tag,
@@ -146,7 +172,7 @@ public sealed class SophonBuildClient
         CancellationToken token = default)
     {
         byte[] decompressed =
-            await DownloadAndDecompressAsync(manifestUrl, expectedMd5Hex, token, throwOnChecksumMismatch: false)
+            await DownloadAndDecompressAsync(manifestUrl, expectedMd5Hex, token)
                 .ConfigureAwait(false);
         return Serializer.Deserialize<PatchManifest>(decompressed.AsMemory());
     }
@@ -168,7 +194,7 @@ public sealed class SophonBuildClient
     }
 
     public async Task<byte[]> DownloadAndDecompressAsync(string url, string? expectedMd5Hex = null,
-        CancellationToken token = default, bool throwOnChecksumMismatch = true)
+        CancellationToken token = default)
     {
         byte[] compressed = await GetBytesWithRetryAsync(url, token).ConfigureAwait(false);
 
@@ -182,7 +208,7 @@ public sealed class SophonBuildClient
         if (!string.IsNullOrEmpty(expectedMd5Hex))
         {
             string actualMd5 = HashUtility.Md5Bytes(decompressed);
-            if (!actualMd5.Equals(expectedMd5Hex, StringComparison.OrdinalIgnoreCase) && throwOnChecksumMismatch)
+            if (!actualMd5.Equals(expectedMd5Hex, StringComparison.OrdinalIgnoreCase))
             {
                 throw new InvalidOperationException(string.Format("GameServer_ManifestChecksumMismatch".GetLocalized(),
                     url));
@@ -370,6 +396,7 @@ public sealed class SophonBuildClient
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNameCaseInsensitive = true,
+        NumberHandling = JsonNumberHandling.AllowReadingFromString,
         AllowTrailingCommas = true,
         ReadCommentHandling = JsonCommentHandling.Skip,
     };

@@ -6563,6 +6563,21 @@ Klik tombol di bawah untuk membuka browser dan mengunduh secara manual.</value>
   <data name="LaunchCancelled_Msg" xml:space="preserve">
     <value>Proses peluncuran game telah dihentikan.</value>
   </data>
+  <data name="GameUpdate_ClearPredownload" xml:space="preserve">
+    <value>Hapus pra-unduhan</value>
+  </data>
+  <data name="GameUpdate_ClearConfirm" xml:space="preserve">
+    <value>Hapus {0} berkas cache unduhan bersama ({1})? Jeda unduhan di peluncur resmi terlebih dahulu. Game dan paket suara yang terpasang akan tetap ada.</value>
+  </data>
+  <data name="GameUpdate_CacheEmpty" xml:space="preserve">
+    <value>Tidak ada berkas pra-unduhan untuk dihapus.</value>
+  </data>
+  <data name="GameUpdate_CacheCleared" xml:space="preserve">
+    <value>Cache pra-unduhan dihapus.</value>
+  </data>
+  <data name="GameUpdate_ClearSkipped" xml:space="preserve">
+    <value>Gagal menghapus {0} berkas. Berkas mungkin digunakan atau sudah berubah. Jeda unduhan dan coba lagi.</value>
+  </data>
   <data name="GameUpdate_PredownloadTitle" xml:space="preserve">
     <value>Pra-Unduh</value>
   </data>

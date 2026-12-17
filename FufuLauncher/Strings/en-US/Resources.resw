@@ -2455,6 +2455,21 @@ Go to the Microsoft website to download and install it?</value>
   <data name="PreDownload_Start" xml:space="preserve">
     <value>Start Pre-Download</value>
   </data>
+  <data name="GameUpdate_ClearPredownload" xml:space="preserve">
+    <value>Clear pre-downloads</value>
+  </data>
+  <data name="GameUpdate_ClearConfirm" xml:space="preserve">
+    <value>Delete {0} shared download cache files ({1})? Pause downloads in the official launcher first. Installed game files and voice packs will be kept.</value>
+  </data>
+  <data name="GameUpdate_CacheEmpty" xml:space="preserve">
+    <value>No pre-download files to clear.</value>
+  </data>
+  <data name="GameUpdate_CacheCleared" xml:space="preserve">
+    <value>Pre-download cache cleared.</value>
+  </data>
+  <data name="GameUpdate_ClearSkipped" xml:space="preserve">
+    <value>Could not remove {0} files. They may be in use or have changed. Pause downloads and try again.</value>
+  </data>
   <data name="GameUpdate_PredownloadTitle" xml:space="preserve">
     <value>Pre-Download</value>
   </data>

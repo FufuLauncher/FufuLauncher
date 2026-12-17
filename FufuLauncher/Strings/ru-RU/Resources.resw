@@ -6567,6 +6567,21 @@ UIGF v4.x/3.0/2.x</value>
   <data name="LaunchCancelled_Msg" xml:space="preserve">
     <value>Процесс запуска игры был прерван.</value>
   </data>
+  <data name="GameUpdate_ClearPredownload" xml:space="preserve">
+    <value>Очистить предзагрузку</value>
+  </data>
+  <data name="GameUpdate_ClearConfirm" xml:space="preserve">
+    <value>Удалить файлы общего кеша загрузок ({0} шт., {1})? Сначала приостановите загрузки в официальном лаунчере. Установленные игра и озвучка сохранятся.</value>
+  </data>
+  <data name="GameUpdate_CacheEmpty" xml:space="preserve">
+    <value>Нет файлов предзагрузки для удаления.</value>
+  </data>
+  <data name="GameUpdate_CacheCleared" xml:space="preserve">
+    <value>Кеш предзагрузки очищен.</value>
+  </data>
+  <data name="GameUpdate_ClearSkipped" xml:space="preserve">
+    <value>Не удалось удалить файлов: {0}. Возможно, они используются или изменены. Приостановите загрузки и повторите попытку.</value>
+  </data>
   <data name="GameUpdate_PredownloadTitle" xml:space="preserve">
     <value>Предзагрузка</value>
   </data>

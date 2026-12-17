@@ -39,6 +39,7 @@
         <Compile Include="..\FufuLauncher\Helpers\PluginInjectionResolver.cs" Link="PluginInjectionResolver.cs" />
         <Compile Include="..\FufuLauncher\Helpers\QuickFpsKeyPressTracker.cs" Link="QuickFpsKeyPressTracker.cs" />
         <Compile Include="..\FufuLauncher\Services\App\MemoryOptimizationService.cs" Link="MemoryOptimizationService.cs" />
+        <Compile Include="..\FufuLauncher\Services\GameServer\GameChunkCache.cs" Link="GameChunkCache.cs" />
         <Compile Include="..\FufuLauncher\Services\GameServer\GameDirectoryLock.cs" Link="GameDirectoryLock.cs" />
         <Compile Include="..\FufuLauncher\Services\Mcp\McpAgentConfigService.cs" Link="McpAgentConfigService.cs" />
         <Compile Include="..\FufuLauncher\ViewModels\Home\HomePredownloadOffer.cs" Link="HomePredownloadOffer.cs" />

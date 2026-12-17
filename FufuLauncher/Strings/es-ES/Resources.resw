@@ -6563,6 +6563,21 @@ Haz clic en el botón inferior para abrir el navegador y descargar manualmente.<
   <data name="LaunchCancelled_Msg" xml:space="preserve">
     <value>Se ha cancelado el proceso de inicio del juego.</value>
   </data>
+  <data name="GameUpdate_ClearPredownload" xml:space="preserve">
+    <value>Borrar predescargas</value>
+  </data>
+  <data name="GameUpdate_ClearConfirm" xml:space="preserve">
+    <value>¿Borrar {0} archivos de la caché compartida de descargas ({1})? Pausa primero las descargas del lanzador oficial. Se conservarán el juego y las voces instaladas.</value>
+  </data>
+  <data name="GameUpdate_CacheEmpty" xml:space="preserve">
+    <value>No hay predescargas que borrar.</value>
+  </data>
+  <data name="GameUpdate_CacheCleared" xml:space="preserve">
+    <value>Caché de predescargas vaciada.</value>
+  </data>
+  <data name="GameUpdate_ClearSkipped" xml:space="preserve">
+    <value>No se pudieron borrar {0} archivos. Pueden estar en uso o haber cambiado. Pausa las descargas e inténtalo de nuevo.</value>
+  </data>
   <data name="GameUpdate_PredownloadTitle" xml:space="preserve">
     <value>Predescarga</value>
   </data>

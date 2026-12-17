@@ -3,8 +3,6 @@ Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
 
-using System.Text.Json;
-using FufuLauncher.Constants;
 using FufuLauncher.Helpers;
 using FufuLauncher.Models.GameServer;
 using FufuLauncher.Protobuf;
@@ -13,10 +11,6 @@ namespace FufuLauncher.Services.GameServer;
 
 public sealed partial class GameUpdateService
 {
-    public const string ChunksDirectoryName = "chunks";
-
-    public const string PredownloadStatusFileName = "predownload_status.json";
-
     private const long TempFileMarginBytes = 1024L * 1024L * 1024L;
 
     private readonly SophonBuildClient _sophonBuildClient;
@@ -63,32 +57,18 @@ public sealed partial class GameUpdateService
             return GameUpdateResult.NothingToDo;
         }
 
-        SophonBranchInfo preInfo =
-            await _sophonBuildClient.GetBranchInfoAsync(currentScheme, true, token).ConfigureAwait(false);
-
         log("GameServer_StageDecodeManifests".GetLocalized());
-        SophonManifestProto preManifest =
-            await _sophonBuildClient.DownloadManifestAsync(preInfo, token).ConfigureAwait(false);
-
-        log("GameServer_StageDiff".GetLocalized());
-        SophonDecodedPatchBuild? patchBuild =
-            await TryDecodePatchBuildAsync(currentScheme, preBranch, localVersion, token).ConfigureAwait(false);
-        List<SophonPatchAsset> patchAssets = patchBuild is null ? [] : EnumeratePatchAssets(patchBuild);
-        List<GameUpdateAssetOperation> downloadOperations = patchAssets.Count > 0
-            ? []
-            : await BuildUpdateOperationsAsync(context, localVersion, preManifest, preInfo).ConfigureAwait(false);
-
-        Dictionary<string, long> blocks = GetDownloadBlocks(patchAssets, downloadOperations);
-        long downloadTotalBytes = blocks.Values.Sum();
-        int totalBlocks = blocks.Count;
-
-        if (totalBlocks == 0)
+        var fields = InstalledFields(gameDir, currentScheme);
+        var downloads = await ResolveDownloadsAsync(context, localVersion, preBranch, fields,
+            predownload: true, install: false).ConfigureAwait(false);
+        if (downloads.Patches.Count > 0) context = context.ForPatches();
+        var blocks = downloads.Blocks;
+        if (blocks.Count == 0)
         {
             log("GameUpdate_NoPredownloadNeeded".GetLocalized());
             return GameUpdateResult.NothingToDo;
         }
 
-        Directory.CreateDirectory(context.ChunksDir);
         ChunkCacheScan scan = await ScanChunkCacheAsync(context, blocks).ConfigureAwait(false);
         bool needsDownload = scan.PendingBytes > 0;
 
@@ -98,7 +78,7 @@ public sealed partial class GameUpdateService
         }
 
         var plan = new GameUpdatePlan(GameUpdateOperationKind.Predownload, preBranch.Tag, scan.PendingBytes,
-            downloadTotalBytes, patchAssets.Count > 0);
+            scan.TotalBytes, downloads.Patches.Count > 0);
         if (needsDownload && confirmAsync is not null && !await confirmAsync(plan).ConfigureAwait(false))
         {
             log("AdvancedServerSwitch_Cancelled".GetLocalized());
@@ -107,34 +87,25 @@ public sealed partial class GameUpdateService
 
         log(string.Format("GameUpdate_PlanSummary".GetLocalized(), ToSizeString(scan.PendingBytes), preBranch.Tag));
 
-        PredownloadStatus status = new()
-        {
-            Tag = preBranch.Tag,
-            Finished = false,
-            TotalBlocks = totalBlocks,
-            Blocks = blocks,
-            CompletedBlocks = ToBlockMap(scan.CachedNames, blocks),
-        };
-        await WritePredownloadStatusAsync(context, status, token).ConfigureAwait(false);
-
         if (needsDownload)
         {
-            if (patchAssets.Count > 0)
+            if (downloads.Patches.Count > 0)
             {
-                await PredownloadPatchesAsync(context, patchAssets, scan).ConfigureAwait(false);
+                await PredownloadPatchesAsync(context, downloads.Patches, scan).ConfigureAwait(false);
             }
             else
             {
-                await DownloadOperationChunksAsync(context, downloadOperations,
+                await DownloadOperationChunksAsync(context, downloads.Operations,
                     "GameServer_StageDownloadChunks".GetLocalized(), scan).ConfigureAwait(false);
             }
-
-            token.ThrowIfCancellationRequested();
-            status.CompletedBlocks = new Dictionary<string, long>(blocks, StringComparer.Ordinal);
         }
 
-        status.Finished = true;
-        await WritePredownloadStatusAsync(context, status, token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        if (!GameChunkCache.HasAllBlocks(context.ChunksDir, blocks, token))
+            throw new IOException("GameUpdate_IncompletePatchData".GetLocalized());
+        if (SophonBuildClient.ParseGameVersion(preBranch.Tag) is { } target)
+            _expectedBlocks = new ExpectedBlocks(gameDir, currentScheme, localVersion, target, fields,
+                context.ChunksDir, blocks, DateTimeOffset.UtcNow.AddMinutes(10));
         log("GameUpdate_PredownloadDone".GetLocalized());
 
         return GameUpdateResult.Completed;
@@ -168,28 +139,20 @@ public sealed partial class GameUpdateService
             return GameUpdateResult.NothingToDo;
         }
 
-        SophonBranchInfo targetInfo = await _sophonBuildClient
-            .GetBranchInfoAsync(currentScheme, usePredownloadAsTarget, token).ConfigureAwait(false);
-
         log("GameServer_StageDecodeManifests".GetLocalized());
-        SophonManifestProto targetManifest =
-            await _sophonBuildClient.DownloadManifestAsync(targetInfo, token).ConfigureAwait(false);
-
-        log("GameServer_StageDiff".GetLocalized());
-        SophonDecodedPatchBuild? patchBuild =
-            await TryDecodePatchBuildAsync(currentScheme, targetBranch, localVersion, token).ConfigureAwait(false);
-        List<SophonPatchAsset> patchAssets = patchBuild is null ? [] : EnumeratePatchAssets(patchBuild);
-        List<GameUpdateAssetOperation> operations = patchAssets.Count > 0
-            ? []
-            : await BuildUpdateOperationsAsync(context, localVersion, targetManifest, targetInfo).ConfigureAwait(false);
-
-        Dictionary<string, long> blocks = GetDownloadBlocks(patchAssets, operations);
-        long downloadTotalBytes = blocks.Values.Sum();
+        var downloads = await ResolveDownloadsAsync(context, localVersion, targetBranch,
+            InstalledFields(gameDir, currentScheme), usePredownloadAsTarget, install: true).ConfigureAwait(false);
+        var patchAssets = downloads.Patches;
+        var operations = downloads.Operations;
+        // Full-manifest repairs always use ordinary chunks, even after a differential update.
+        var downloadContext = patchAssets.Count > 0 ? context.ForPatches() : context;
+        var scan = await ScanChunkCacheAsync(downloadContext, downloads.Blocks).ConfigureAwait(false);
+        long downloadTotalBytes = scan.PendingBytes;
         long installTotalBytes = patchAssets.Count > 0
             ? patchAssets.Sum(asset => asset.FileData.FileSize)
             : operations.Where(operation => operation.Kind != GameUpdateAssetOperationKind.Delete)
                 .Sum(operation => operation.NewAsset!.AssetSize);
-        EnsureFreeSpace(context, GetPendingDownloadSize(context, blocks), installTotalBytes);
+        EnsureFreeSpace(context, downloadTotalBytes, installTotalBytes);
 
         var plan = new GameUpdatePlan(
             usePredownloadAsTarget ? GameUpdateOperationKind.ApplyPredownload : GameUpdateOperationKind.Update,
@@ -205,96 +168,56 @@ public sealed partial class GameUpdateService
         if (patchAssets.Count > 0)
         {
             log("GameUpdate_StageApplyPatches".GetLocalized());
-            await InstallOrPatchAssetsAsync(context, patchAssets).ConfigureAwait(false);
-            DeletePatchDeprecatedFiles(context, patchBuild!);
+            await InstallOrPatchAssetsAsync(downloadContext, patchAssets).ConfigureAwait(false);
+            DeletePatchDeprecatedFiles(context, downloads.PatchBuild!);
         }
         else
         {
-            await UpdateDiffAssetsAsync(context, operations).ConfigureAwait(false);
+            await UpdateDiffAssetsAsync(context, operations, scan).ConfigureAwait(false);
         }
 
         await _gameChannelSdkService.EnsureSdkAndDeprecatedFilesAsync(gameDir, currentScheme, log, token,
             downloadMonitor is null ? null : downloadMonitor.AddBytes).ConfigureAwait(false);
 
         log("GameServer_StageVerify".GetLocalized());
-        List<AssetProperty> brokenAssets = await VerifyAssetsAsync(context, targetManifest).ConfigureAwait(false);
-        if (brokenAssets.Count > 0)
+        foreach (var (source, manifest) in downloads.Targets)
         {
+            List<AssetProperty> brokenAssets = await VerifyAssetsAsync(context, manifest).ConfigureAwait(false);
+            if (brokenAssets.Count == 0) continue;
+
             log(string.Format("GameServer_RepairFound".GetLocalized(), brokenAssets.Count));
             var repairOperations = brokenAssets
-                .Select(asset => GameUpdateAssetOperation.Add(targetInfo.ChunkPrefix, targetInfo.ChunkSuffix, asset))
+                .Select(asset => GameUpdateAssetOperation.Add(source.ChunkPrefix, source.ChunkSuffix, asset))
                 .ToList();
             await UpdateDiffAssetsAsync(context, repairOperations).ConfigureAwait(false);
-            brokenAssets = await VerifyAssetsAsync(context, targetManifest).ConfigureAwait(false);
+            brokenAssets = await VerifyAssetsAsync(context, manifest).ConfigureAwait(false);
             if (brokenAssets.Count > 0)
             {
                 log(string.Format("GameUpdate_RepairFailed".GetLocalized(), brokenAssets.Count));
                 return GameUpdateResult.Failed;
             }
-
             log("GameServer_RepairDone".GetLocalized());
         }
-        else
-        {
-            log("GameServer_VerifyOk".GetLocalized());
-        }
+        log("GameServer_VerifyOk".GetLocalized());
 
         token.ThrowIfCancellationRequested();
         WriteGameVersion(gameDir, targetBranch.Tag);
 
         log("GameServer_StageCleanup".GetLocalized());
-        CleanupChunks(context);
+        _expectedBlocks = null;
+        try
+        {
+            if (patchAssets.Count > 0)
+                GameChunkCache.DeleteUsed(downloadContext.ChunksDir, downloadContext.ValidatedChunks.Keys);
+            if (!context.ValidatedChunks.IsEmpty)
+                GameChunkCache.DeleteUsed(context.ChunksDir, context.ValidatedChunks.Keys);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            log(string.Format("GameServer_ChunkCleanupFailed".GetLocalized(), ex.Message));
+        }
 
         return GameUpdateResult.Completed;
-    }
-
-    public static PredownloadStatus? TryReadPredownloadStatus(string gameDir)
-    {
-        try
-        {
-            string path = Path.Combine(gameDir, ChunksDirectoryName, PredownloadStatusFileName);
-            if (!File.Exists(path))
-            {
-                return null;
-            }
-
-            return JsonSerializer.Deserialize<PredownloadStatus>(File.ReadAllText(path));
-        }
-        catch
-        {
-            return null;
-        }
-    }
-
-    public static bool IsPredownloadFinished(string gameDir, out PredownloadStatus? status)
-    {
-        status = TryReadPredownloadStatus(gameDir);
-        if (status is null || !status.Finished)
-        {
-            return false;
-        }
-
-        try
-        {
-            string chunksDir = Path.Combine(gameDir, ChunksDirectoryName);
-            if (status.Blocks is not { Count: > 0 })
-            {
-                int fileCount = Directory.Exists(chunksDir)
-                    ? Directory.GetFiles(chunksDir).Count(IsChunkCacheFile)
-                    : 0;
-                return fileCount == status.TotalBlocks;
-            }
-
-            return status.Blocks.Count == status.TotalBlocks && status.Blocks.All(block =>
-            {
-                var file = new FileInfo(Path.Combine(chunksDir, block.Key));
-                return file.Exists && file.Length == block.Value;
-            });
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
-        {
-            return false;
-        }
     }
 
     #endregion

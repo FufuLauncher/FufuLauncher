@@ -98,9 +98,9 @@ public partial class MainViewModel
 
             if (_predownloadOffer?.Target != predownload)
             {
+                var updates = App.GetService<GameUpdateService>();
                 SetPredownloadOffer(new HomePredownloadOffer(predownload, () =>
-                    GameUpdateService.IsPredownloadFinished(game.Directory, out var status) &&
-                    SophonBuildClient.ParseGameVersion(status?.Tag) == predownload));
+                    updates.IsPredownloadFinishedAsync(game.Directory, game.Scheme, predownload, _gameMonitoringCts.Token)));
             }
         }
         catch (Exception ex)

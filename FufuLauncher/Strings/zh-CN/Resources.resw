@@ -2574,6 +2574,21 @@
   <data name="PreDownload_Start" xml:space="preserve">
     <value>开始预下载</value>
   </data>
+  <data name="GameUpdate_ClearPredownload" xml:space="preserve">
+    <value>清空预下载</value>
+  </data>
+  <data name="GameUpdate_ClearConfirm" xml:space="preserve">
+    <value>将删除 {0} 个共享下载缓存文件（{1}），包括官启可用的缓存。请先暂停官启下载。已安装的游戏和语音不受影响。</value>
+  </data>
+  <data name="GameUpdate_CacheEmpty" xml:space="preserve">
+    <value>没有可清理的预下载文件。</value>
+  </data>
+  <data name="GameUpdate_CacheCleared" xml:space="preserve">
+    <value>预下载缓存已清空。</value>
+  </data>
+  <data name="GameUpdate_ClearSkipped" xml:space="preserve">
+    <value>有 {0} 个文件被占用、已更改或无法删除。请暂停下载后重试。</value>
+  </data>
   <data name="GameUpdate_PredownloadTitle" xml:space="preserve">
     <value>预下载</value>
   </data>

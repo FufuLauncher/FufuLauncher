@@ -6563,6 +6563,21 @@ UIGF v4.x/3.0/2.x</value>
   <data name="LaunchCancelled_Msg" xml:space="preserve">
     <value>ゲームの起動プロセスを終了しました。</value>
   </data>
+  <data name="GameUpdate_ClearPredownload" xml:space="preserve">
+    <value>事前ダウンロードを削除</value>
+  </data>
+  <data name="GameUpdate_ClearConfirm" xml:space="preserve">
+    <value>共有ダウンロードキャッシュの {0} ファイル（{1}）を削除しますか？先に公式ランチャーのダウンロードを一時停止してください。インストール済みのゲームと音声は保持されます。</value>
+  </data>
+  <data name="GameUpdate_CacheEmpty" xml:space="preserve">
+    <value>削除できる事前ダウンロードファイルはありません。</value>
+  </data>
+  <data name="GameUpdate_CacheCleared" xml:space="preserve">
+    <value>事前ダウンロードのキャッシュを削除しました。</value>
+  </data>
+  <data name="GameUpdate_ClearSkipped" xml:space="preserve">
+    <value>使用中または変更されたファイルなど、{0} 件を削除できませんでした。ダウンロードを一時停止して再試行してください。</value>
+  </data>
   <data name="GameUpdate_PredownloadTitle" xml:space="preserve">
     <value>事前ダウンロード</value>
   </data>

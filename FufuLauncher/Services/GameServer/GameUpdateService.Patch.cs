@@ -15,7 +15,7 @@ public sealed partial class GameUpdateService
 {
     private async Task<SophonDecodedPatchBuild?> TryDecodePatchBuildAsync(GameServerScheme scheme,
         SophonBranchPayload payload,
-        string localVersion, CancellationToken token)
+        string localVersion, IReadOnlySet<string> fields, CancellationToken token)
     {
         if (!payload.DiffTags.Contains(localVersion, StringComparer.Ordinal))
         {
@@ -31,8 +31,9 @@ public sealed partial class GameUpdateService
         {
             throw;
         }
-        catch
+        catch (Exception ex)
         {
+            DebugLog.Info(nameof(GameUpdateService), $"Patch build unavailable ({ex.GetType().Name}).");
             return null;
         }
 
@@ -52,9 +53,10 @@ public sealed partial class GameUpdateService
         long uncompressedTotalBytes = 0;
         long installFileCount = 0;
 
+        var remaining = new HashSet<string>(fields, StringComparer.OrdinalIgnoreCase);
         foreach (var item in response.Manifests)
         {
-            if (!string.Equals(item.MatchingField, "game", StringComparison.OrdinalIgnoreCase))
+            if (!remaining.Remove(item.MatchingField))
             {
                 continue;
             }
@@ -72,6 +74,16 @@ public sealed partial class GameUpdateService
                 PatchManifest data = await _sophonBuildClient
                     .DownloadPatchManifestAsync(manifestUrl, item.Manifest.Checksum, token).ConfigureAwait(false);
 
+                // A manifest may be valid for another base version but lack the selected voice patch.
+                var blocks = data.FileDatas.SelectMany(file => file.PatchesEntries)
+                    .Where(entry => entry.Key == localVersion && entry.PatchInfo != null)
+                    .Select(entry => entry.PatchInfo!).DistinctBy(info => info.Id).ToArray();
+                if (blocks.Length != stats.ChunkCount || blocks.Sum(info => info.PatchFileSize) != stats.CompressedSize)
+                {
+                    DebugLog.Info(nameof(GameUpdateService), $"Incomplete patch manifest for {item.MatchingField}.");
+                    return null;
+                }
+
                 downloadTotalBytes += stats.CompressedSize;
                 downloadFileCount += stats.ChunkCount;
                 uncompressedTotalBytes += stats.UncompressedSize;
@@ -83,13 +95,15 @@ public sealed partial class GameUpdateService
             {
                 throw;
             }
-            catch
+            catch (Exception ex)
             {
+                DebugLog.Info(nameof(GameUpdateService),
+                    $"Patch manifest {item.MatchingField} unavailable ({ex.GetType().Name}).");
                 return null;
             }
         }
 
-        if (manifests.Count == 0)
+        if (remaining.Count != 0 || manifests.Count == 0)
         {
             return null;
         }
