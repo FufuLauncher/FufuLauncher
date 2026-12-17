@@ -3,6 +3,8 @@ Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
 
+using FufuLauncher.Helpers;
+
 namespace FufuLauncher.Constants
 {
     public static class ApiEndpoints
@@ -62,8 +64,8 @@ namespace FufuLauncher.Constants
         public const string MihoyoBbsIsSignUrl = MihoyoBbsWebApi + "/event/luna/info";
         public const string MihoyoBbsSignUrl = MihoyoBbsWebApi + "/event/luna/sign";
 
-        public const string PluginProxyUrl =
-            "https://cdn.fufu.skin/dll/FuFuPlugin.zip";
+        public static string PluginProxyUrl =>
+            $"https://cdn.fufu.skin/dll/FuFuPlugin.zip?v={AppVersionHelper.NumericVersion}";
 
         public const string PluginRawUrl =
             "https://github.com/CodeCubist/FufuLauncher--Plugins/blob/main/FuFuPlugin.zip?raw=true";
