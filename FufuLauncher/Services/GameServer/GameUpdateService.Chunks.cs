@@ -13,7 +13,8 @@ namespace FufuLauncher.Services.GameServer;
 
 public sealed partial class GameUpdateService
 {
-    private async Task UpdateDiffAssetsAsync(GameUpdateContext context, List<GameUpdateAssetOperation> operations)
+    private async Task UpdateDiffAssetsAsync(GameUpdateContext context, List<GameUpdateAssetOperation> operations,
+        ChunkCacheScan? scan = null)
     {
         List<GameUpdateAssetOperation> mergeOperations = operations
             .Where(operation =>
@@ -25,11 +26,8 @@ public sealed partial class GameUpdateService
 
         if (mergeOperations.Count > 0)
         {
-            InitializeDuplicatedChunkNames(context, mergeOperations);
-            Directory.CreateDirectory(context.ChunksDir);
-
             await DownloadOperationChunksAsync(context, mergeOperations,
-                "GameServer_StageDownloadChunks".GetLocalized()).ConfigureAwait(false);
+                "GameServer_StageDownloadChunks".GetLocalized(), scan).ConfigureAwait(false);
             await MergeOperationAssetsAsync(context, mergeOperations).ConfigureAwait(false);
         }
 

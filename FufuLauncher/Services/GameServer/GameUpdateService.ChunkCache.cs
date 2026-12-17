@@ -23,6 +23,7 @@ public sealed partial class GameUpdateService
     private async Task<ChunkCacheScan> ScanChunkCacheAsync(GameUpdateContext context,
         IReadOnlyDictionary<string, long> blocks)
     {
+        GameChunkCache.ValidateDirectory(context.ChunksDir);
         if (blocks.Count == 0)
         {
             return new ChunkCacheScan([], [], 0, 0);
@@ -36,10 +37,8 @@ public sealed partial class GameUpdateService
 
         await Parallel.ForEachAsync(blocks, context.ParallelOptions, async (block, token) =>
         {
-            bool cached = context.ValidatedChunks.ContainsKey(block.Key) ||
-                          await _chunkDownloader
-                              .IsCachedBlobValidAsync(context.ChunksDir, block.Key, block.Value, token)
-                              .ConfigureAwait(false);
+            bool cached = await _chunkDownloader
+                .IsCachedBlobValidAsync(context.ChunksDir, block.Key, block.Value, token).ConfigureAwait(false);
             if (cached)
             {
                 context.ValidatedChunks.TryAdd(block.Key, 0);
@@ -65,27 +64,5 @@ public sealed partial class GameUpdateService
 
         context.Log(string.Format("GameUpdate_ReuseCachedChunks".GetLocalized(), scan.CachedNames.Count,
             ToSizeString(scan.CachedBytes), scan.PendingNames.Count, ToSizeString(scan.PendingBytes)));
-    }
-
-    private static Dictionary<string, long> ToBlockMap(IEnumerable<string> names,
-        Dictionary<string, long> blocks)
-    {
-        var map = new Dictionary<string, long>(StringComparer.Ordinal);
-        foreach (string name in names)
-        {
-            if (blocks.TryGetValue(name, out long size))
-            {
-                map[name] = size;
-            }
-        }
-
-        return map;
-    }
-
-    private static bool IsChunkCacheFile(string path)
-    {
-        string name = Path.GetFileName(path);
-        return !name.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase) &&
-               !string.Equals(name, PredownloadStatusFileName, StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -6569,6 +6569,21 @@ Fai clic sul pulsante qui sotto per aprire il browser e scaricare manualmente.</
   <data name="LaunchCancelled_Msg" xml:space="preserve">
     <value>Il processo di avvio del gioco è stato interrotto.</value>
   </data>
+  <data name="GameUpdate_ClearPredownload" xml:space="preserve">
+    <value>Cancella pre-download</value>
+  </data>
+  <data name="GameUpdate_ClearConfirm" xml:space="preserve">
+    <value>Eliminare {0} file dalla cache condivisa dei download ({1})? Prima sospendi i download nel launcher ufficiale. Il gioco e le voci installate verranno conservati.</value>
+  </data>
+  <data name="GameUpdate_CacheEmpty" xml:space="preserve">
+    <value>Nessun pre-download da eliminare.</value>
+  </data>
+  <data name="GameUpdate_CacheCleared" xml:space="preserve">
+    <value>Cache dei pre-download svuotata.</value>
+  </data>
+  <data name="GameUpdate_ClearSkipped" xml:space="preserve">
+    <value>Impossibile eliminare {0} file. Potrebbero essere in uso o modificati. Sospendi i download e riprova.</value>
+  </data>
   <data name="GameUpdate_PredownloadTitle" xml:space="preserve">
     <value>Pre-download</value>
   </data>

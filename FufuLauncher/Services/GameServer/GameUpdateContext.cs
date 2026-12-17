@@ -29,8 +29,7 @@ public sealed class GameUpdateContext
             CancellationToken = token,
         };
 
-        ChunksDir = chunksDirectory ?? Path.Combine(gameDir, GameUpdateService.ChunksDirectoryName);
-        PredownloadStatusFilePath = Path.Combine(ChunksDir, GameUpdateService.PredownloadStatusFileName);
+        ChunksDir = chunksDirectory ?? Path.Combine(gameDir, GameChunkCache.Chunks);
     }
 
     public string GameDir
@@ -73,15 +72,8 @@ public sealed class GameUpdateContext
         get;
     }
 
-    public string PredownloadStatusFilePath
-    {
-        get;
-    }
-
-    public ConcurrentDictionary<string, byte> DuplicatedChunkNames
-    {
-        get;
-    } = new(StringComparer.Ordinal);
+    internal GameUpdateContext ForPatches() =>
+        new(GameDir, Scheme, Progress, Log, Token, DownloadMonitor, Path.Combine(GameDir, GameChunkCache.Patches));
 
     public AsyncKeyedLocker<string> ChunkLocks
     {
@@ -93,6 +85,6 @@ public sealed class GameUpdateContext
         get;
     } = new(StringComparer.Ordinal);
 
-    public string GetGameFilePath(string assetName) => Path.Combine(GameDir, assetName);
-    public string GetChunkFilePath(string name) => Path.Combine(ChunksDir, name);
+    public string GetGameFilePath(string assetName) => GameServerFileTransaction.ResolvePath(GameDir, assetName);
+    public string GetChunkFilePath(string name) => GameChunkCache.BlockPath(ChunksDir, name);
 }

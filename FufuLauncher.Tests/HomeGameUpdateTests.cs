@@ -56,7 +56,7 @@ public sealed class HomeGameUpdateTests
         try
         {
             var target = new Version(3, 0);
-            var offer = new HomePredownloadOffer(target, () => File.Exists(chunk));
+            var offer = new HomePredownloadOffer(target, () => Task.FromResult(File.Exists(chunk)));
             await offer.RefreshCacheAsync();
             Assert.False(offer.NeedsDownload);
             File.Delete(chunk);
@@ -88,7 +88,7 @@ public sealed class HomeGameUpdateTests
         {
             started.SetResult();
             if (!resume.Wait(TimeSpan.FromSeconds(10))) throw new TimeoutException();
-            return false;
+            return Task.FromResult(false);
         });
         var scan = offer.RefreshCacheAsync();
         try

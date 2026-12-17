@@ -3,7 +3,6 @@ Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
 
-using System.Text.Json;
 using Microsoft.Win32.SafeHandles;
 using FufuLauncher.Constants;
 using FufuLauncher.Helpers;
@@ -71,33 +70,6 @@ public sealed partial class GameUpdateService
         }
     }
 
-    private static long GetPendingDownloadSize(GameUpdateContext context,
-        IEnumerable<KeyValuePair<string, long>> blocks)
-    {
-        long size = 0;
-        foreach (var block in blocks)
-        {
-            try
-            {
-                var info = new FileInfo(context.GetChunkFilePath(block.Key));
-                if (info.Exists && info.Length == block.Value)
-                {
-                    continue;
-                }
-            }
-            catch (IOException)
-            {
-            }
-            catch (UnauthorizedAccessException)
-            {
-            }
-
-            size += block.Value;
-        }
-
-        return size;
-    }
-
     private static Dictionary<string, long> GetDownloadBlocks(List<SophonPatchAsset> patchAssets,
         List<GameUpdateAssetOperation> operations)
     {
@@ -109,7 +81,6 @@ public sealed partial class GameUpdateService
                 .GroupBy(chunk => chunk.AssetChunk.ChunkName, StringComparer.Ordinal)
                 .ToDictionary(group => group.Key, group => group.First().AssetChunk.ChunkSize, StringComparer.Ordinal);
     }
-
 
     private static string GetTemporaryAssetPath(string assetPath) => $"{assetPath}.{Guid.NewGuid():N}.tmp";
 
@@ -127,32 +98,6 @@ public sealed partial class GameUpdateService
         context.Token.ThrowIfCancellationRequested();
         File.Move(tempPath, targetPath, overwrite: true);
         return true;
-    }
-
-    private async Task<List<GameUpdateAssetOperation>> BuildUpdateOperationsAsync(GameUpdateContext context,
-        string localVersion, SophonManifestProto targetManifest, SophonBranchInfo targetInfo)
-    {
-        SophonManifestProto localManifest;
-        try
-        {
-            SophonBranchInfo localInfo = await _sophonBuildClient
-                .GetBranchInfoByTagAsync(context.Scheme, localVersion, context.Token).ConfigureAwait(false);
-            localManifest = await _sophonBuildClient.DownloadManifestAsync(localInfo, context.Token)
-                .ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            context.Log(string.Format("GameUpdate_LocalManifestUnavailable".GetLocalized(), ex.Message));
-            List<AssetProperty> brokenAssets = await VerifyAssetsAsync(context, targetManifest).ConfigureAwait(false);
-            return brokenAssets.Select(asset =>
-                GameUpdateAssetOperation.Add(targetInfo.ChunkPrefix, targetInfo.ChunkSuffix, asset)).ToList();
-        }
-
-        return BuildDiffOperations(localManifest, targetManifest, targetInfo.ChunkPrefix, targetInfo.ChunkSuffix);
     }
 
     private static void WriteGameVersion(string gameDir, string tag)
@@ -173,28 +118,6 @@ public sealed partial class GameUpdateService
         });
     }
 
-    private static async Task WritePredownloadStatusAsync(GameUpdateContext context, PredownloadStatus status,
-        CancellationToken token)
-    {
-        using FileStream stream = File.Create(context.PredownloadStatusFilePath);
-        await JsonSerializer.SerializeAsync(stream, status, cancellationToken: token).ConfigureAwait(false);
-    }
-
-    private static void CleanupChunks(GameUpdateContext context)
-    {
-        try
-        {
-            if (Directory.Exists(context.ChunksDir))
-            {
-                Directory.Delete(context.ChunksDir, true);
-            }
-        }
-        catch (Exception ex)
-        {
-            context.Log(string.Format("GameServer_ChunkCleanupFailed".GetLocalized(), ex.Message));
-        }
-    }
-
     private static void TryDeleteFile(string path)
     {
         try
@@ -209,7 +132,7 @@ public sealed partial class GameUpdateService
         }
     }
 
-    private static string ToSizeString(long bytes)
+    internal static string ToSizeString(long bytes)
     {
         if (bytes >= 1024L * 1024L * 1024L)
         {

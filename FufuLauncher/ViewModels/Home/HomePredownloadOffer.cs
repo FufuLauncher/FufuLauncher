@@ -5,7 +5,7 @@ Licensed under the MIT License.
 
 namespace FufuLauncher.ViewModels;
 
-internal sealed class HomePredownloadOffer(Version target, Func<bool> isCacheComplete)
+internal sealed class HomePredownloadOffer(Version target, Func<Task<bool>> isCacheComplete)
 {
     private int _cacheCheck;
     public Version Target { get; } = target;

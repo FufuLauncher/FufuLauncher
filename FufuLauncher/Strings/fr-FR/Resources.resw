@@ -6562,6 +6562,21 @@ Cliquez sur le bouton ci-dessous pour ouvrir votre navigateur et télécharger m
   <data name="LaunchCancelled_Msg" xml:space="preserve">
     <value>Le processus de lancement du jeu a été interrompu.</value>
   </data>
+  <data name="GameUpdate_ClearPredownload" xml:space="preserve">
+    <value>Vider les prétéléchargements</value>
+  </data>
+  <data name="GameUpdate_ClearConfirm" xml:space="preserve">
+    <value>Supprimer {0} fichiers du cache partagé ({1}) ? Suspendez d’abord les téléchargements du lanceur officiel. Le jeu et les voix installés seront conservés.</value>
+  </data>
+  <data name="GameUpdate_CacheEmpty" xml:space="preserve">
+    <value>Aucun prétéléchargement à supprimer.</value>
+  </data>
+  <data name="GameUpdate_CacheCleared" xml:space="preserve">
+    <value>Cache des prétéléchargements vidé.</value>
+  </data>
+  <data name="GameUpdate_ClearSkipped" xml:space="preserve">
+    <value>Impossible de supprimer {0} fichiers. Ils sont peut-être utilisés ou ont été modifiés. Suspendez les téléchargements et réessayez.</value>
+  </data>
   <data name="GameUpdate_PredownloadTitle" xml:space="preserve">
     <value>Pré-téléchargement</value>
   </data>

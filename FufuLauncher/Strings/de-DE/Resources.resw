@@ -6563,6 +6563,21 @@ Klicke auf die Schaltfläche unten, um den Browser zum manuellen Download zu öf
   <data name="LaunchCancelled_Msg" xml:space="preserve">
     <value>Der Spielstartvorgang wurde abgebrochen.</value>
   </data>
+  <data name="GameUpdate_ClearPredownload" xml:space="preserve">
+    <value>Vorabdownloads löschen</value>
+  </data>
+  <data name="GameUpdate_ClearConfirm" xml:space="preserve">
+    <value>{0} gemeinsam genutzte Cachedateien ({1}) löschen? Pausiere zuerst Downloads im offiziellen Launcher. Installierte Spieldateien und Sprachpakete bleiben erhalten.</value>
+  </data>
+  <data name="GameUpdate_CacheEmpty" xml:space="preserve">
+    <value>Keine Vorabdownloads zum Löschen vorhanden.</value>
+  </data>
+  <data name="GameUpdate_CacheCleared" xml:space="preserve">
+    <value>Cache für Vorabdownloads geleert.</value>
+  </data>
+  <data name="GameUpdate_ClearSkipped" xml:space="preserve">
+    <value>{0} Dateien konnten nicht gelöscht werden. Sie werden möglicherweise verwendet oder wurden geändert. Pausiere die Downloads und versuche es erneut.</value>
+  </data>
   <data name="GameUpdate_PredownloadTitle" xml:space="preserve">
     <value>Vorab-Download</value>
   </data>

@@ -6563,6 +6563,21 @@ Clique no botão abaixo para abrir o navegador e baixar manualmente.</value>
   <data name="LaunchCancelled_Msg" xml:space="preserve">
     <value>O processo de inicialização do jogo foi encerrado.</value>
   </data>
+  <data name="GameUpdate_ClearPredownload" xml:space="preserve">
+    <value>Limpar pré-downloads</value>
+  </data>
+  <data name="GameUpdate_ClearConfirm" xml:space="preserve">
+    <value>Excluir {0} arquivos do cache compartilhado de downloads ({1})? Pause antes os downloads no inicializador oficial. O jogo e as vozes instaladas serão mantidos.</value>
+  </data>
+  <data name="GameUpdate_CacheEmpty" xml:space="preserve">
+    <value>Não há pré-downloads para limpar.</value>
+  </data>
+  <data name="GameUpdate_CacheCleared" xml:space="preserve">
+    <value>Cache de pré-downloads limpo.</value>
+  </data>
+  <data name="GameUpdate_ClearSkipped" xml:space="preserve">
+    <value>Não foi possível excluir {0} arquivos. Eles podem estar em uso ou ter sido alterados. Pause os downloads e tente novamente.</value>
+  </data>
   <data name="GameUpdate_PredownloadTitle" xml:space="preserve">
     <value>Pré-download</value>
   </data>

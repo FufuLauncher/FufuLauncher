@@ -6563,6 +6563,21 @@ UIGF v4.x/3.0/2.x</value>
   <data name="LaunchCancelled_Msg" xml:space="preserve">
     <value>已終止遊戲啟動流程</value>
   </data>
+  <data name="GameUpdate_ClearPredownload" xml:space="preserve">
+    <value>清空預先下載</value>
+  </data>
+  <data name="GameUpdate_ClearConfirm" xml:space="preserve">
+    <value>將刪除 {0} 個共用下載快取檔案（{1}），包括官方啟動器可用的快取。請先暫停官方啟動器的下載。已安裝的遊戲和語音不受影響。</value>
+  </data>
+  <data name="GameUpdate_CacheEmpty" xml:space="preserve">
+    <value>沒有可清除的預先下載檔案。</value>
+  </data>
+  <data name="GameUpdate_CacheCleared" xml:space="preserve">
+    <value>預先下載快取已清空。</value>
+  </data>
+  <data name="GameUpdate_ClearSkipped" xml:space="preserve">
+    <value>有 {0} 個檔案使用中、已變更或無法刪除。請暫停下載後重試。</value>
+  </data>
   <data name="GameUpdate_PredownloadTitle" xml:space="preserve">
     <value>預下載</value>
   </data>

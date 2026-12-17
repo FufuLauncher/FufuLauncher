@@ -58,20 +58,4 @@ public sealed partial class GameUpdateService
             .Select(chunk => new SophonChunk(urlPrefix, urlSuffix, chunk))
             .ToList();
     }
-
-    private static void InitializeDuplicatedChunkNames(GameUpdateContext context,
-        IEnumerable<GameUpdateAssetOperation> operations)
-    {
-        IEnumerable<string> names = operations
-            .SelectMany(operation => operation.Chunks)
-            .Select(chunk => chunk.AssetChunk.ChunkName)
-            .GroupBy(name => name, StringComparer.Ordinal)
-            .Where(group => group.Skip(1).Any())
-            .Select(group => group.Key);
-
-        foreach (string name in names)
-        {
-            context.DuplicatedChunkNames.TryAdd(name, 0);
-        }
-    }
 }

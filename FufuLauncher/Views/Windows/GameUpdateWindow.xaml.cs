@@ -145,7 +145,7 @@ namespace FufuLauncher.Views
                     {
                         string successKey = _kind switch
                         {
-                            GameUpdateOperationKind.Predownload => "PreDownload_Success",
+                            GameUpdateOperationKind.Predownload => "GameUpdate_PredownloadDone",
                             GameUpdateOperationKind.Update => "GameUpdate_UpdateSuccess",
                             _ => "GameUpdate_ApplyPredownloadSuccess",
                         };
@@ -221,9 +221,12 @@ namespace FufuLauncher.Views
                     var dialog = new ContentDialog
                     {
                         Title = titleKey.GetLocalized(),
-                        Content = string.Format("GameUpdate_ConfirmMessage".GetLocalized(),
-                            ToSizeString(plan.DownloadTotalBytes), ToSizeString(plan.InstallTotalBytes),
-                            plan.TargetTag),
+                        Content = plan.Kind == GameUpdateOperationKind.Predownload
+                            ? string.Format("GameUpdate_PlanSummary".GetLocalized(),
+                                ToSizeString(plan.DownloadTotalBytes), plan.TargetTag)
+                            : string.Format("GameUpdate_ConfirmMessage".GetLocalized(),
+                                ToSizeString(plan.DownloadTotalBytes), ToSizeString(plan.InstallTotalBytes),
+                                plan.TargetTag),
                         PrimaryButtonText = "OkBtn".GetLocalized(),
                         CloseButtonText = "CloseBtn".GetLocalized(),
                         DefaultButton = ContentDialogButton.Primary,
