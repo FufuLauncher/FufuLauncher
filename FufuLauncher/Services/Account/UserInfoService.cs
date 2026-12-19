@@ -59,7 +59,7 @@ public class UserInfoService : IUserInfoService
         request.Headers.TryAddWithoutValidation("Accept", "application/json");
         request.Headers.TryAddWithoutValidation("x-rpc-app_version", HeaderVersions.BbsOs254);
         request.Headers.TryAddWithoutValidation("x-rpc-client_type", "5");
-        request.Headers.TryAddWithoutValidation("x-rpc-language", "zh-cn");
+        request.Headers.TryAddWithoutValidation("x-rpc-language", HoyolabLanguageHelper.GetLanguageCode());
         request.Headers.TryAddWithoutValidation("x-rpc-device_id", Guid.NewGuid().ToString("N"));
         request.Headers.TryAddWithoutValidation("User-Agent", UserAgents.WindowsBbsOversea254);
     }

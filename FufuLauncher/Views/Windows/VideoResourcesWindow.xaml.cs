@@ -332,7 +332,7 @@ public sealed partial class VideoResourcesWindow : Window, INotifyPropertyChange
                 </style>
             </head>
             <body>
-                <div id='speed-overlay'>3.0x速进中</div>
+                <div id='speed-overlay'>{System.Net.WebUtility.HtmlEncode(string.Format("Video_SpeedOverlay_Format".GetLocalized(), "3.0x"))}</div>
                 
                 <video controls autoplay loop name='media' id='player'>
                     <source src='{videoUrl}' type='video/mp4'>

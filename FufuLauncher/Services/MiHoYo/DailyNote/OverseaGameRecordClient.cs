@@ -43,7 +43,7 @@ public sealed class OverseaGameRecordClient
         request.Headers.TryAddWithoutValidation(HeaderNames.Accept, "application/json");
         request.Headers.TryAddWithoutValidation(HeaderNames.RpcAppVersion, HeaderVersions.BbsOs254);
         request.Headers.TryAddWithoutValidation(HeaderNames.RpcClientType, ClientTypes.Other);
-        request.Headers.TryAddWithoutValidation(HeaderNames.RpcLanguage, "zh-cn");
+        request.Headers.TryAddWithoutValidation(HeaderNames.RpcLanguage, FufuLauncher.Helpers.HoyolabLanguageHelper.GetLanguageCode());
         request.Headers.TryAddWithoutValidation(HeaderNames.RpcDeviceId, _deviceId);
         if (!string.IsNullOrEmpty(cookieStr))
             request.Headers.TryAddWithoutValidation(HeaderNames.Cookie, cookieStr);

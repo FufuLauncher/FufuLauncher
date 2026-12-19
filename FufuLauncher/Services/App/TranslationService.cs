@@ -51,6 +51,7 @@ public sealed class TranslationService
             "id-id" or "id" => "id",
             "pt-br" or "pt" => "pt",
             "hi-in" or "hi" => "hi",
+            "vi-vn" or "vi" => "vi",
             "zh-tw" => "zh-TW",
             _ => string.Empty
         };

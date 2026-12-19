@@ -84,7 +84,8 @@ namespace FufuLauncher.Views
                     if (dot && window.getComputedStyle(dot).display !== 'none') {
                         let p = dot.parentElement;
                         while (p && p !== document.body) {
-                            if (p.textContent.includes('第') && p.querySelector('img')) {
+                            const txt = (p.textContent || '').trim();
+                            if (p.querySelector('img') && (txt.includes('第') || /\b(Day|Ngày|Dia|Tag|Jour|День|Hari)\b/i.test(txt))) {
                                 p.click();
                                 return 'SUCCESS';
                             }

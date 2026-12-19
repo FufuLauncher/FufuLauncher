@@ -197,6 +197,10 @@ public partial class HelpViewModel : ObservableObject
             }
 
             _ = Task.Run(PreloadAllDocumentsAsync);
+            if (NeedsTranslation())
+            {
+                _ = TranslateSidebarTitlesAsync();
+            }
         }
         catch (Exception ex)
         {
@@ -206,6 +210,39 @@ public partial class HelpViewModel : ObservableObject
         finally
         {
             IsLoading = false;
+        }
+    }
+
+    private async Task TranslateSidebarTitlesAsync()
+    {
+        var culture = ResourceExtensions.CurrentCulture;
+        if (string.IsNullOrEmpty(culture) || !TranslationService.IsSupportedTargetCulture(culture))
+            return;
+
+        string langPair = TranslationService.GetLangPair(culture);
+        foreach (var category in AllCategories.ToList())
+        {
+            try
+            {
+                var translatedCat = await TranslationService.Instance.TranslateTextAsync(category.CategoryName, langPair);
+                if (!string.IsNullOrWhiteSpace(translatedCat))
+                {
+                    category.CategoryName = translatedCat;
+                }
+
+                foreach (var item in category.Items.ToList())
+                {
+                    var translatedTitle = await TranslationService.Instance.TranslateTextAsync(item.Title, langPair);
+                    if (!string.IsNullOrWhiteSpace(translatedTitle))
+                    {
+                        item.Title = translatedTitle;
+                    }
+                    item.Category = category.CategoryName;
+                }
+            }
+            catch
+            {
+            }
         }
     }
 

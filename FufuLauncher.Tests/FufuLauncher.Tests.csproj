@@ -19,6 +19,9 @@
         <Compile Include="..\FufuLauncher\Services\MiHoYo\Passport\PassportTokenExchange.cs" Link="PassportTokenExchange.cs" />
         <Compile Include="..\FufuLauncher\Helpers\AppVersionHelper.cs" Link="AppVersionHelper.cs" />
         <Compile Include="..\FufuLauncher\Helpers\DebugLog.cs" Link="DebugLog.cs" />
+        <Compile Include="..\FufuLauncher\Helpers\HoyolabLanguageHelper.cs" Link="HoyolabLanguageHelper.cs" />
+        <Compile Include="..\FufuLauncher\Helpers\LanguagePreferenceResolver.cs" Link="LanguagePreferenceResolver.cs" />
+        <Compile Include="..\FufuLauncher\ViewModels\Settings\AppLanguage.cs" Link="AppLanguage.cs" />
         <Compile Include="..\FufuLauncher\Messages\NotificationMessage.cs" Link="NotificationMessage.cs" />
         <Compile Include="..\FufuLauncher\Models\Checkin\MiyousheCheckinGame.cs" Link="MiyousheCheckinGame.cs" />
         <Compile Include="..\FufuLauncher\Models\Game\ServerType.cs" Link="GameServerType.cs" />

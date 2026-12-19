@@ -15,6 +15,7 @@ public sealed class Strings : INotifyPropertyChanged
 {
     private const string ChineseLanguage = "zh-CN";
     private const string EnglishLanguage = "en-US";
+    private const string VietnameseLanguage = "vi-VN";
 
     private Dictionary<string, string> _resources;
     private string _currentLanguage;
@@ -40,8 +41,16 @@ public sealed class Strings : INotifyPropertyChanged
     public static string Format(string key, params object?[] args) =>
         string.Format(CultureInfo.CurrentCulture, Instance.GetValue(key), args);
 
-    public static void ToggleLanguage() =>
-        Instance.SetLanguage(Instance._currentLanguage == ChineseLanguage ? EnglishLanguage : ChineseLanguage);
+    public static void ToggleLanguage()
+    {
+        string next = Instance._currentLanguage switch
+        {
+            ChineseLanguage => EnglishLanguage,
+            EnglishLanguage => VietnameseLanguage,
+            _ => ChineseLanguage,
+        };
+        Instance.SetLanguage(next);
+    }
 
     private string GetValue(string key) =>
         _resources.TryGetValue(key, out string? value) ? value : key;
@@ -62,7 +71,19 @@ public sealed class Strings : INotifyPropertyChanged
 
     private static string DetectLanguage()
     {
+        foreach (string arg in Environment.GetCommandLineArgs())
+        {
+            if (arg.StartsWith("--lang=", StringComparison.OrdinalIgnoreCase))
+            {
+                string raw = arg["--lang=".Length..].Trim().ToLowerInvariant();
+                if (raw.StartsWith("vi")) return VietnameseLanguage;
+                if (raw.StartsWith("zh")) return ChineseLanguage;
+                if (raw.StartsWith("en")) return EnglishLanguage;
+            }
+        }
+
         string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        if (string.Equals(language, "vi", StringComparison.OrdinalIgnoreCase)) return VietnameseLanguage;
         return string.Equals(language, "zh", StringComparison.OrdinalIgnoreCase) ? ChineseLanguage : EnglishLanguage;
     }
 

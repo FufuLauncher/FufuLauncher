@@ -14149,4 +14149,272 @@ UIGF v4.x/3.0/2.x</value>
   <data name="Mcp_ClientCopyFailed" xml:space="preserve">
     <value>复制配置片段到剪贴板失败。</value>
   </data>
+
+  <data name="LangVi" xml:space="preserve">
+    <value>Tiếng Việt</value>
+  </data>
+  <data name="Help_TocTitle" xml:space="preserve">
+    <value>本页目录</value>
+  </data>
+  <data name="Help_CopyCode" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="Help_CopiedCode" xml:space="preserve">
+    <value>已复制</value>
+  </data>
+  <data name="Help_CopyFailed" xml:space="preserve">
+    <value>复制失败</value>
+  </data>
+  <data name="Cutscene_SubtitleTrack_Format" xml:space="preserve">
+    <value>字幕 {0}</value>
+  </data>
+  <data name="HDR_Info_ColorSpace" xml:space="preserve">
+    <value>色彩空间</value>
+  </data>
+  <data name="HDR_Info_MaxLuminance" xml:space="preserve">
+    <value>峰值亮度</value>
+  </data>
+  <data name="HDR_Info_FullFrameLuminance" xml:space="preserve">
+    <value>最大全屏亮度</value>
+  </data>
+  <data name="HDR_Info_SdrWhiteLevel" xml:space="preserve">
+    <value>SDR白色亮度</value>
+  </data>
+  <data name="DataCenterPdf_ReportTitle" xml:space="preserve">
+    <value>DATA CENTER</value>
+  </data>
+  <data name="DataCenterPdf_ReportSubtitle" xml:space="preserve">
+    <value>综合分析报告</value>
+  </data>
+  <data name="DataCenterPdf_CoverDesc" xml:space="preserve">
+    <value>本报告汇总角色培养、深境与危战表现、祈愿历史与复刻周期分析。</value>
+  </data>
+  <data name="DataCenterPdf_MetadataTitle" xml:space="preserve">
+    <value>报告元数据</value>
+  </data>
+  <data name="DataCenterPdf_ExportedFmt" xml:space="preserve">
+    <value>导出时间：{0}  ·  FufuLauncher {1}</value>
+  </data>
+  <data name="DataCenterPdf_SnapshotFmt" xml:space="preserve">
+    <value>数据快照：{0}</value>
+  </data>
+  <data name="DataCenterPdf_AttributionFmt" xml:space="preserve">
+    <value>数据来源：{0}</value>
+  </data>
+  <data name="DataCenterPdf_Contents" xml:space="preserve">
+    <value>目录</value>
+  </data>
+  <data name="DataCenterPdf_TocLine" xml:space="preserve">
+    <value>01  核心总览    02  角色分析    03  深境螺旋    04  幽境危战    05  祈愿与复刻    06  方法论说明</value>
+  </data>
+  <data name="DataCenterPdf_FooterCover" xml:space="preserve">
+    <value>FufuLauncher · 数据中心分析</value>
+  </data>
+  <data name="DataCenterPdf_OverviewTitle" xml:space="preserve">
+    <value>核心总览</value>
+  </data>
+  <data name="DataCenterPdf_OverviewSub" xml:space="preserve">
+    <value>快速掌握当前版本环境与高优先级决策。</value>
+  </data>
+  <data name="DataCenterPdf_Takeaways" xml:space="preserve">
+    <value>分析要点</value>
+  </data>
+  <data name="DataCenterPdf_TopTier" xml:space="preserve">
+    <value>本期强势角色</value>
+  </data>
+  <data name="DataCenterPdf_ValuePicks" xml:space="preserve">
+    <value>抽取推荐</value>
+  </data>
+  <data name="DataCenterPdf_Rising" xml:space="preserve">
+    <value>使用率上升</value>
+  </data>
+  <data name="DataCenterPdf_Falling" xml:space="preserve">
+    <value>使用率下降</value>
+  </data>
+  <data name="DataCenterPdf_CharactersTitle" xml:space="preserve">
+    <value>角色分析</value>
+  </data>
+  <data name="DataCenterPdf_CharactersSubFmt" xml:space="preserve">
+    <value>共追踪 {0} 名角色 · 综合深境、危战、持有率与出场率。</value>
+  </data>
+  <data name="DataCenterPdf_Highlights" xml:space="preserve">
+    <value>重点角色档案</value>
+  </data>
+  <data name="DataCenterPdf_MetaStatsFmt" xml:space="preserve">
+    <value>综合 {0}  |  深境 {1}  |  危战 {2}</value>
+  </data>
+  <data name="DataCenterPdf_BuildFmt" xml:space="preserve">
+    <value>配装：{0}</value>
+  </data>
+  <data name="DataCenterPdf_PeriodSubFmt" xml:space="preserve">
+    <value>所选期数：{0} · {1}</value>
+  </data>
+  <data name="DataCenterPdf_RetryDist" xml:space="preserve">
+    <value>重开次数分布</value>
+  </data>
+  <data name="DataCenterPdf_TierLandscape" xml:space="preserve">
+    <value>梯度分布</value>
+  </data>
+  <data name="DataCenterPdf_UsageMovement" xml:space="preserve">
+    <value>使用率变动</value>
+  </data>
+  <data name="DataCenterPdf_CharacterRankings" xml:space="preserve">
+    <value>角色排行</value>
+  </data>
+  <data name="DataCenterPdf_PopularTeams" xml:space="preserve">
+    <value>热门配队</value>
+  </data>
+  <data name="DataCenterPdf_WishesTitle" xml:space="preserve">
+    <value>祈愿与复刻分析</value>
+  </data>
+  <data name="DataCenterPdf_WishesSub" xml:space="preserve">
+    <value>当前卡池状态、历史卡池记录与复刻周期预测。</value>
+  </data>
+  <data name="DataCenterPdf_ActiveNow" xml:space="preserve">
+    <value>当前 / 即将开放</value>
+  </data>
+  <data name="DataCenterPdf_MostReruns" xml:space="preserve">
+    <value>复刻次数最多</value>
+  </data>
+  <data name="DataCenterPdf_Frequent4Star" xml:space="preserve">
+    <value>常见四星陪跑</value>
+  </data>
+  <data name="DataCenterPdf_RerunWatch" xml:space="preserve">
+    <value>复刻关注列表</value>
+  </data>
+  <data name="DataCenterPdf_CharBannerHist" xml:space="preserve">
+    <value>角色活动祈愿历史</value>
+  </data>
+  <data name="DataCenterPdf_WeaponBannerHist" xml:space="preserve">
+    <value>武器活动祈愿历史</value>
+  </data>
+  <data name="DataCenterPdf_MethodTitle" xml:space="preserve">
+    <value>方法论与数据说明</value>
+  </data>
+  <data name="DataCenterPdf_MethodSub" xml:space="preserve">
+    <value>如何合理参考本报告中的统计数据。</value>
+  </data>
+  <data name="DataCenterPdf_PreparedBy" xml:space="preserve">
+    <value>由 FufuLauncher · 数据中心 生成</value>
+  </data>
+  <data name="DataCenterPdf_PageFmt" xml:space="preserve">
+    <value>第 </value>
+  </data>
+  <data name="DataCenterPdf_EntriesFmt" xml:space="preserve">
+    <value>{0} 条记录</value>
+  </data>
+  <data name="DataCenterPdf_RosterTitle" xml:space="preserve">
+    <value>完整角色列表</value>
+  </data>
+  <data name="DataCenterPdf_ColCharacter" xml:space="preserve">
+    <value>角色</value>
+  </data>
+  <data name="DataCenterPdf_ColUse" xml:space="preserve">
+    <value>使用率</value>
+  </data>
+  <data name="DataCenterPdf_ColOwn" xml:space="preserve">
+    <value>持有率</value>
+  </data>
+  <data name="DataCenterPdf_ColTier" xml:space="preserve">
+    <value>梯度</value>
+  </data>
+  <data name="DataCenterPdf_ColTime" xml:space="preserve">
+    <value>耗时</value>
+  </data>
+  <data name="DataCenterPdf_ColMeta" xml:space="preserve">
+    <value>综合</value>
+  </data>
+  <data name="DataCenterPdf_ColAbyss" xml:space="preserve">
+    <value>深境</value>
+  </data>
+  <data name="DataCenterPdf_ColRecWeapon" xml:space="preserve">
+    <value>推荐武器</value>
+  </data>
+  <data name="DataCenterPdf_ColTeam" xml:space="preserve">
+    <value>队伍</value>
+  </data>
+  <data name="DataCenterPdf_ColBuildable" xml:space="preserve">
+    <value>可组成</value>
+  </data>
+  <data name="DataCenterPdf_ColAttendance" xml:space="preserve">
+    <value>出场率</value>
+  </data>
+  <data name="DataCenterPdf_ColItem" xml:space="preserve">
+    <value>角色 / 物品</value>
+  </data>
+  <data name="DataCenterPdf_ColDaysWaiting" xml:space="preserve">
+    <value>未复刻天数</value>
+  </data>
+  <data name="DataCenterPdf_ColAverage" xml:space="preserve">
+    <value>平均间隔</value>
+  </data>
+  <data name="DataCenterPdf_ColStatus" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="DataCenterPdf_ColForecast" xml:space="preserve">
+    <value>预测</value>
+  </data>
+  <data name="DataCenterPdf_ColVersion" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="DataCenterPdf_ColSchedule" xml:space="preserve">
+    <value>时间</value>
+  </data>
+  <data name="DataCenterPdf_ColStar5" xml:space="preserve">
+    <value>五星UP</value>
+  </data>
+  <data name="DataCenterPdf_ColStar4" xml:space="preserve">
+    <value>四星UP</value>
+  </data>
+  <data name="DataCenterPdf_NoMovers" xml:space="preserve">
+    <value>暂无可对比的变动数据。</value>
+  </data>
+  <data name="DataCenterPdf_MethodSourceLabel" xml:space="preserve">
+    <value>数据来源</value>
+  </data>
+  <data name="DataCenterPdf_MethodTimeLabel" xml:space="preserve">
+    <value>快照时间</value>
+  </data>
+  <data name="DataCenterPdf_MethodCoverageLabel" xml:space="preserve">
+    <value>统计范围</value>
+  </data>
+  <data name="DataCenterPdf_MethodCoverageBody" xml:space="preserve">
+    <value>综合了角色培养均值、深境螺旋与幽境危战表现、祈愿历史和复刻间隔数据。</value>
+  </data>
+  <data name="DataCenterPdf_MethodMetaLabel" xml:space="preserve">
+    <value>综合评分</value>
+  </data>
+  <data name="DataCenterPdf_MethodMetaBody" xml:space="preserve">
+    <value>角色综合评分权重：深境使用率 (40%)、危战使用率 (25%)、持有校正出场率 (20%)、持有率 (15%)。仅作趋势参考，不代表个人账号表现。</value>
+  </data>
+  <data name="DataCenterPdf_MethodPeriodLabel" xml:space="preserve">
+    <value>期数口径</value>
+  </data>
+  <data name="DataCenterPdf_MethodPeriodBody" xml:space="preserve">
+    <value>角色评分采用最新可用数据；深境与危战章节采用导出时数据中心所选期数。</value>
+  </data>
+  <data name="DataCenterPdf_MethodImagesLabel" xml:space="preserve">
+    <value>图片说明</value>
+  </data>
+  <data name="DataCenterPdf_MethodImagesBody" xml:space="preserve">
+    <value>若生成时可访问公共图源则自动嵌入头像与卡池图；图片缺失不影响数值分析。</value>
+  </data>
+  <data name="DataCenterPdf_MethodDisclaimerLabel" xml:space="preserve">
+    <value>免责声明</value>
+  </data>
+  <data name="DataCenterPdf_MethodDisclaimerBody" xml:space="preserve">
+    <value>以上为社区汇总统计数据，游戏平衡、卡池与数据集可能随时调整，请仅作为分析参考。</value>
+  </data>
+  <data name="Video_SpeedOverlay_Format" xml:space="preserve">
+    <value>{0}速进中</value>
+  </data>
+  <data name="Community_OpBadge" xml:space="preserve">
+    <value>  · 楼主</value>
+  </data>
+  <data name="GameRole_Server_Celestia" xml:space="preserve">
+    <value>天空岛</value>
+  </data>
+  <data name="GameRole_Server_Irminsul" xml:space="preserve">
+    <value>世界树</value>
+  </data>
 </root>

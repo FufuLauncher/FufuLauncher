@@ -6,7 +6,7 @@
 #define AppId         "{{A7B2C3D4-E5F6-7890-AB12-CD34EF567890}"
 #define SrcDir        "..\FufuLauncher\bin\x64\Release\net8.0-windows10.0.26100.0"
 #define IconFile      "..\install.ico"
-#define FontName      "Microsoft YaHei UI"
+#define FontName      "Segoe UI"
 #define OutDir        "installer"
 
 [Setup]
@@ -51,6 +51,7 @@ AllowNoIcons=yes
 [Languages]
 Name: "chs"; MessagesFile: "ChineseSimplified.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "vi"; MessagesFile: "Vietnamese.isl"
 
 [CustomMessages]
 chs.DownloadingDotNet=正在获取必要组件 (Microsoft .NET 8.0 桌面运行时)...
@@ -97,10 +98,55 @@ en.DownloadFailedWinAppSDK=Unable to retrieve the prerequisite (Windows App SDK 
 
 en.RuntimeExecFailed=The prerequisite installer failed to execute. Please install it manually later. The main installation will now continue.
 
+chs.TaskDesktopIcon=创建桌面快捷方式
+chs.TaskStartMenu=创建开始菜单快捷方式
+chs.TaskAutoStart=开机自启动
+chs.GroupShortcuts=附加快捷方式:
+chs.GroupOther=其他:
+chs.UninstallIcon=卸载 {#AppName}
+chs.LaunchApp=立即启动 {#AppName}
+
+en.TaskDesktopIcon=Create desktop shortcut
+en.TaskStartMenu=Create Start Menu shortcut
+en.TaskAutoStart=Launch on startup
+en.GroupShortcuts=Additional shortcuts:
+en.GroupOther=Other:
+en.UninstallIcon=Uninstall {#AppName}
+en.LaunchApp=Launch {#AppName} now
+
+vi.DownloadingDotNet=Đang tải thành phần cần thiết (Microsoft .NET 8.0 Desktop Runtime)...
+vi.InstallingDotNet=Đang cài đặt thành phần cần thiết (Microsoft .NET 8.0 Desktop Runtime), vui lòng chờ...
+vi.InstallFailed=Cài đặt thành phần (.NET 8.0 Desktop Runtime) không thành công. Thành phần này là bắt buộc, vui lòng cài đặt thủ công sau. Quá trình cài đặt chính sẽ tiếp tục.
+vi.DownloadFailed=Không thể tải thành phần (.NET 8.0 Desktop Runtime). Vui lòng kiểm tra kết nối mạng hoặc cài đặt thủ công sau. Quá trình cài đặt chính sẽ tiếp tục.
+
+vi.DownloadingVC=Đang tải thành phần cần thiết (Visual C++ v14 Redistributable)...
+vi.InstallingVC=Đang cài đặt thành phần cần thiết (Visual C++ v14 Redistributable), vui lòng chờ...
+vi.InstallFailedVC=Cài đặt thành phần (Visual C++ v14 Redistributable) không thành công. Vui lòng cài đặt thủ công sau. Quá trình cài đặt chính sẽ tiếp tục.
+vi.DownloadFailedVC=Không thể tải thành phần (Visual C++ v14 Redistributable). Vui lòng kiểm tra kết nối mạng hoặc cài đặt thủ công sau. Quá trình cài đặt chính sẽ tiếp tục.
+
+vi.DownloadingWebView2=Đang tải thành phần cần thiết (Microsoft Edge WebView2 Runtime)...
+vi.InstallingWebView2=Đang cài đặt thành phần cần thiết (Microsoft Edge WebView2 Runtime), vui lòng chờ...
+vi.InstallFailedWebView2=Cài đặt thành phần (Microsoft Edge WebView2 Runtime) không thành công. Vui lòng cài đặt thủ công sau. Quá trình cài đặt chính sẽ tiếp tục.
+vi.DownloadFailedWebView2=Không thể tải thành phần (Microsoft Edge WebView2 Runtime). Vui lòng kiểm tra kết nối mạng hoặc cài đặt thủ công sau. Quá trình cài đặt chính sẽ tiếp tục.
+
+vi.DownloadingWinAppSDK=Đang tải thành phần cần thiết (Windows App SDK Runtime)...
+vi.InstallingWinAppSDK=Đang cài đặt thành phần cần thiết (Windows App SDK Runtime), vui lòng chờ...
+vi.InstallFailedWinAppSDK=Cài đặt thành phần (Windows App SDK Runtime) không thành công. Vui lòng cài đặt thủ công sau. Quá trình cài đặt chính sẽ tiếp tục.
+vi.DownloadFailedWinAppSDK=Không thể tải thành phần (Windows App SDK Runtime). Vui lòng kiểm tra kết nối mạng hoặc cài đặt thủ công sau. Quá trình cài đặt chính sẽ tiếp tục.
+
+vi.RuntimeExecFailed=Không thể chạy trình cài đặt thành phần cần thiết. Vui lòng cài đặt thủ công sau. Quá trình cài đặt chính sẽ tiếp tục.
+vi.TaskDesktopIcon=Tạo lối tắt trên màn hình chính
+vi.TaskStartMenu=Tạo lối tắt trong trình đơn Start
+vi.TaskAutoStart=Khởi động cùng Windows
+vi.GroupShortcuts=Lối tắt bổ sung:
+vi.GroupOther=Khác:
+vi.UninstallIcon=Gỡ cài đặt {#AppName}
+vi.LaunchApp=Khởi chạy {#AppName} ngay
+
 [Tasks]
-Name: "desktopicon";   Description: "创建桌面快捷方式";   GroupDescription: "附加快捷方式:"
-Name: "startmenu";     Description: "创建开始菜单快捷方式"; GroupDescription: "附加快捷方式:"
-Name: "autostart";     Description: "开机自启动";         GroupDescription: "其他:"; Flags: unchecked
+Name: "desktopicon";   Description: "{cm:TaskDesktopIcon}";   GroupDescription: "{cm:GroupShortcuts}"
+Name: "startmenu";     Description: "{cm:TaskStartMenu}";     GroupDescription: "{cm:GroupShortcuts}"
+Name: "autostart";     Description: "{cm:TaskAutoStart}";     GroupDescription: "{cm:GroupOther}"; Flags: unchecked
 
 [Files]
 Source: "{#SrcDir}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
@@ -108,7 +154,7 @@ Source: "{#SrcDir}\*";          DestDir: "{app}"; Flags: ignoreversion recursesu
 
 [Icons]
 Name: "{group}\{#AppName}";          Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Tasks: startmenu
-Name: "{group}\卸载 {#AppName}";     Filename: "{uninstallexe}"; Tasks: startmenu
+Name: "{group}\{cm:UninstallIcon}"; Filename: "{uninstallexe}"; Tasks: startmenu
 Name: "{autodesktop}\{#AppName}";    Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Registry]
@@ -117,7 +163,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; \
     Flags: uninsdeletevalue; Tasks: autostart
 
 [Run]
-Filename: "{app}\{#AppExe}"; Description: "立即启动 {#AppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
 
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\Cache"

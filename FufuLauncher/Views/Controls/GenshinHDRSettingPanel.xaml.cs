@@ -304,10 +304,10 @@ public sealed partial class GenshinHDRSettingPanel : UserControl
             DisplaySdrWhiteLevel = $"{info.SdrWhiteLevelInNits:F0} nits";
 
             DisplayInfomation = $"""
-                                 色彩空间: {DisplayColorSpace}
-                                 峰值亮度: {DisplayMaxLuminance}
-                                 最大全屏亮度: {DisplayFullFrameLuminance}
-                                 SDR白色亮度: {DisplaySdrWhiteLevel}
+                                 {"HDR_Info_ColorSpace".GetLocalized()}: {DisplayColorSpace}
+                                 {"HDR_Info_MaxLuminance".GetLocalized()}: {DisplayMaxLuminance}
+                                 {"HDR_Info_FullFrameLuminance".GetLocalized()}: {DisplayFullFrameLuminance}
+                                 {"HDR_Info_SdrWhiteLevel".GetLocalized()}: {DisplaySdrWhiteLevel}
                                  """;
         }
         catch

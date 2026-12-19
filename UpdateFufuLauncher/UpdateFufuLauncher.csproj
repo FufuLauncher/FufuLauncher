@@ -23,6 +23,7 @@
         <None Remove="Strings\**\*.resw" />
         <EmbeddedResource Include="Strings\zh-CN\Resources.resw" LogicalName="Updater.Strings.zh-CN.resw" />
         <EmbeddedResource Include="Strings\en-US\Resources.resw" LogicalName="Updater.Strings.en-US.resw" />
+        <EmbeddedResource Include="Strings\vi-VN\Resources.resw" LogicalName="Updater.Strings.vi-VN.resw" />
     </ItemGroup>
 
 </Project>

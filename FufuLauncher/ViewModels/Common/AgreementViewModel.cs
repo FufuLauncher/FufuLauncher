@@ -151,7 +151,27 @@ namespace FufuLauncher.ViewModels
                         IsAgreementChecked = false;
                     }
 
-                    AgreementText = remoteText;
+                    var culture = ResourceExtensions.CurrentCulture;
+                    if (!IsSimplifiedChinese &&
+                        !string.IsNullOrWhiteSpace(culture) &&
+                        !culture.StartsWith("en", StringComparison.OrdinalIgnoreCase) &&
+                        TranslationService.TryGetTargetLanguage(culture, out var targetLang))
+                    {
+                        try
+                        {
+                            var translated = await TranslationService.Instance.TranslateParagraphAsync(
+                                remoteText, $"en|{targetLang}");
+                            AgreementText = string.IsNullOrWhiteSpace(translated) ? remoteText : translated;
+                        }
+                        catch
+                        {
+                            AgreementText = remoteText;
+                        }
+                    }
+                    else
+                    {
+                        AgreementText = remoteText;
+                    }
                 }
                 else
                 {

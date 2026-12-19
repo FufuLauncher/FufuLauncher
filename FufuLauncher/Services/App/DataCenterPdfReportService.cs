@@ -4,6 +4,7 @@ Licensed under the MIT License.
 */
 
 using System.Collections.Concurrent;
+using FufuLauncher.Helpers;
 using FufuLauncher.ViewModels;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -138,26 +139,25 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
                 .FontColor(Ink).FontSize(21).SemiBold();
             column.Item()
                 .Text(
-                    "This report brings together character training, endgame performance, banner history and rerun timing into one professional, printable snapshot.")
+                    "DataCenterPdf_CoverDesc".GetLocalized())
                 .FontColor(Muted).FontSize(11).LineHeight(1.45f);
             column.Item().Element(c => ComposeKpis(c, report.OverviewKpis));
             column.Item().PaddingTop(8).Border(1).BorderColor("D7E1F0").Background(Pale).Padding(16).Column(meta =>
             {
                 meta.Spacing(5);
-                meta.Item().Text("REPORT METADATA").FontSize(9).FontColor(Accent).SemiBold().LetterSpacing(1f);
+                meta.Item().Text("DataCenterPdf_MetadataTitle".GetLocalized()).FontSize(9).FontColor(Accent).SemiBold().LetterSpacing(1f);
                 meta.Item().Text(
-                        $"Exported: {report.ExportedAt.LocalDateTime:yyyy-MM-dd HH:mm}  ·  FufuLauncher {report.AppVersion}")
+                        string.Format("DataCenterPdf_ExportedFmt".GetLocalized(), $"{report.ExportedAt.LocalDateTime:yyyy-MM-dd HH:mm}", report.AppVersion))
                     .FontSize(10).FontColor(Ink);
-                meta.Item().Text($"Data snapshot: {EmptyAsDash(report.Status)}").FontSize(10).FontColor(Ink);
-                meta.Item().Text($"Attribution: {EmptyAsDash(report.DataSource)}").FontSize(9).FontColor(Muted);
+                meta.Item().Text(string.Format("DataCenterPdf_SnapshotFmt".GetLocalized(), EmptyAsDash(report.Status))).FontSize(10).FontColor(Ink);
+                meta.Item().Text(string.Format("DataCenterPdf_AttributionFmt".GetLocalized(), EmptyAsDash(report.DataSource))).FontSize(9).FontColor(Muted);
             });
-            column.Item().PaddingTop(6).Text("Contents").FontSize(16).Bold().FontColor(Ink);
+            column.Item().PaddingTop(6).Text("DataCenterPdf_Contents".GetLocalized()).FontSize(16).Bold().FontColor(Ink);
             column.Item()
-                .Text(
-                    "01  Executive overview    02  Character intelligence    03  Spiral Abyss    04  Stygian Onslaught    05  Banners & reruns    06  Methodology")
+                .Text("DataCenterPdf_TocLine".GetLocalized())
                 .FontSize(10).FontColor(Muted).LineHeight(1.45f);
         });
-        page.Footer().ShowOnce().AlignCenter().Text("FufuLauncher · Data Center Analysis").FontSize(9)
+        page.Footer().ShowOnce().AlignCenter().Text("DataCenterPdf_FooterCover".GetLocalized()).FontSize(9)
             .FontColor("8EA4C5");
     }
 
@@ -167,12 +167,12 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
         ConfigurePage(page, report);
         page.Content().Column(column =>
         {
-            SectionTitle(column, "Executive overview",
-                "A concise view of the current environment and highest-impact decisions.");
+            SectionTitle(column, "DataCenterPdf_OverviewTitle".GetLocalized(),
+                "DataCenterPdf_OverviewSub".GetLocalized());
             column.Item().Element(c => ComposeKpis(c, report.OverviewKpis));
             if (report.Insights.Count > 0)
             {
-                column.Item().PaddingTop(14).Text("Analyst takeaways").FontSize(15).Bold().FontColor(Ink);
+                column.Item().PaddingTop(14).Text("DataCenterPdf_Takeaways".GetLocalized()).FontSize(15).Bold().FontColor(Ink);
                 column.Item().PaddingTop(6).Column(insights =>
                 {
                     insights.Spacing(7);
@@ -189,18 +189,18 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
             column.Item().PaddingTop(14).Row(row =>
             {
                 row.RelativeItem().Element(c =>
-                    ComposeRankTable(c, "Top tier this period", report.TopTier.Take(12).ToList(), false));
+                    ComposeRankTable(c, "DataCenterPdf_TopTier".GetLocalized(), report.TopTier.Take(12).ToList(), false));
                 row.ConstantItem(14);
                 row.RelativeItem().Element(c =>
-                    ComposeCountBars(c, "Worth pulling for", report.ValuePicks.Take(8).ToList()));
+                    ComposeCountBars(c, "DataCenterPdf_ValuePicks".GetLocalized(), report.ValuePicks.Take(8).ToList()));
             });
             if (report.Risers.Count > 0 || report.Fallers.Count > 0)
             {
                 column.Item().PaddingTop(14).Row(row =>
                 {
-                    row.RelativeItem().Element(c => ComposeMovers(c, "Rising usage", report.Risers));
+                    row.RelativeItem().Element(c => ComposeMovers(c, "DataCenterPdf_Rising".GetLocalized(), report.Risers));
                     row.ConstantItem(14);
-                    row.RelativeItem().Element(c => ComposeMovers(c, "Falling usage", report.Fallers));
+                    row.RelativeItem().Element(c => ComposeMovers(c, "DataCenterPdf_Falling".GetLocalized(), report.Fallers));
                 });
             }
         });
@@ -212,12 +212,12 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
         ConfigurePage(page, report);
         page.Content().Column(column =>
         {
-            SectionTitle(column, "Character intelligence",
-                $"{report.Characters.Count} tracked characters · latest-period meta score combines Abyss, Stygian, ownership and field share.");
+            SectionTitle(column, "DataCenterPdf_CharactersTitle".GetLocalized(),
+                string.Format("DataCenterPdf_CharactersSubFmt".GetLocalized(), report.Characters.Count));
             var highlights = report.Characters.OrderByDescending(c => c.MetaScore).Take(6).ToList();
             if (highlights.Count > 0)
             {
-                column.Item().Text("High-impact profiles").FontSize(15).Bold().FontColor(Ink);
+                column.Item().Text("DataCenterPdf_Highlights".GetLocalized()).FontSize(15).Bold().FontColor(Ink);
                 column.Item().PaddingTop(6).Grid(grid =>
                 {
                     grid.Columns(2);
@@ -232,9 +232,9 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
                                 body.Item().Text($"{character.Name}  ·  {character.TierText}").SemiBold().FontSize(10)
                                     .FontColor(Ink);
                                 body.Item().Text(
-                                        $"Meta {character.MetaScoreText}  |  Abyss {character.AbyssRateText}  |  Stygian {character.StygianRateText}")
+                                        string.Format("DataCenterPdf_MetaStatsFmt".GetLocalized(), character.MetaScoreText, character.AbyssRateText, character.StygianRateText))
                                     .FontSize(8).FontColor(Muted);
-                                body.Item().Text($"Build: {JoinRates(character.TopWeapons)}").FontSize(8)
+                                body.Item().Text(string.Format("DataCenterPdf_BuildFmt".GetLocalized(), JoinRates(character.TopWeapons))).FontSize(8)
                                     .FontColor(Muted);
                                 if (character.HasHeadline)
                                     body.Item().Text(character.HeadlineText).FontSize(8)
@@ -257,27 +257,27 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
         page.Content().Column(column =>
         {
             var title = string.IsNullOrWhiteSpace(board.Title) ? fallbackTitle : board.Title;
-            SectionTitle(column, title, $"Selected period: {EmptyAsDash(board.Version)} · {EmptyAsDash(board.Tips)}");
+            SectionTitle(column, title, string.Format("DataCenterPdf_PeriodSubFmt".GetLocalized(), EmptyAsDash(board.Version), EmptyAsDash(board.Tips)));
             column.Item().Element(c => ComposeKpis(c, board.Kpis));
             if (board.RestartDistribution.Count > 0)
             {
                 column.Item().PaddingTop(12).Element(c =>
-                    ComposeBars(c, "Retry count distribution", board.RestartDistribution.Take(8).ToList()));
+                    ComposeBars(c, "DataCenterPdf_RetryDist".GetLocalized(), board.RestartDistribution.Take(8).ToList()));
             }
 
             column.Item().PaddingTop(12).Row(row =>
             {
-                row.RelativeItem().Element(c => ComposeTierGroups(c, "Tier landscape", board.Tiers));
+                row.RelativeItem().Element(c => ComposeTierGroups(c, "DataCenterPdf_TierLandscape".GetLocalized(), board.Tiers));
                 row.ConstantItem(14);
                 row.RelativeItem().Element(c =>
-                    ComposeMovers(c, "Usage movement", board.Risers.Concat(board.Fallers).Take(8).ToList()));
+                    ComposeMovers(c, "DataCenterPdf_UsageMovement".GetLocalized(), board.Risers.Concat(board.Fallers).Take(8).ToList()));
             });
             column.Item().PaddingTop(12).Element(c =>
-                ComposeRankTable(c, "Character rankings", board.Ranks, board.ShowClearTime));
+                ComposeRankTable(c, "DataCenterPdf_CharacterRankings".GetLocalized(), board.Ranks, board.ShowClearTime));
             if (board.Teams.Count > 0)
             {
                 column.Item().PaddingTop(12).Element(c =>
-                    ComposeTeamTable(c, "Popular team compositions", board.Teams, board.ShowClearTime));
+                    ComposeTeamTable(c, "DataCenterPdf_PopularTeams".GetLocalized(), board.Teams, board.ShowClearTime));
             }
         });
     }
@@ -288,11 +288,11 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
         ConfigurePage(page, report);
         page.Content().Column(column =>
         {
-            SectionTitle(column, "Banner & rerun intelligence",
-                "Live availability, historical banner appearances and interval-based rerun forecasts.");
+            SectionTitle(column, "DataCenterPdf_WishesTitle".GetLocalized(),
+                "DataCenterPdf_WishesSub".GetLocalized());
             if (report.ActiveBanners.Count > 0)
             {
-                column.Item().Text("Available now / upcoming").FontSize(15).Bold().FontColor(Ink);
+                column.Item().Text("DataCenterPdf_ActiveNow".GetLocalized()).FontSize(15).Bold().FontColor(Ink);
                 column.Item().PaddingTop(6).Row(row =>
                 {
                     foreach (var banner in report.ActiveBanners.Take(4))
@@ -312,17 +312,17 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
 
             column.Item().PaddingTop(12).Row(row =>
             {
-                row.RelativeItem().Element(c => ComposeCountBars(c, "Most reruns", report.TopReruns));
+                row.RelativeItem().Element(c => ComposeCountBars(c, "DataCenterPdf_MostReruns".GetLocalized(), report.TopReruns));
                 row.ConstantItem(14);
-                row.RelativeItem().Element(c => ComposeCountBars(c, "Frequent 4-star features", report.TopCompanions));
+                row.RelativeItem().Element(c => ComposeCountBars(c, "DataCenterPdf_Frequent4Star".GetLocalized(), report.TopCompanions));
             });
-            column.Item().PaddingTop(12).Element(c => ComposeRerunTable(c, "Rerun watch",
+            column.Item().PaddingTop(12).Element(c => ComposeRerunTable(c, "DataCenterPdf_RerunWatch".GetLocalized(),
                 report.RerunGroups.SelectMany(x => x).OrderByDescending(x => x.SortUrgency).ToList()));
             column.Item().PaddingTop(12).Element(c =>
-                ComposeBannerTable(c, "Character banner history", report.CharacterBanners));
+                ComposeBannerTable(c, "DataCenterPdf_CharBannerHist".GetLocalized(), report.CharacterBanners));
             if (report.WeaponBanners.Count > 0)
                 column.Item().PaddingTop(12)
-                    .Element(c => ComposeBannerTable(c, "Weapon banner history", report.WeaponBanners));
+                    .Element(c => ComposeBannerTable(c, "DataCenterPdf_WeaponBannerHist".GetLocalized(), report.WeaponBanners));
         });
     }
 
@@ -331,21 +331,16 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
         ConfigurePage(page, report);
         page.Content().Column(column =>
         {
-            SectionTitle(column, "Methodology & source notes", "How to read this report responsibly.");
+            SectionTitle(column, "DataCenterPdf_MethodTitle".GetLocalized(), "DataCenterPdf_MethodSub".GetLocalized());
             var items = new[]
             {
-                ("Data source", EmptyAsDash(report.DataSource)),
-                ("Snapshot time", report.ExportedAt.LocalDateTime.ToString("yyyy-MM-dd HH:mm")),
-                ("Coverage",
-                    "Character training averages, Spiral Abyss and Stygian performance, wish history and rerun intervals were combined where available."),
-                ("Meta score",
-                    "The character meta score weighs Abyss pick rate (40%), Stygian pick rate (25%), ownership-adjusted field share (20%), and ownership (15%). It is a descriptive popularity/performance signal, not a guarantee of individual account results."),
-                ("Period handling",
-                    "Character scores use the latest available endgame data. Abyss and Stygian chapters use the periods selected in the Data Center at export time."),
-                ("Images",
-                    "Avatar and banner artwork are included when the public source was reachable during report creation. An unavailable image does not change the numerical analysis."),
-                ("Disclaimer",
-                    "These are community-provided aggregate statistics. Game balance, banners and datasets can change without notice; treat advice as analytical context rather than official information.")
+                ("DataCenterPdf_MethodSourceLabel".GetLocalized(), EmptyAsDash(report.DataSource)),
+                ("DataCenterPdf_MethodTimeLabel".GetLocalized(), report.ExportedAt.LocalDateTime.ToString("yyyy-MM-dd HH:mm")),
+                ("DataCenterPdf_MethodCoverageLabel".GetLocalized(), "DataCenterPdf_MethodCoverageBody".GetLocalized()),
+                ("DataCenterPdf_MethodMetaLabel".GetLocalized(), "DataCenterPdf_MethodMetaBody".GetLocalized()),
+                ("DataCenterPdf_MethodPeriodLabel".GetLocalized(), "DataCenterPdf_MethodPeriodBody".GetLocalized()),
+                ("DataCenterPdf_MethodImagesLabel".GetLocalized(), "DataCenterPdf_MethodImagesBody".GetLocalized()),
+                ("DataCenterPdf_MethodDisclaimerLabel".GetLocalized(), "DataCenterPdf_MethodDisclaimerBody".GetLocalized())
             };
             foreach (var (label, body) in items)
             {
@@ -356,7 +351,7 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
                 });
             }
 
-            column.Item().PaddingTop(20).AlignCenter().Text("Prepared by FufuLauncher · Data Center").FontSize(11)
+            column.Item().PaddingTop(20).AlignCenter().Text("DataCenterPdf_PreparedBy".GetLocalized()).FontSize(11)
                 .SemiBold().FontColor(Navy);
         });
     }
@@ -373,9 +368,9 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
     private static void Header(IContainer container) => container.PaddingBottom(10).BorderBottom(1)
         .BorderColor("DCE5F2").Row(row =>
         {
-            row.RelativeItem().Text("FufuLauncher · DATA CENTER").FontSize(9).SemiBold().FontColor(Navy)
+            row.RelativeItem().Text($"FufuLauncher · {"DataCenterPdf_ReportTitle".GetLocalized()}").FontSize(9).SemiBold().FontColor(Navy)
                 .LetterSpacing(0.8f);
-            row.RelativeItem().AlignRight().Text("COMPREHENSIVE ANALYSIS REPORT").FontSize(8).FontColor(Muted)
+            row.RelativeItem().AlignRight().Text("DataCenterPdf_ReportSubtitle".GetLocalized()).FontSize(8).FontColor(Muted)
                 .LetterSpacing(0.7f);
         });
 
@@ -384,7 +379,7 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
         {
             text.Span(report == null ? "FufuLauncher" : $"FufuLauncher · {report.ExportedAt:yyyy-MM-dd} · ").FontSize(8)
                 .FontColor(Muted);
-            text.Span("Page ").FontSize(8).FontColor(Muted);
+            text.Span("DataCenterPdf_PageFmt".GetLocalized()).FontSize(8).FontColor(Muted);
             text.CurrentPageNumber().FontSize(8).FontColor(Muted);
             text.Span(" / ").FontSize(8).FontColor(Muted);
             text.TotalPages().FontSize(8).FontColor(Muted);
@@ -429,11 +424,11 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
                     columns.RelativeColumn();
                 });
                 HeaderCell(table, "#");
-                HeaderCell(table, "Character");
-                HeaderCell(table, "Use");
-                HeaderCell(table, "Own");
-                HeaderCell(table, "Tier");
-                if (showTime) HeaderCell(table, "Time");
+                HeaderCell(table, "DataCenterPdf_ColCharacter".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColUse".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColOwn".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColTier".GetLocalized());
+                if (showTime) HeaderCell(table, "DataCenterPdf_ColTime".GetLocalized());
                 HeaderCell(table, "Δ");
                 foreach (var rank in ranks)
                 {
@@ -453,7 +448,7 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
     {
         container.Column(column =>
         {
-            TableTitle(column.Item(), "Complete character roster", characters.Count);
+            TableTitle(column.Item(), "DataCenterPdf_RosterTitle".GetLocalized(), characters.Count);
             column.Item().Table(table =>
             {
                 table.ColumnsDefinition(columns =>
@@ -467,12 +462,12 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
                     columns.RelativeColumn(2.1f);
                 });
                 HeaderCell(table, "#");
-                HeaderCell(table, "Character");
-                HeaderCell(table, "Meta");
-                HeaderCell(table, "Abyss");
-                HeaderCell(table, "Own");
-                HeaderCell(table, "Tier");
-                HeaderCell(table, "Recommended weapon");
+                HeaderCell(table, "DataCenterPdf_ColCharacter".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColMeta".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColAbyss".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColOwn".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColTier".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColRecWeapon".GetLocalized());
                 var index = 0;
                 foreach (var item in characters)
                 {
@@ -507,11 +502,11 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
                     if (showTime) columns.RelativeColumn();
                 });
                 HeaderCell(table, "#");
-                HeaderCell(table, "Team");
-                HeaderCell(table, "Use");
-                HeaderCell(table, "Buildable");
-                HeaderCell(table, "Attendance");
-                if (showTime) HeaderCell(table, "Time");
+                HeaderCell(table, "DataCenterPdf_ColTeam".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColUse".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColBuildable".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColAttendance".GetLocalized());
+                if (showTime) HeaderCell(table, "DataCenterPdf_ColTime".GetLocalized());
                 foreach (var team in teams)
                 {
                     Cell(table, team.PositionText);
@@ -540,11 +535,11 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
                     columns.RelativeColumn(1.2f);
                     columns.RelativeColumn(2.2f);
                 });
-                HeaderCell(table, "Item");
-                HeaderCell(table, "Days waiting");
-                HeaderCell(table, "Average");
-                HeaderCell(table, "Status");
-                HeaderCell(table, "Forecast");
+                HeaderCell(table, "DataCenterPdf_ColItem".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColDaysWaiting".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColAverage".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColStatus".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColForecast".GetLocalized());
                 foreach (var card in cards)
                 {
                     Cell(table, card.Name);
@@ -571,10 +566,10 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
                     columns.RelativeColumn(2.6f);
                     columns.RelativeColumn(2.6f);
                 });
-                HeaderCell(table, "Version");
-                HeaderCell(table, "Schedule");
-                HeaderCell(table, "5-star features");
-                HeaderCell(table, "4-star features");
+                HeaderCell(table, "DataCenterPdf_ColVersion".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColSchedule".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColStar5".GetLocalized());
+                HeaderCell(table, "DataCenterPdf_ColStar4".GetLocalized());
                 foreach (var banner in banners)
                 {
                     Cell(table, banner.Version);
@@ -592,7 +587,7 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
         {
             column.Item().Text(title).FontSize(11).SemiBold().FontColor(Ink);
             if (movers.Count == 0)
-                column.Item().PaddingTop(5).Text("No comparable movement data available.").FontSize(8).FontColor(Muted);
+                column.Item().PaddingTop(5).Text("DataCenterPdf_NoMovers".GetLocalized()).FontSize(8).FontColor(Muted);
             foreach (var item in movers.Take(8))
                 column.Item().PaddingTop(5).Row(row =>
                 {
@@ -682,7 +677,7 @@ public sealed class DataCenterPdfReportService : IDataCenterPdfReportService
         .Row(row =>
         {
             row.RelativeItem().Text(title).FontSize(15).Bold().FontColor(Ink);
-            row.AutoItem().AlignRight().Text($"{count} entries").FontSize(8).FontColor(Muted);
+            row.AutoItem().AlignRight().Text(string.Format("DataCenterPdf_EntriesFmt".GetLocalized(), count)).FontSize(8).FontColor(Muted);
         });
 
     private static void HeaderCell(TableDescriptor table, string text) => table.Cell().Background(Navy)

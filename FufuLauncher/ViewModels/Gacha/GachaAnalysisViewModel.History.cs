@@ -220,7 +220,7 @@ public partial class GachaAnalysisViewModel
 
                 return new GachaHistoryItemDisplayItem
                 {
-                    Name = item.Name,
+                    Name = GameLocalizationOverlay.TranslateEntityName(item.Name, item.ItemId.ToString()),
                     ImageUrl = ResolveImageUrl(metadata?.ImgSrc),
                     Rank = rank,
                     PullCount = pullCount
@@ -247,9 +247,11 @@ public partial class GachaAnalysisViewModel
 
                 return new GachaHistoryItemDisplayItem
                 {
-                    Name = string.IsNullOrWhiteSpace(first.Name)
-                        ? metadata?.Name ?? first.ItemId
-                        : first.Name,
+                    Name = GameLocalizationOverlay.TranslateEntityName(
+                        string.IsNullOrWhiteSpace(first.Name)
+                            ? metadata?.Name ?? first.ItemId
+                            : first.Name,
+                        first.ItemId),
                     ImageUrl = ResolveImageUrl(metadata?.ImgSrc),
                     Rank = rank,
                     PullCount = group.Count()

@@ -21,5 +21,6 @@ public enum AppLanguage
     id = 11,
     pt = 12,
     esMX = 13,
-    hi = 14
+    hi = 14,
+    vi = 15
 }

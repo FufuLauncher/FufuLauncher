@@ -56,6 +56,10 @@ public partial class SettingsViewModel
             {
                 var arguments = $"--use-third-party-cdn={IsUseThirdPartyCDNEnabled.ToString().ToLower()}" +
                                 $" --installed-version={AppVersionHelper.FullVersion}";
+                if (!string.IsNullOrWhiteSpace(ResourceExtensions.CurrentCulture))
+                {
+                    arguments += $" --lang={ResourceExtensions.CurrentCulture}";
+                }
                 if (isPreview)
                 {
                     arguments += " --preview";

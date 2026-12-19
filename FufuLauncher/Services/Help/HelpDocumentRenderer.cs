@@ -56,6 +56,9 @@ public static class HelpDocumentRenderer
     {
         var body = Markdig.Markdown.ToHtml(markdown ?? string.Empty, s_pipeline);
 
+        bool useCustomFont = HasCustomFont &&
+            !(ResourceExtensions.CurrentCulture?.StartsWith("vi", StringComparison.OrdinalIgnoreCase) ?? false);
+
         return Template
             .Replace("__SCHEME__", dark ? "dark" : "light")
             .Replace("__BG__", dark ? "#1C1C1E" : "#FBFBFB")
@@ -72,8 +75,12 @@ public static class HelpDocumentRenderer
             .Replace("__TOPBG__", dark ? "rgba(40,40,42,0.9)" : "#FFFFFF")
             .Replace("__TOPFG__", dark ? "#E8E8E8" : "#333333")
             .Replace("__ACCENT__", SafeHex(accent))
-            .Replace("__FONTFACE__", HasCustomFont ? FontFaceRule : string.Empty)
-            .Replace("__FONTFAMILY__", HasCustomFont ? "'FufuDoc', " : string.Empty)
+            .Replace("__FONTFACE__", useCustomFont ? FontFaceRule : string.Empty)
+            .Replace("__FONTFAMILY__", useCustomFont ? "'FufuDoc', " : string.Empty)
+            .Replace("__TOC_TITLE__", SafeText("Help_TocTitle".GetLocalized()))
+            .Replace("__COPY_LABEL__", SafeText("Help_CopyCode".GetLocalized()))
+            .Replace("__COPIED_LABEL__", SafeText("Help_CopiedCode".GetLocalized()))
+            .Replace("__COPY_FAILED_LABEL__", SafeText("Help_CopyFailed".GetLocalized()))
             .Replace("__TITLE__", SafeText(meta.Title))
             .Replace("__CATEGORY__", SafeText(meta.Category))
             .Replace("__AUTHOR__", SafeText(meta.Author))

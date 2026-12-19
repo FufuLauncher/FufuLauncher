@@ -169,9 +169,22 @@ public partial class MainWindow : Window
 
     private void UpdateLanguageToggle()
     {
-        LanguageToggleBtn.Content = Strings.Get(Strings.CurrentLanguage == "zh-CN" ? "LanguageShortChinese" : "LanguageShortEnglish");
+        string labelKey = Strings.CurrentLanguage switch
+        {
+            "zh-CN" => "LanguageShortChinese",
+            "vi-VN" => "LanguageShortVietnamese",
+            _ => "LanguageShortEnglish",
+        };
+        string tooltipKey = Strings.CurrentLanguage switch
+        {
+            "zh-CN" => "SwitchToEnglish",
+            "en-US" => "SwitchToVietnamese",
+            _ => "SwitchToChinese",
+        };
 
-        string tooltip = Strings.Get(Strings.CurrentLanguage == "zh-CN" ? "SwitchToEnglish" : "SwitchToChinese");
+        LanguageToggleBtn.Content = Strings.Get(labelKey);
+
+        string tooltip = Strings.Get(tooltipKey);
         LanguageToggleBtn.ToolTip = tooltip;
         AutomationProperties.SetName(LanguageToggleBtn, tooltip);
     }
