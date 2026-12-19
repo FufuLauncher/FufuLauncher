@@ -3429,6 +3429,12 @@ Consigli:
   <data name="Plugin_DisableFog" xml:space="preserve">
     <value>Disabilita Effetto Nebbia</value>
   </data>
+  <data name="Plugin_EnableVolumetricCloud" xml:space="preserve">
+    <value>Abilita nuvole volumetriche PS5</value>
+  </data>
+  <data name="Plugin_EnableTransparentJitter" xml:space="preserve">
+    <value>Correggi anti-aliasing oggetti trasparenti (solo FSR2)</value>
+  </data>
   <data name="Plugin_DisableUnderwaterMask" xml:space="preserve">
     <value>Disabilita Sovrapposizione Subacquea</value>
   </data>

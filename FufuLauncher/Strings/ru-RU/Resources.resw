@@ -1126,6 +1126,12 @@
   <data name="Plugin_DisableFog" xml:space="preserve">
     <value>Отключить туман</value>
   </data>
+  <data name="Plugin_EnableVolumetricCloud" xml:space="preserve">
+    <value>Включить объёмные облака PS5</value>
+  </data>
+  <data name="Plugin_EnableTransparentJitter" xml:space="preserve">
+    <value>Исправить сглаживание полупрозрачных объектов (только FSR2)</value>
+  </data>
   <data name="Plugin_DisableCharFade" xml:space="preserve">
     <value>Отключить размытие персонажей</value>
   </data>

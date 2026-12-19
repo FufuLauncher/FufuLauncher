@@ -1126,6 +1126,12 @@ Pull Request 제출은 코딩 능력이 있는 사용자가 개발 진행을 돕
   <data name="Plugin_DisableFog" xml:space="preserve">
     <value>안개 효과 비활성화</value>
   </data>
+  <data name="Plugin_EnableVolumetricCloud" xml:space="preserve">
+    <value>PS5 볼류메트릭 클라우드 활성화</value>
+  </data>
+  <data name="Plugin_EnableTransparentJitter" xml:space="preserve">
+    <value>반투명 오브젝트 안티앨리어싱 수정(FSR2 전용)</value>
+  </data>
   <data name="Plugin_DisableCharFade" xml:space="preserve">
     <value>캐릭터 블러 비활성화</value>
   </data>
