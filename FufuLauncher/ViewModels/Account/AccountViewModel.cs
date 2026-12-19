@@ -70,9 +70,14 @@ public partial class AccountViewModel : ObservableRecipient
     public bool HasSavedAccounts => SavedAccounts.Count > 0;
 
     public bool HasCommunityData => UserFullInfo?.data?.user_info?.achieve != null;
-    public string CommunityLikeCount => UserFullInfo?.data?.user_info?.achieve?["like_num"]?.ToString() ?? "-";
-    public string CommunityPostCount => UserFullInfo?.data?.user_info?.achieve?["post_num"]?.ToString() ?? "-";
-    public string CommunityReplyCount => UserFullInfo?.data?.user_info?.achieve?["replypost_num"]?.ToString() ?? "-";
+    public string CommunityLikeCount => GetAchieveValue("like_num");
+    public string CommunityPostCount => GetAchieveValue("post_num");
+    public string CommunityReplyCount => GetAchieveValue("replypost_num");
+
+    private string GetAchieveValue(string key) =>
+        UserFullInfo?.data?.user_info?.achieve is { } achieve && achieve.TryGetValue(key, out var val) && !string.IsNullOrEmpty(val)
+            ? val
+            : "-";
 
 
     public List<GameRoleInfo>? BoundRoles => GameRolesInfo?.data?.list;

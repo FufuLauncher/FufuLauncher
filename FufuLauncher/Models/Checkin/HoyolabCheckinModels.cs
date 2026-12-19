@@ -182,6 +182,13 @@ namespace FufuLauncher.Models
             get;
             set;
         }
+
+        [JsonPropertyName("level")]
+        public int Level
+        {
+            get;
+            set;
+        }
     }
 
     public class OsAccountInfoData

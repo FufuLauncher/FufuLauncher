@@ -21,6 +21,8 @@ public static class HeaderSalts
 
     public const string OsGameRecord = OsOs0;
 
+    public const string OsWebDs1 = "6s25p5ox5y14umn1p61aqyyvbvvl3lrt";
+
     public const string HoyolabLegacy = "okr4obncj8bw5a65hbnn5oo6ixjc3l9w";
 
     public const string GachaLk2 = "sidQFEglajEz7FA0Aj7HQPV88zpf17SO";

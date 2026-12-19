@@ -42,7 +42,45 @@ public static class MiHoYoHeaderFactory
         string hash = Convert
             .ToHexString(MD5.HashData(Encoding.UTF8.GetBytes($"salt={salt}&t={t}&r={r}&b={body}&q={query}")))
             .ToLowerInvariant();
-        return $"{t},{r},{salt},{hash}";
+        return $"{t},{r},{hash}";
+    }
+
+    public static string CalculateOsDs1(string salt = HeaderSalts.OsWebDs1)
+    {
+        long t = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        string r = GenerateLowerAndNumberString(6);
+        string hash = Convert
+            .ToHexString(MD5.HashData(Encoding.UTF8.GetBytes($"salt={salt}&t={t}&r={r}")))
+            .ToLowerInvariant();
+        return $"{t},{r},{hash}";
+    }
+
+    public static void ApplyHoyolabWebHeaders(
+        HttpRequestMessage request,
+        string cookie,
+        string deviceId,
+        bool includeDs = true,
+        string language = "zh-cn",
+        string referer = "https://act.hoyolab.com/",
+        string origin = "https://act.hoyolab.com")
+    {
+        request.Headers.TryAddWithoutValidation(HeaderNames.Accept, "application/json, text/plain, */*");
+        request.Headers.TryAddWithoutValidation(HeaderNames.RpcAppVersion, HeaderVersions.BbsOsWeb);
+        request.Headers.TryAddWithoutValidation(HeaderNames.RpcClientType, ClientTypes.Other);
+        request.Headers.TryAddWithoutValidation(HeaderNames.RpcLanguage, language);
+        request.Headers.TryAddWithoutValidation(HeaderNames.RpcDeviceId, deviceId);
+        request.Headers.TryAddWithoutValidation(HeaderNames.Origin, origin);
+        request.Headers.TryAddWithoutValidation(HeaderNames.Referer, referer);
+        request.Headers.TryAddWithoutValidation("X-Requested-With", "com.mihoyo.hoyolab");
+        request.Headers.TryAddWithoutValidation(HeaderNames.UserAgent, UserAgents.HoyolabOversea313);
+        if (!string.IsNullOrEmpty(cookie))
+        {
+            request.Headers.TryAddWithoutValidation(HeaderNames.Cookie, cookie);
+        }
+        if (includeDs)
+        {
+            request.Headers.TryAddWithoutValidation(HeaderNames.DS, CalculateOsDs1());
+        }
     }
 
     public static string CalculateDs2(string salt, string query = "", string body = "")

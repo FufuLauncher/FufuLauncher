@@ -7,6 +7,7 @@ using System.Numerics;
 using FufuLauncher.Helpers;
 using FufuLauncher.Messages;
 using FufuLauncher.Models;
+using FufuLauncher.Models.MiHoYo.Identity;
 using FufuLauncher.Services;
 using FufuLauncher.ViewModels;
 using Microsoft.UI.Xaml;
@@ -94,17 +95,18 @@ public sealed partial class MainWindow
                 try
                 {
                     var accountManager = App.GetService<AccountManager>();
-                    var activeId = accountManager.ActiveAccountId;
-                    if (activeId != null && !activeId.StartsWith("os", StringComparison.OrdinalIgnoreCase))
+                    var activeAccount = accountManager.GetActiveAccountEntry();
+                    if (activeAccount != null)
                     {
-                        var cookies = await accountManager.LoadCookiesAsync(activeId);
+                        var serverType = ServerTypeExtensions.ParseServerType(activeAccount.ServerType);
+                        var cookies = await accountManager.LoadCookiesAsync(activeAccount.Id);
                         if (cookies != null && cookies.Count > 0)
                         {
                             using var refreshService = new TokenRefreshService();
-                            var newCookies = await refreshService.RefreshCookieAsync(cookies, AccountServerType.Cn);
+                            var newCookies = await refreshService.RefreshCookieAsync(cookies, serverType);
                             if (newCookies != null)
                             {
-                                await accountManager.UpdateCookiesAsync(activeId, cookies, newCookies);
+                                await accountManager.UpdateCookiesAsync(activeAccount.Id, cookies, newCookies);
                             }
                         }
                     }

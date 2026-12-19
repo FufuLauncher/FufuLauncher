@@ -20,8 +20,11 @@ public partial class AccountViewModel
     [RelayCommand]
     private void NavigateToGacha() => _navigationService.NavigateTo(typeof(GachaViewModel).FullName!);
 
-    private async Task LockAccountAsync() =>
-        await OpenSecurityWindowInternalAsync(ApiEndpoints.AccountLockUrl, "Account_OpeningFreezePage".GetLocalized());
+    private async Task LockAccountAsync()
+    {
+        var url = IsActiveAccountOversea() ? ApiEndpoints.AccountSecurityOsUrl : ApiEndpoints.AccountLockUrl;
+        await OpenSecurityWindowInternalAsync(url, "Account_OpeningFreezePage".GetLocalized());
+    }
 
     private async Task CopyCookieAsync()
     {
@@ -134,9 +137,18 @@ public partial class AccountViewModel
         }
     }
 
-    private async Task OpenSecurityCenterAsync() =>
-        await OpenSecurityWindowInternalAsync(ApiEndpoints.AccountSecurityUrl,
-            "Account_OpeningSecurityCenter".GetLocalized());
+    private async Task OpenSecurityCenterAsync()
+    {
+        var url = IsActiveAccountOversea() ? ApiEndpoints.AccountSecurityOsUrl : ApiEndpoints.AccountSecurityUrl;
+        await OpenSecurityWindowInternalAsync(url, "Account_OpeningSecurityCenter".GetLocalized());
+    }
+
+    private bool IsActiveAccountOversea()
+    {
+        var active = _accountManager.GetActiveAccountEntry();
+        return active != null && (string.Equals(active.ServerType, "os", StringComparison.OrdinalIgnoreCase) ||
+                                  active.Id.StartsWith("os_", StringComparison.OrdinalIgnoreCase));
+    }
 
     private async Task OpenSecurityWindowInternalAsync(string url, string loadingMsg)
     {
@@ -151,9 +163,10 @@ public partial class AccountViewModel
 
             string cookieString = string.Join("; ", cookies.Select(kv => $"{kv.Key}={kv.Value}"));
 
+            bool isOversea = IsActiveAccountOversea();
             RunOnUIThread(() =>
             {
-                var window = new SecurityWebWindow(cookieString, url);
+                var window = new SecurityWebWindow(cookieString, url, isOversea);
                 window.Activate();
                 StatusMessage = "Common_Opened".GetLocalized();
             });

@@ -532,10 +532,7 @@ public sealed class GameRecordApiClient
             return [CnGameRecordBase];
         }
 
-        return apiName is "spiralAbyss" or ApiEndpoints.GameRecordCharacterListEndpoint
-            or ApiEndpoints.GameRecordCharacterDetailEndpoint
-            ? [OsGameRecordBase, OsEventBase]
-            : [OsEventBase, OsGameRecordBase];
+        return [OsEventBase, OsGameRecordBase];
     }
 
     private static string SortQuery(string rawQuery) =>
@@ -571,25 +568,16 @@ public sealed class GameRecordApiClient
         string cookie = !string.IsNullOrEmpty(cookieOverride)
             ? cookieOverride
             : BbsRequestBuilder.BuildCookieString(context.Cookies, BbsRequestBuilder.CookieMode.Cookie);
-        request.Headers.TryAddWithoutValidation(HeaderNames.UserAgent, UserAgents.WindowsBbsOversea254);
-        request.Headers.TryAddWithoutValidation(HeaderNames.Accept, "application/json");
-        request.Headers.TryAddWithoutValidation(HeaderNames.RpcAppVersion, HeaderVersions.BbsOs254);
-        request.Headers.TryAddWithoutValidation(HeaderNames.RpcClientType, ClientTypes.Other);
-        request.Headers.TryAddWithoutValidation(HeaderNames.RpcLanguage, "zh-cn");
-        request.Headers.TryAddWithoutValidation(HeaderNames.RpcDeviceId, _osDeviceId);
-        if (!string.IsNullOrEmpty(cookie))
-        {
-            request.Headers.TryAddWithoutValidation(HeaderNames.Cookie, cookie);
-        }
+        MiHoYoHeaderFactory.ApplyHoyolabWebHeaders(
+            request,
+            cookie,
+            _osDeviceId,
+            includeDs: true);
 
         if (!string.IsNullOrEmpty(challenge))
         {
             request.Headers.TryAddWithoutValidation(HeaderNames.RpcChallenge, challenge);
         }
-
-        request.Headers.TryAddWithoutValidation(
-            HeaderNames.DS,
-            MiHoYoHeaderFactory.CalculateDs2(HeaderSalts.OsGameRecord, SortQuery(rawQuery), jsonBody ?? string.Empty));
     }
 
     private async Task<bool> TryRefreshCookiesAsync(string accountId, bool isOversea, CancellationToken token)
@@ -620,10 +608,10 @@ public sealed class GameRecordApiClient
                         .ConfigureAwait(false);
 
                     var updated = new Dictionary<string, string>(cookies, StringComparer.Ordinal);
-                    bool changed = ApplyExchangedToken(updated, newCookieToken, aid, isOversea,
-                        "cookie_token", "cookie_token_v2", "account_id", "account_id_v2");
-                    changed |= ApplyExchangedToken(updated, newLToken, aid, isOversea,
-                        "ltoken", "ltoken_v2", "ltuid", "ltuid_v2");
+                    bool changed = ApplyExchangedToken(updated, newCookieToken, aid, mid, isOversea,
+                        "cookie_token", "cookie_token_v2", "account_id", "account_id_v2", "account_mid_v2");
+                    changed |= ApplyExchangedToken(updated, newLToken, aid, mid, isOversea,
+                        "ltoken", "ltoken_v2", "ltuid", "ltuid_v2", "ltmid_v2");
 
                     if (changed)
                     {
@@ -678,11 +666,13 @@ public sealed class GameRecordApiClient
         Dictionary<string, string> target,
         string tokenValue,
         string aid,
+        string mid,
         bool isOversea,
         string v1Key,
         string v2Key,
         string v1UidKey,
-        string v2UidKey)
+        string v2UidKey,
+        string v2MidKey)
     {
         if (string.IsNullOrWhiteSpace(tokenValue))
         {
@@ -693,11 +683,19 @@ public sealed class GameRecordApiClient
         {
             target[v2Key] = tokenValue;
             target[v2UidKey] = aid;
+            if (!string.IsNullOrWhiteSpace(mid))
+            {
+                target[v2MidKey] = mid;
+            }
         }
         else if (isOversea)
         {
             target[v2Key] = tokenValue;
             target[v2UidKey] = aid;
+            if (!string.IsNullOrWhiteSpace(mid))
+            {
+                target[v2MidKey] = mid;
+            }
             target[v1Key] = tokenValue;
             target[v1UidKey] = aid;
         }
@@ -764,17 +762,17 @@ public sealed class GameRecordApiClient
         cookies.TryGetValue("cookie_token_v2", out var cookieTokenV2);
         cookies.TryGetValue("ltoken", out var ltoken);
         cookies.TryGetValue("ltoken_v2", out var ltokenV2);
-        cookies.TryGetValue("mid", out var mid);
+        var mid = FirstNonEmpty(cookies, "mid", "account_mid_v2", "ltmid_v2");
+        var accountMidV2 = FirstNonEmpty(cookies, "account_mid_v2", "mid", "ltmid_v2");
+        var ltMidV2 = FirstNonEmpty(cookies, "ltmid_v2", "mid", "account_mid_v2");
 
         AddCandidate(("account_id", accountId), ("cookie_token", cookieToken));
-        AddCandidate(("account_id_v2", accountIdV2), ("cookie_token_v2", cookieTokenV2));
+        AddCandidate(("account_id_v2", accountIdV2), ("cookie_token_v2", cookieTokenV2), ("account_mid_v2", accountMidV2));
         AddCandidate(("ltuid", ltuid), ("ltoken", ltoken));
-        AddCandidate(("ltuid_v2", ltuidV2), ("ltoken_v2", ltokenV2));
+        AddCandidate(("ltuid_v2", ltuidV2), ("ltoken_v2", ltokenV2), ("ltmid_v2", ltMidV2));
         AddCandidate(("account_id", accountId), ("cookie_token", cookieToken), ("ltuid", ltuid), ("ltoken", ltoken));
-        AddCandidate(("account_id_v2", accountIdV2), ("cookie_token_v2", cookieTokenV2), ("ltuid_v2", ltuidV2),
-            ("ltoken_v2", ltokenV2));
-        AddCandidate(("account_id_v2", accountIdV2), ("cookie_token_v2", cookieTokenV2), ("ltuid_v2", ltuidV2),
-            ("ltoken_v2", ltokenV2), ("mid", mid));
+        AddCandidate(("account_id_v2", accountIdV2), ("cookie_token_v2", cookieTokenV2), ("account_mid_v2", accountMidV2),
+            ("ltuid_v2", ltuidV2), ("ltoken_v2", ltokenV2), ("ltmid_v2", ltMidV2));
 
         return candidates;
     }

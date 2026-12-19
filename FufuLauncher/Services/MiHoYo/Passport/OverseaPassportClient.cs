@@ -176,14 +176,19 @@ public sealed class OverseaPassportClient
         {
             return null;
         }
-        return await PassportHttpUtil.DeserializeExchangeAsync<T>(response, token).ConfigureAwait(false);
+        var data = await PassportHttpUtil.DeserializeExchangeAsync<T>(response, token).ConfigureAwait(false);
+        if (data == null)
+        {
+            DebugLog.Info("OverseaPassportClient", $"Token exchange returned empty/error payload for {new Uri(url).AbsolutePath}");
+        }
+        return data;
     }
 
     private HttpRequestMessage CreateMaVerifierRequest(string url, ActionTicketInfoRequest data, string? aigis)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, url);
         request.Content = new StringContent(JsonSerializer.Serialize(data), Encoding.UTF8, "application/json");
-        ApplyOverseaBbsHeaders(request, aigis);
+        ApplyHoyoPlayHeaders(request, aigis, verify: null);
         return request;
     }
 

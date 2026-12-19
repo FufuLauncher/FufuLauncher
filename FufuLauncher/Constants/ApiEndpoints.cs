@@ -18,6 +18,9 @@ namespace FufuLauncher.Constants
         public const string AccountSecurityUrl =
             "https://user.mihoyo.com/passport/index.html?legacy_env=production#/home/security";
 
+        public const string AccountSecurityOsUrl =
+            "https://account.hoyoverse.com/#/account/safetySettings";
+
         public const string AgreementUrl = "https://fufu.skin/";
         public const string CnUserAgreementUrl = "https://fufu.skin/CN-UserAgreement.txt";
         public const string EnUserAgreementUrl = "https://fufu.skin/EN-UserAgreement.txt";
@@ -155,7 +158,9 @@ namespace FufuLauncher.Constants
         public const string OverseaThirdPartyOAuthUrl =
             "https://account.hoyoverse.com/single-page/third-party-oauth.html";
 
-        public const string OverseaGameRecordApiBase = HoyolabBbsApiBase + GameRecordApiPathPrefix;
+        public const string HoyolabPublicApiBase = "https://sg-public-api.hoyolab.com";
+        public const string OverseaGameRecordApiPathPrefix = "/game_record/genshin/api";
+        public const string OverseaGameRecordApiBase = HoyolabBbsApiBase + OverseaGameRecordApiPathPrefix;
         public const string OverseaSignBaseApi = "https://sg-hk4e-api.hoyoverse.com";
         public const string OverseaSignActId = "e202102251931481";
 
@@ -562,19 +567,19 @@ namespace FufuLauncher.Constants
 
         public const string OverseaSignHomePath = "/event/sol/home";
         public const string OverseaSignResignInfoPath = "/event/sol/resign_info";
-        public const string OverseaSignResignPath = "/event/sol/resign?lang=zh-cn";
+        public const string OverseaSignResignPath = "/event/sol/resign";
         public const string OverseaSignInfoPath = "/event/sol/info";
         public const string OverseaSignPostPath = "/event/sol/sign";
 
         public const string GameRecordApiPathPrefix = "/game_record/app/genshin/api";
         public const string CnGameRecordApiBase = ApiTakumiRecordBase + GameRecordApiPathPrefix;
-        public const string OverseaEventGameRecordApiBase = HoyoversePublicApiBase + "/event/game_record/genshin/api";
+        public const string OverseaEventGameRecordApiBase = HoyolabPublicApiBase + "/event/game_record/genshin/api";
         public const string DailyNoteChallengePath = GameRecordApiPathPrefix + "/dailyNote";
         public const string DailyNoteIndexPath = "/api/index";
         public const string DailyNotePath = "/api/dailyNote";
         public const string DailyNoteWidgetPath = "/aapi/widget/v2?game_id=2";
-        public const string OverseaDailyNoteIndexUrl = OverseaGameRecordApiBase + "/index";
-        public const string OverseaDailyNoteUrl = OverseaGameRecordApiBase + "/dailyNote";
+        public const string OverseaDailyNoteIndexUrl = OverseaEventGameRecordApiBase + "/index";
+        public const string OverseaDailyNoteUrl = OverseaEventGameRecordApiBase + "/dailyNote";
         public const string GameRecordSpiralAbyssEndpoint = "spiralAbyss";
         public const string GameRecordRoleCombatEndpoint = "role_combat";
         public const string GameRecordHardChallengeEndpoint = "hard_challenge";

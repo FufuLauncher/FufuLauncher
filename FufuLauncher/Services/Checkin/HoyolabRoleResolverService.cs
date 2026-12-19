@@ -11,6 +11,8 @@ using System.Text.RegularExpressions;
 using FufuLauncher.Contracts.Services;
 using FufuLauncher.Helpers;
 using FufuLauncher.Models;
+using FufuLauncher.Models.MiHoYo;
+using FufuLauncher.Services.MiHoYo.Networking;
 
 namespace FufuLauncher.Services;
 
@@ -63,7 +65,7 @@ public class HoyolabRoleResolverService : IHoyolabRoleResolverService
             var url = $"{ApiEndpoints.HoyolabGameRolesByCookieTokenUrl}?{query}";
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             AddCommonHeaders(request, cookie);
-            request.Headers.TryAddWithoutValidation("DS", GenerateDs(query: query));
+            request.Headers.TryAddWithoutValidation("DS", MiHoYoHeaderFactory.CalculateOsDs1());
 
             var response = await _httpClient.SendAsync(request, cancellationToken);
             var json = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -78,7 +80,7 @@ public class HoyolabRoleResolverService : IHoyolabRoleResolverService
                         r.Region,
                         r.GameUid,
                         r.Nickname ?? "",
-                        0,
+                        r.Level,
                         FriendlyRegionName(r.Region)))
                     .ToList();
 
@@ -112,6 +114,7 @@ public class HoyolabRoleResolverService : IHoyolabRoleResolverService
             var url = $"{ApiEndpoints.HoyolabGameRecordCardUrl}?uid={uid}";
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             AddCommonHeaders(request, cookie, ApiEndpoints.HoyolabWebBase + "/", ApiEndpoints.HoyolabWebBase);
+            request.Headers.TryAddWithoutValidation("DS", MiHoYoHeaderFactory.CalculateOsDs1());
 
             var response = await _httpClient.SendAsync(request, cancellationToken);
             var json = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -120,7 +123,7 @@ public class HoyolabRoleResolverService : IHoyolabRoleResolverService
             if (result?.retcode == 0 && result.data?.list != null)
             {
                 var roles = result.data.list
-                    .Where(r => !string.IsNullOrWhiteSpace(r.game_role_id))
+                    .Where(r => !string.IsNullOrWhiteSpace(r.game_role_id) && (r.game_id == 0 || r.game_id == 2))
                     .Select(r => new GameRoleInfo(
                         GameBiz,
                         ResolveRegion(r),
@@ -157,6 +160,13 @@ public class HoyolabRoleResolverService : IHoyolabRoleResolverService
 
     private static string ResolveRegion(GameRecordCardInfo role)
     {
+        if (!string.IsNullOrWhiteSpace(role.region) && ServerRegion.IsOversea(role.region))
+            return role.region;
+
+        var fromUid = ServerRegion.Resolve(role.game_role_id);
+        if (!string.IsNullOrWhiteSpace(fromUid) && ServerRegion.IsOversea(fromUid))
+            return fromUid;
+
         var regionName = role.region_name ?? "";
         if (regionName.Contains("America", StringComparison.OrdinalIgnoreCase) ||
             regionName.Contains("美", StringComparison.OrdinalIgnoreCase))

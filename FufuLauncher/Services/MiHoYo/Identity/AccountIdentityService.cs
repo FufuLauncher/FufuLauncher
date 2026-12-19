@@ -38,14 +38,30 @@ public sealed class AccountIdentityService
                 $"[AccountIdentity] No cookies found for account {accountId}, returning empty ctx");
         }
 
-        var deviceIdentity = await GetDeviceAsync(token).ConfigureAwait(false);
-        if (string.IsNullOrEmpty(deviceIdentity.DeviceFp))
-        {
-            throw new InvalidOperationException("Account_DeviceFpUnavailable".GetLocalized());
-        }
-
         var profile = _deviceService.Device;
         var serverType = ServerTypeExtensions.ParseServerType(ExtractServerType(accountId));
+        DeviceIdentity deviceIdentity;
+        if (serverType == ServerType.Os)
+        {
+            // Global HoYoLAB APIs do not require CN DeviceFp (public-data-api.mihoyo.com).
+            var localId = Guid.NewGuid().ToString("D");
+            deviceIdentity = new DeviceIdentity(
+                localId,
+                localId,
+                string.Empty,
+                profile.ResolvedDisplayName,
+                profile.OsVersion,
+                profile.Model,
+                DateTimeOffset.UtcNow);
+        }
+        else
+        {
+            deviceIdentity = await GetDeviceAsync(token).ConfigureAwait(false);
+            if (string.IsNullOrEmpty(deviceIdentity.DeviceFp))
+            {
+                throw new InvalidOperationException("Account_DeviceFpUnavailable".GetLocalized());
+            }
+        }
         var accountIdentity = new AccountIdentity(
             Stuid: AccountCookieIdentity.GetUid(cookies) ?? "",
             Mid: cookies.GetValueOrDefault("mid") ?? cookies.GetValueOrDefault("account_mid_v2") ??

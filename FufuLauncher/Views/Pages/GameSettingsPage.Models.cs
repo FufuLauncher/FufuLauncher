@@ -34,6 +34,12 @@ public class GameAccountData
         get;
         set;
     }
+
+    public string ServerType
+    {
+        get;
+        set;
+    } = "cn";
 }
 
 public class RedeemCodeItem

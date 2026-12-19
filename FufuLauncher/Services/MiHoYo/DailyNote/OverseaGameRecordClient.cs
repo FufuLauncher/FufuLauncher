@@ -3,6 +3,7 @@ Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
 
+using System.Text.Json;
 using FufuLauncher.Constants;
 using FufuLauncher.Constants.MiHoYo;
 using FufuLauncher.Services.MiHoYo.Networking;
@@ -17,40 +18,68 @@ public sealed class OverseaGameRecordClient
         Timeout = TimeSpan.FromSeconds(15),
     };
 
-    private readonly string _deviceId = Guid.NewGuid().ToString();
+    private static readonly string[] CandidateBases =
+    [
+        ApiEndpoints.OverseaEventGameRecordApiBase,
+        ApiEndpoints.OverseaGameRecordApiBase,
+    ];
+
+    private readonly string _deviceId = Guid.NewGuid().ToString("D");
+
+    public async Task<string> GetDailyNoteRawAsync(
+        string uid, string region, IReadOnlyDictionary<string, string> cookies, CancellationToken token = default)
+    {
+        string roleQuery = $"role_id={Uri.EscapeDataString(uid)}&server={Uri.EscapeDataString(region)}";
+        string lastJson = string.Empty;
+
+        foreach (string baseUrl in CandidateBases)
+        {
+            await GetAsync($"{baseUrl}/index?{roleQuery}", cookies, token).ConfigureAwait(false);
+            lastJson = await GetAsync($"{baseUrl}/dailyNote?{roleQuery}", cookies, token).ConfigureAwait(false);
+
+            int retcode = ReadRetcode(lastJson);
+            if (retcode == 0 || retcode is -100 or 10001 or 1034 or -110)
+            {
+                return lastJson;
+            }
+        }
+
+        return lastJson;
+    }
 
     public async Task<DailyNoteCardData> GetDailyNoteAsync(
         string uid, string region, IReadOnlyDictionary<string, string> cookies, CancellationToken token = default)
     {
-        string roleQuery = $"role_id={Uri.EscapeDataString(uid)}&server={Uri.EscapeDataString(region)}";
-
-        await GetAsync($"{ApiEndpoints.OverseaDailyNoteIndexUrl}?{roleQuery}", roleQuery, cookies, token)
-            .ConfigureAwait(false);
-
-        string json =
-            await GetAsync($"{ApiEndpoints.OverseaDailyNoteUrl}?{roleQuery}", roleQuery, cookies, token)
-                .ConfigureAwait(false);
+        string json = await GetDailyNoteRawAsync(uid, region, cookies, token).ConfigureAwait(false);
         return DailyNoteParser.Parse(json);
     }
 
     private async Task<string> GetAsync(
-        string url, string sortedQuery, IReadOnlyDictionary<string, string> cookies, CancellationToken token)
+        string url, IReadOnlyDictionary<string, string> cookies, CancellationToken token)
     {
         string cookieStr = BbsRequestBuilder.BuildCookieString(cookies, BbsRequestBuilder.CookieMode.Cookie);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.Headers.TryAddWithoutValidation(HeaderNames.UserAgent, UserAgents.WindowsBbsOversea254);
-        request.Headers.TryAddWithoutValidation(HeaderNames.Accept, "application/json");
-        request.Headers.TryAddWithoutValidation(HeaderNames.RpcAppVersion, HeaderVersions.BbsOs254);
-        request.Headers.TryAddWithoutValidation(HeaderNames.RpcClientType, ClientTypes.Other);
-        request.Headers.TryAddWithoutValidation(HeaderNames.RpcLanguage, "zh-cn");
-        request.Headers.TryAddWithoutValidation(HeaderNames.RpcDeviceId, _deviceId);
-        if (!string.IsNullOrEmpty(cookieStr))
-            request.Headers.TryAddWithoutValidation(HeaderNames.Cookie, cookieStr);
-        request.Headers.TryAddWithoutValidation(HeaderNames.DS,
-            MiHoYoHeaderFactory.CalculateDs2(HeaderSalts.OsGameRecord, sortedQuery));
+        MiHoYoHeaderFactory.ApplyHoyolabWebHeaders(
+            request,
+            cookieStr,
+            _deviceId,
+            includeDs: true);
 
         using HttpResponseMessage response = await _httpClient.SendAsync(request, token).ConfigureAwait(false);
         return await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
+    }
+
+    private static int ReadRetcode(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            return doc.RootElement.TryGetProperty("retcode", out var rc) ? rc.GetInt32() : -1;
+        }
+        catch (JsonException)
+        {
+            return -1;
+        }
     }
 }

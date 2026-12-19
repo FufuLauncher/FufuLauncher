@@ -9,6 +9,7 @@ using System.Text.Json;
 using FufuLauncher.Constants;
 using FufuLauncher.Helpers;
 using FufuLauncher.Models;
+using FufuLauncher.Services.MiHoYo.Networking;
 using MihoyoBBS;
 
 namespace FufuLauncher.Services;
@@ -145,6 +146,7 @@ public class HoyolabCheckinService
             var url = $"{ApiEndpoints.HoyolabGameRolesByCookieTokenUrl}?{query}";
             using var req = new HttpRequestMessage(HttpMethod.Get, url);
             AddHeaders(req);
+            req.Headers.TryAddWithoutValidation("DS", MiHoYoHeaderFactory.CalculateOsDs1());
             var resp = await _httpClient.SendAsync(req);
             var text = await resp.Content.ReadAsStringAsync();
             var result = JsonSerializer.Deserialize<OsApiResponse<OsAccountInfoData>>(text);

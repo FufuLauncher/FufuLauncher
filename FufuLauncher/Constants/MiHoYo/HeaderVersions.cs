@@ -27,6 +27,8 @@ public static class HeaderVersions
 
     public const string BbsOs254 = "2.54.0";
 
+    public const string BbsOsWeb = "1.5.0";
+
     public const string PcWebCn = "2.90.1";
 
     public const string PcWebOs = "3.13.0";

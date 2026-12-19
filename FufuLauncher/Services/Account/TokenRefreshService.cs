@@ -89,6 +89,18 @@ public class TokenRefreshService : IDisposable
                     }
                 }
             }
+            else if (!isManual && !forceRefresh)
+            {
+                bool? isValid = await CheckOverseaCookieValidAsync(currentCookies);
+                if (isValid != false)
+                {
+                    DebugLog.Info("TokenRefreshService",
+                        isValid == true
+                            ? "Oversea cookie still valid, no refresh needed"
+                            : "Cannot confirm oversea cookie validity, keeping current credentials");
+                    return null;
+                }
+            }
 
             DebugLog.Info("TokenRefreshService",
                 isManual ? "Manual cookie refresh triggered..." : "Cookie expired, starting refresh...");
@@ -140,6 +152,41 @@ public class TokenRefreshService : IDisposable
     {
         WeakReferenceMessenger.Default.Send(new NotificationMessage("Token_RefreshFailed".GetLocalized(), message,
             NotificationType.Error, 4000));
+    }
+
+    private async Task<bool?> CheckOverseaCookieValidAsync(IReadOnlyDictionary<string, string> cookies)
+    {
+        string? ltokenCookie = BuildCredentialCookie(cookies, "ltoken", "ltuid", "ltmid_v2");
+        if (ltokenCookie == null) return false;
+
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, ApiEndpoints.OverseaUserGameRolesUrl);
+            MiHoYoHeaderFactory.ApplyHoyolabWebHeaders(
+                request,
+                ltokenCookie,
+                Guid.NewGuid().ToString("D"),
+                includeDs: true);
+
+            using var response = await _httpClient.SendAsync(request);
+            if (!response.IsSuccessStatusCode) return null;
+            var responseText = await response.Content.ReadAsStringAsync();
+
+            using var json = JsonDocument.Parse(responseText);
+            if (json.RootElement.ValueKind != JsonValueKind.Object ||
+                !json.RootElement.TryGetProperty("retcode", out var code) ||
+                code.ValueKind != JsonValueKind.Number || !code.TryGetInt32(out int retCode))
+                return null;
+
+            if (MiyousheCheckinGame.IsLoginExpired(retCode)) return false;
+            if (retCode == 0) return true;
+        }
+        catch (Exception ex)
+        {
+            DebugLog.Info("TokenRefreshService", $"Error while validating oversea cookie status: {ex.Message}");
+        }
+
+        return null;
     }
 
     private async Task<bool?> CheckCookieValidAsync(IReadOnlyDictionary<string, string> cookies, DeviceIdentity device)

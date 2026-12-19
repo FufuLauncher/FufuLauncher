@@ -62,18 +62,57 @@ public sealed partial class GameSettingsPage
         }
     }
 
+    private const string CnRegistrySubKey = @"Software\miHoYo\原神";
+    private const string CnRegistryValue = "MIHOYOSDK_ADL_PROD_CN_h3123967166";
+    private const string OsRegistrySubKey = @"Software\miHoYo\Genshin Impact";
+    private const string OsRegistryValue = "MIHOYOSDK_ADL_PROD_OVERSEA_h1158948810";
+
+    private static (string SubKey, string ValueName, string ServerType) GetRegistryTarget(string? serverType) =>
+        string.Equals(serverType, "os", StringComparison.OrdinalIgnoreCase)
+            ? (OsRegistrySubKey, OsRegistryValue, "os")
+            : (CnRegistrySubKey, CnRegistryValue, "cn");
+
+    private async Task<(byte[]? SdkData, string ServerType)> ReadCurrentGameSdkDataAsync()
+    {
+        bool preferOs = false;
+        try
+        {
+            var savedServer = await _localSettingsService.ReadSettingAsync("ServerType");
+            preferOs = string.Equals(savedServer?.ToString(), "OS", StringComparison.OrdinalIgnoreCase) ||
+                       string.Equals(savedServer?.ToString(), "os", StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+        }
+
+        var targets = preferOs
+            ? new[] { (OsRegistrySubKey, OsRegistryValue, "os"), (CnRegistrySubKey, CnRegistryValue, "cn") }
+            : new[] { (CnRegistrySubKey, CnRegistryValue, "cn"), (OsRegistrySubKey, OsRegistryValue, "os") };
+
+        bool anyKeyOpened = false;
+        foreach (var (subKey, valueName, serverType) in targets)
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(subKey);
+            if (key == null) continue;
+            anyKeyOpened = true;
+            if (key.GetValue(valueName) is byte[] sdkData)
+                return (sdkData, serverType);
+        }
+
+        return (null, anyKeyOpened ? (preferOs ? "os" : "cn") : string.Empty);
+    }
+
     private async void AddAccount_Click(object sender, RoutedEventArgs e)
     {
         try
         {
-            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\miHoYo\原神");
-            if (key == null)
+            var (sdkData, detectedServerType) = await ReadCurrentGameSdkDataAsync();
+            if (string.IsNullOrEmpty(detectedServerType))
             {
                 await ShowError("Err_CannotAccessRegistry".GetLocalized());
                 return;
             }
 
-            var sdkData = key.GetValue("MIHOYOSDK_ADL_PROD_CN_h3123967166") as byte[];
             if (sdkData == null)
             {
                 await ShowError("Err_NoLoggedInAccount".GetLocalized());
@@ -85,7 +124,8 @@ public sealed partial class GameSettingsPage
             var sdkString = Encoding.UTF8.GetString(sdkData, 0, length);
 
             var accounts = await LoadAccountsFromFileAsync();
-            if (accounts.Any(a => a.SdkData == sdkString))
+            if (accounts.Any(a => a.SdkData == sdkString &&
+                                  string.Equals(a.ServerType, detectedServerType, StringComparison.OrdinalIgnoreCase)))
             {
                 await ShowError("Err_AccountAlreadySaved".GetLocalized());
                 return;
@@ -124,13 +164,14 @@ public sealed partial class GameSettingsPage
                 Id = Guid.NewGuid(),
                 Name = accountName,
                 SdkData = sdkString,
+                ServerType = detectedServerType,
                 LastUsed = DateTime.Now
             });
 
             await SaveAccountsToFileAsync(accounts);
             await LoadAccountsAsync();
 
-            DebugLog.Info("GameSettingsPage.Accounts", $"[AddAccount_Click] Account saved: {accountName}");
+            DebugLog.Info("GameSettingsPage.Accounts", $"[AddAccount_Click] Account saved ({detectedServerType}): {accountName}");
         }
         catch (Exception ex)
         {
@@ -146,7 +187,8 @@ public sealed partial class GameSettingsPage
         {
             if ((sender as Button)?.Tag is not GameAccountData account) return;
 
-            using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\miHoYo\原神");
+            var (subKey, valueName, serverType) = GetRegistryTarget(account.ServerType);
+            using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(subKey);
             if (key == null)
             {
                 await ShowError("Err_CannotAccessRegistry".GetLocalized());
@@ -158,7 +200,7 @@ public sealed partial class GameSettingsPage
             Array.Copy(sdkBytes, target, sdkBytes.Length);
             target[sdkBytes.Length] = 0;
 
-            key.SetValue("MIHOYOSDK_ADL_PROD_CN_h3123967166", target, Microsoft.Win32.RegistryValueKind.Binary);
+            key.SetValue(valueName, target, Microsoft.Win32.RegistryValueKind.Binary);
 
             await UpdateAccountLastUsedAsync(account.Id);
             await LoadAccountsAsync();
@@ -172,7 +214,7 @@ public sealed partial class GameSettingsPage
             };
             await successDialog.ShowAsync();
 
-            DebugLog.Info("GameSettingsPage.Accounts", $"[SwitchAccount_Click] Account switched: {account.Name}");
+            DebugLog.Info("GameSettingsPage.Accounts", $"[SwitchAccount_Click] Account switched ({serverType}): {account.Name}");
         }
         catch (Exception ex)
         {

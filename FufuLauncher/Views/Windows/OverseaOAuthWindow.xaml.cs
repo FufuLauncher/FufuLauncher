@@ -14,8 +14,6 @@ namespace FufuLauncher.Views;
 
 public sealed partial class OverseaOAuthWindow : Window
 {
-    private const int CallbackPrefixLength = 18;
-
     private readonly OverseaThirdPartyKind _kind;
     private readonly TaskCompletionSource<ThirdPartyToken?> _resultTcs = new();
     private ThirdPartyToken? _result;
@@ -88,19 +86,49 @@ public sealed partial class OverseaOAuthWindow : Window
 
     private void OnNavigationStarting(CoreWebView2 sender, CoreWebView2NavigationStartingEventArgs e)
     {
-        if (e.Uri.StartsWith("about:blank", StringComparison.OrdinalIgnoreCase))
+        if (!e.Uri.StartsWith("about:blank", StringComparison.OrdinalIgnoreCase))
         {
-            e.Cancel = true;
-
-            ReadOnlySpan<char> uriSpan = e.Uri.AsSpan()[CallbackPrefixLength..];
-            int ampIndex = uriSpan.IndexOf('&');
-            ReadOnlySpan<char> tokenSpan = ampIndex >= 0 ? uriSpan[..ampIndex] : uriSpan;
-            _result = new ThirdPartyToken(OverseaThirdPartyOAuth.GetTypeCode(_kind),
-                Uri.UnescapeDataString(tokenSpan.ToString()));
-
-            _resultTcs.TrySetResult(_result);
-            DispatcherQueue.TryEnqueue(Close);
+            return;
         }
+
+        string? token = TryExtractCallbackToken(e.Uri);
+        if (string.IsNullOrEmpty(token))
+        {
+            return;
+        }
+
+        e.Cancel = true;
+        _result = new ThirdPartyToken(OverseaThirdPartyOAuth.GetTypeCode(_kind), token);
+
+        _resultTcs.TrySetResult(_result);
+        DispatcherQueue.TryEnqueue(Close);
+    }
+
+    private static string? TryExtractCallbackToken(string uri)
+    {
+        int sepIndex = uri.IndexOfAny(['?', '#']);
+        if (sepIndex < 0 || sepIndex + 1 >= uri.Length)
+        {
+            return null;
+        }
+
+        foreach (string part in uri[(sepIndex + 1)..].Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            int eqIndex = part.IndexOf('=');
+            if (eqIndex <= 0)
+            {
+                continue;
+            }
+
+            string key = part[..eqIndex];
+            if (string.Equals(key, "token", StringComparison.OrdinalIgnoreCase))
+            {
+                string rawValue = part[(eqIndex + 1)..];
+                return Uri.UnescapeDataString(rawValue);
+            }
+        }
+
+        return null;
     }
 
     private void OverseaOAuthWindow_Closed(object sender, WindowEventArgs args)
