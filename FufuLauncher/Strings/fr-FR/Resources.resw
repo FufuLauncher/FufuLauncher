@@ -1126,6 +1126,12 @@ Si vous continuez, cet avertissement sera ignoré et le Hash de ce préréglage 
   <data name="Plugin_DisableFog" xml:space="preserve">
     <value>Désactiver l'effet de brouillard</value>
   </data>
+  <data name="Plugin_EnableVolumetricCloud" xml:space="preserve">
+    <value>Activer les nuages volumétriques PS5</value>
+  </data>
+  <data name="Plugin_EnableTransparentJitter" xml:space="preserve">
+    <value>Corriger l'anticrénelage des objets transparents (FSR2 uniquement)</value>
+  </data>
   <data name="Plugin_DisableCharFade" xml:space="preserve">
     <value>Désactiver le flou des personnages</value>
   </data>

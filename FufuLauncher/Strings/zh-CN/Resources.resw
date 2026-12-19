@@ -1212,6 +1212,12 @@
   <data name="Plugin_DisableFog" xml:space="preserve">
     <value>禁用雾气效果</value>
   </data>
+  <data name="Plugin_EnableVolumetricCloud" xml:space="preserve">
+    <value>启用PS5体积云</value>
+  </data>
+  <data name="Plugin_EnableTransparentJitter" xml:space="preserve">
+    <value>修复半透明物体抗锯齿(仅FSR2)</value>
+  </data>
   <data name="Plugin_DisableCharFade" xml:space="preserve">
     <value>反角色虚化</value>
   </data>
