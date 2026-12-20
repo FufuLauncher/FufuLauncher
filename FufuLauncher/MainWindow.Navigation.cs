@@ -99,16 +99,12 @@ public sealed partial class MainWindow
                     if (activeAccount != null)
                     {
                         var serverType = ServerTypeExtensions.ParseServerType(activeAccount.ServerType);
-                        var cookies = await accountManager.LoadCookiesAsync(activeAccount.Id);
-                        if (cookies != null && cookies.Count > 0)
-                        {
-                            using var refreshService = new TokenRefreshService();
-                            var newCookies = await refreshService.RefreshCookieAsync(cookies, serverType);
-                            if (newCookies != null)
-                            {
-                                await accountManager.UpdateCookiesAsync(activeAccount.Id, cookies, newCookies);
-                            }
-                        }
+                        using var refreshService = new TokenRefreshService();
+                        await refreshService.RefreshAccountCookiesAsync(
+                            activeAccount.Id,
+                            () => accountManager.LoadCookiesAsync(activeAccount.Id),
+                            (expected, updated) => accountManager.UpdateCookiesAsync(activeAccount.Id, expected, updated),
+                            serverType);
                     }
                 }
                 catch (Exception ex)

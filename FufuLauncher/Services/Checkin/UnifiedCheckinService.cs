@@ -224,6 +224,16 @@ public class UnifiedCheckinService : IUnifiedCheckinService
                                 await os.InitializeAsync(account.Cookie,
                                     rolesResult.Roles.Select(ToOsAccountItem).ToList());
                                 var osSignResult = await os.SignAccountWithResultAsync(account.Cookie, disabledUids);
+                                if (osSignResult.LoginExpired)
+                                {
+                                    var refreshedCookie = await RefreshCheckinCookieAsync(account);
+                                    if (!string.IsNullOrEmpty(refreshedCookie))
+                                    {
+                                        await os.InitializeAsync(refreshedCookie,
+                                            rolesResult.Roles.Select(ToOsAccountItem).ToList());
+                                        osSignResult = await os.SignAccountWithResultAsync(refreshedCookie, disabledUids);
+                                    }
+                                }
                                 signResult = osSignResult.Message;
                                 success = osSignResult.Success;
                                 newlySigned = osSignResult.NewlySignedCount > 0;
@@ -480,20 +490,18 @@ public class UnifiedCheckinService : IUnifiedCheckinService
 
     private async Task<string?> RefreshCheckinCookieAsync(AccountCredentials account)
     {
-        var cookies = await _accountManager.LoadCookiesAsync(account.ConfigPath);
-        if (cookies == null || cookies.Count == 0) return null;
         using var refreshService = new TokenRefreshService();
 
         var serverType = account.ConfigPath.StartsWith("os_", StringComparison.OrdinalIgnoreCase)
             ? AccountServerType.Os
             : AccountServerType.Cn;
-        var refreshed = await refreshService.RefreshCookieAsync(cookies, serverType, forceRefresh: true);
-        if (refreshed == null) return null;
-        if (!await _accountManager.UpdateCookiesAsync(account.ConfigPath, cookies, refreshed))
-        {
-            refreshed = await _accountManager.LoadCookiesAsync(account.ConfigPath);
-            if (refreshed == null || refreshed.Count == 0) return null;
-        }
+        var refreshed = await refreshService.RefreshAccountCookiesAsync(
+            account.ConfigPath,
+            () => _accountManager.LoadCookiesAsync(account.ConfigPath),
+            (expected, updated) => _accountManager.UpdateCookiesAsync(account.ConfigPath, expected, updated),
+            serverType,
+            forceRefresh: true);
+        if (refreshed == null || refreshed.Count == 0) return null;
         account.Cookie = string.Join("; ", refreshed.Select(kv => $"{kv.Key}={kv.Value}"));
         return account.Cookie;
     }

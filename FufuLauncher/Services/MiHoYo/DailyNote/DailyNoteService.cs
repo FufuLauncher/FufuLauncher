@@ -156,23 +156,20 @@ public sealed class DailyNoteService
     {
         DebugLog.Info("DailyNoteService", "[DailyNoteService] Login expired, refreshing Cookie");
 
-        var currentCookies = await accountManager.LoadCookiesAsync(activeId);
-        if (currentCookies is null || currentCookies.Count == 0)
-        {
-            DebugLog.Info("DailyNoteService", "[DailyNoteService] Failed to load current Cookie");
-            return null;
-        }
-
         using var refreshService = _createTokenRefreshService();
 
-        var refreshed = await refreshService.RefreshCookieAsync(currentCookies, serverType, forceRefresh: true);
+        var refreshed = await refreshService.RefreshAccountCookiesAsync(
+            activeId,
+            () => accountManager.LoadCookiesAsync(activeId),
+            (expected, updated) => accountManager.UpdateCookiesAsync(activeId, expected, updated),
+            serverType,
+            forceRefresh: true);
         if (refreshed is null || refreshed.Count == 0)
         {
             DebugLog.Info("DailyNoteService", "[DailyNoteService] Cookie refresh failed");
             return null;
         }
 
-        await accountManager.UpdateCookiesAsync(activeId, currentCookies, refreshed);
         return await _identityService.BuildAsync(activeId);
     }
 

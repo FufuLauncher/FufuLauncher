@@ -14,6 +14,14 @@ namespace FufuLauncher.Services.MiHoYo;
 
 public sealed class AccountIdentityService
 {
+    private static readonly string StableOverseaDeviceId = BuildStableOverseaDeviceId();
+
+    private static string BuildStableOverseaDeviceId()
+    {
+        var seed = $"{Environment.MachineName}|{Environment.UserName}|FufuLauncher-OS";
+        var hash = System.Security.Cryptography.MD5.HashData(System.Text.Encoding.UTF8.GetBytes(seed));
+        return new Guid(hash).ToString("D");
+    }
     private readonly AccountManager _accountManager;
     private readonly DeviceFpService _deviceFpService;
     private readonly MobileDeviceService _deviceService;
@@ -44,7 +52,7 @@ public sealed class AccountIdentityService
         if (serverType == ServerType.Os)
         {
             // Global HoYoLAB APIs do not require CN DeviceFp (public-data-api.mihoyo.com).
-            var localId = Guid.NewGuid().ToString("D");
+            var localId = StableOverseaDeviceId;
             deviceIdentity = new DeviceIdentity(
                 localId,
                 localId,

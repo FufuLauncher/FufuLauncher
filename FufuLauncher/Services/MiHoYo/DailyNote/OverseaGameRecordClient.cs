@@ -75,7 +75,16 @@ public sealed class OverseaGameRecordClient
         try
         {
             using var doc = JsonDocument.Parse(json);
-            return doc.RootElement.TryGetProperty("retcode", out var rc) ? rc.GetInt32() : -1;
+            if (!doc.RootElement.TryGetProperty("retcode", out var rc))
+                return -1;
+
+            if (rc.ValueKind == JsonValueKind.Number && rc.TryGetInt32(out int code))
+                return code;
+
+            if (rc.ValueKind == JsonValueKind.String && int.TryParse(rc.GetString(), out int parsed))
+                return parsed;
+
+            return -1;
         }
         catch (JsonException)
         {

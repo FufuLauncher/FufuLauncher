@@ -123,7 +123,13 @@ public class HoyolabRoleResolverService : IHoyolabRoleResolverService
             if (result?.retcode == 0 && result.data?.list != null)
             {
                 var roles = result.data.list
-                    .Where(r => !string.IsNullOrWhiteSpace(r.game_role_id) && (r.game_id == 0 || r.game_id == 2))
+                    .Where(r => !string.IsNullOrWhiteSpace(r.game_role_id) &&
+                                (r.game_id == 2 ||
+                                 (r.game_id == 0 &&
+                                  ((!string.IsNullOrWhiteSpace(r.region) && ServerRegion.IsOversea(r.region)) ||
+                                   (r.game_role_id.Length is 9 or 10 &&
+                                    r.game_role_id.All(char.IsAsciiDigit) &&
+                                    ServerRegion.IsOversea(ServerRegion.Resolve(r.game_role_id)))))))
                     .Select(r => new GameRoleInfo(
                         GameBiz,
                         ResolveRegion(r),

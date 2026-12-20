@@ -19,9 +19,52 @@ namespace FufuLauncher.Services;
 
 public class TokenRefreshService : IDisposable
 {
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> AccountRefreshLocks =
+        new(StringComparer.Ordinal);
+
     private readonly HttpClient _httpClient;
     private readonly PassportClient _passportClient;
     private readonly OverseaPassportClient _overseaPassportClient;
+
+    public async Task<Dictionary<string, string>?> RefreshAccountCookiesAsync(
+        string accountId,
+        Func<Task<Dictionary<string, string>?>> loadCookiesAsync,
+        Func<IReadOnlyDictionary<string, string>, Dictionary<string, string>, Task<bool>> updateCookiesAsync,
+        AccountServerType serverType,
+        bool isManual = false,
+        bool forceRefresh = false)
+    {
+        var gate = AccountRefreshLocks.GetOrAdd(accountId, static _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            var currentCookies = await loadCookiesAsync().ConfigureAwait(false);
+            if (currentCookies == null || currentCookies.Count == 0)
+            {
+                if (isManual) SendErrorNotification("Token_InvalidCookie".GetLocalized());
+                return null;
+            }
+
+            var refreshed = await RefreshCookieAsync(currentCookies, serverType, isManual, forceRefresh)
+                .ConfigureAwait(false);
+            if (refreshed == null || refreshed.Count == 0)
+            {
+                return null;
+            }
+
+            if (await updateCookiesAsync(currentCookies, refreshed).ConfigureAwait(false))
+            {
+                return refreshed;
+            }
+
+            var latest = await loadCookiesAsync().ConfigureAwait(false);
+            return latest is { Count: > 0 } ? latest : null;
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
 
     public TokenRefreshService() : this(new HttpClient(new HttpClientHandler { UseCookies = false })
     {

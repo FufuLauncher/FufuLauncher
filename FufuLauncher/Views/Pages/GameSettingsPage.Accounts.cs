@@ -74,19 +74,25 @@ public sealed partial class GameSettingsPage
 
     private async Task<(byte[]? SdkData, string ServerType)> ReadCurrentGameSdkDataAsync()
     {
-        bool preferOs = false;
+        string? configuredServer = null;
         try
         {
             var savedServer = await _localSettingsService.ReadSettingAsync("ServerType");
-            preferOs = string.Equals(savedServer?.ToString(), "OS", StringComparison.OrdinalIgnoreCase) ||
-                       string.Equals(savedServer?.ToString(), "os", StringComparison.OrdinalIgnoreCase);
+            var raw = savedServer?.ToString()?.Trim();
+            if (!string.IsNullOrEmpty(raw))
+                configuredServer = raw;
         }
         catch
         {
         }
 
-        var targets = preferOs
-            ? new[] { (OsRegistrySubKey, OsRegistryValue, "os"), (CnRegistrySubKey, CnRegistryValue, "cn") }
+        bool preferOs = string.Equals(configuredServer, "OS", StringComparison.OrdinalIgnoreCase);
+        bool hasExplicitServer = !string.IsNullOrEmpty(configuredServer);
+
+        var targets = hasExplicitServer
+            ? (preferOs
+                ? new[] { (OsRegistrySubKey, OsRegistryValue, "os") }
+                : new[] { (CnRegistrySubKey, CnRegistryValue, "cn") })
             : new[] { (CnRegistrySubKey, CnRegistryValue, "cn"), (OsRegistrySubKey, OsRegistryValue, "os") };
 
         bool anyKeyOpened = false;
@@ -181,11 +187,31 @@ public sealed partial class GameSettingsPage
 
     private async void RefreshAccounts_Click(object sender, RoutedEventArgs e) => await LoadAccountsAsync();
 
+    private static bool IsGameProcessRunning()
+    {
+        foreach (var name in new[] { "GenshinImpact", "YuanShen" })
+        {
+            var procs = System.Diagnostics.Process.GetProcessesByName(name);
+            bool running = procs.Length > 0;
+            foreach (var p in procs) p.Dispose();
+            if (running) return true;
+        }
+
+        return false;
+    }
+
     private async void SwitchAccount_Click(object sender, RoutedEventArgs e)
     {
         try
         {
             if ((sender as Button)?.Tag is not GameAccountData account) return;
+
+            if (IsGameProcessRunning())
+            {
+                await ShowError(string.Format("Err_SwitchFailed_Format".GetLocalized(),
+                    "GenshinImpact.exe / YuanShen.exe is currently running. Please close the game before switching accounts."));
+                return;
+            }
 
             var (subKey, valueName, serverType) = GetRegistryTarget(account.ServerType);
             using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(subKey);
@@ -215,6 +241,10 @@ public sealed partial class GameSettingsPage
             await successDialog.ShowAsync();
 
             DebugLog.Info("GameSettingsPage.Accounts", $"[SwitchAccount_Click] Account switched ({serverType}): {account.Name}");
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            await ShowError("Err_CannotAccessRegistry".GetLocalized());
         }
         catch (Exception ex)
         {

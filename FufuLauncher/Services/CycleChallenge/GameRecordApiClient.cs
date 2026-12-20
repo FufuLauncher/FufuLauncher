@@ -687,23 +687,20 @@ public sealed class GameRecordApiClient
             {
                 target[v2MidKey] = mid;
             }
-        }
-        else if (isOversea)
-        {
-            target[v2Key] = tokenValue;
-            target[v2UidKey] = aid;
-            if (!string.IsNullOrWhiteSpace(mid))
+            else
             {
-                target[v2MidKey] = mid;
+                target.Remove(v2MidKey);
             }
-            target[v1Key] = tokenValue;
-            target[v1UidKey] = aid;
         }
         else
         {
             target[v1Key] = tokenValue;
             target[v1UidKey] = aid;
             target.Remove(v2Key);
+            if (string.IsNullOrWhiteSpace(mid))
+            {
+                target.Remove(v2MidKey);
+            }
         }
 
         return true;
@@ -733,10 +730,12 @@ public sealed class GameRecordApiClient
             seen.Add(primaryCookie);
         }
 
-        void AddCandidate(params (string Key, string? Value)[] pairs)
+        void AddCandidate(
+            (string Key, string? Value)[] requiredPairs,
+            params (string Key, string? Value)[] optionalPairs)
         {
-            var parts = new List<string>(pairs.Length);
-            foreach (var (key, value) in pairs)
+            var parts = new List<string>(requiredPairs.Length + optionalPairs.Length);
+            foreach (var (key, value) in requiredPairs)
             {
                 if (string.IsNullOrWhiteSpace(value))
                 {
@@ -744,6 +743,14 @@ public sealed class GameRecordApiClient
                 }
 
                 parts.Add($"{key}={value}");
+            }
+
+            foreach (var (key, value) in optionalPairs)
+            {
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    parts.Add($"{key}={value}");
+                }
             }
 
             var combined = string.Join("; ", parts);
@@ -766,13 +773,15 @@ public sealed class GameRecordApiClient
         var accountMidV2 = FirstNonEmpty(cookies, "account_mid_v2", "mid", "ltmid_v2");
         var ltMidV2 = FirstNonEmpty(cookies, "ltmid_v2", "mid", "account_mid_v2");
 
-        AddCandidate(("account_id", accountId), ("cookie_token", cookieToken));
-        AddCandidate(("account_id_v2", accountIdV2), ("cookie_token_v2", cookieTokenV2), ("account_mid_v2", accountMidV2));
-        AddCandidate(("ltuid", ltuid), ("ltoken", ltoken));
-        AddCandidate(("ltuid_v2", ltuidV2), ("ltoken_v2", ltokenV2), ("ltmid_v2", ltMidV2));
-        AddCandidate(("account_id", accountId), ("cookie_token", cookieToken), ("ltuid", ltuid), ("ltoken", ltoken));
-        AddCandidate(("account_id_v2", accountIdV2), ("cookie_token_v2", cookieTokenV2), ("account_mid_v2", accountMidV2),
-            ("ltuid_v2", ltuidV2), ("ltoken_v2", ltokenV2), ("ltmid_v2", ltMidV2));
+        AddCandidate([("account_id", accountId), ("cookie_token", cookieToken)]);
+        AddCandidate([("account_id_v2", accountIdV2), ("cookie_token_v2", cookieTokenV2)],
+            ("account_mid_v2", accountMidV2));
+        AddCandidate([("ltuid", ltuid), ("ltoken", ltoken)]);
+        AddCandidate([("ltuid_v2", ltuidV2), ("ltoken_v2", ltokenV2)],
+            ("ltmid_v2", ltMidV2));
+        AddCandidate([("account_id", accountId), ("cookie_token", cookieToken), ("ltuid", ltuid), ("ltoken", ltoken)]);
+        AddCandidate([("account_id_v2", accountIdV2), ("cookie_token_v2", cookieTokenV2), ("ltuid_v2", ltuidV2), ("ltoken_v2", ltokenV2)],
+            ("account_mid_v2", accountMidV2), ("ltmid_v2", ltMidV2));
 
         return candidates;
     }

@@ -32,15 +32,23 @@ public sealed class StringDictionaryJsonConverter : JsonConverter<Dictionary<str
             result[key] = reader.TokenType switch
             {
                 JsonTokenType.String => reader.GetString() ?? string.Empty,
-                JsonTokenType.Number => reader.TryGetInt64(out var l) ? l.ToString() : reader.GetDouble().ToString(),
+                JsonTokenType.Number => reader.TryGetInt64(out var l)
+                    ? l.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    : reader.GetDouble().ToString(System.Globalization.CultureInfo.InvariantCulture),
                 JsonTokenType.True => "true",
                 JsonTokenType.False => "false",
                 JsonTokenType.Null => string.Empty,
-                _ => JsonDocument.ParseValue(ref reader).RootElement.GetRawText()
+                _ => ReadRawJsonValue(ref reader)
             };
         }
 
         return result;
+    }
+
+    private static string ReadRawJsonValue(ref Utf8JsonReader reader)
+    {
+        using var doc = JsonDocument.ParseValue(ref reader);
+        return doc.RootElement.GetRawText();
     }
 
     public override void Write(Utf8JsonWriter writer, Dictionary<string, string> value, JsonSerializerOptions options)

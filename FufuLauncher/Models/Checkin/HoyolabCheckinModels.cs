@@ -279,6 +279,7 @@ namespace FufuLauncher.Models
     public class HoyolabSignResult
     {
         internal int NewlySignedCount { get; set; }
+        internal bool LoginExpired { get; set; }
 
         public bool Success
         {

@@ -452,6 +452,10 @@ public class HoyolabCheckinService
                 }
                 else
                 {
+                    if (MiyousheCheckinGame.IsLoginExpired(data.RetCode))
+                    {
+                        signResult.LoginExpired = true;
+                    }
                     message += "\n" + account.Nickname +
                                string.Format("Checkin_SignFailedApi".GetLocalized(), data.Message);
                     signResult.FailCount++;

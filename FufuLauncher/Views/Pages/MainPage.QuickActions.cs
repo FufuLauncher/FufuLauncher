@@ -82,12 +82,12 @@ public sealed partial class MainPage
             }
 
             using var tokenService = new TokenRefreshService();
-            var newCookies = await tokenService.RefreshCookieAsync(cookies, serverType, isManual: true);
-
-            if (newCookies != null)
-            {
-                await accountManager.UpdateCookiesAsync(activeId, cookies, newCookies);
-            }
+            await tokenService.RefreshAccountCookiesAsync(
+                activeId,
+                () => accountManager.LoadCookiesAsync(activeId),
+                (expected, updated) => accountManager.UpdateCookiesAsync(activeId, expected, updated),
+                serverType,
+                isManual: true);
         }
         catch (Exception ex)
         {
