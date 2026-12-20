@@ -87,13 +87,13 @@ public sealed partial class GameSettingsPage
 
         try
         {
-            var accounts = await LoadAccountsFromFileAsync();
+            var snapshot = await LoadAccountsSnapshotAsync();
 
-            var accountToUpdate = accounts.FirstOrDefault(a => a.SdkData == _currentAccount.SdkData);
+            var accountToUpdate = snapshot.Accounts.FirstOrDefault(a => a.SdkData == _currentAccount.SdkData);
             if (accountToUpdate != null)
             {
                 accountToUpdate.Remark = _currentAccount.Remark;
-                await SaveAccountsToFileAsync(accounts);
+                await SaveAccountsToFileAsync(snapshot, accountToUpdate.ServerType);
             }
 
             await LoadAccountsAsync();

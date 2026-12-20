@@ -17,8 +17,10 @@ public sealed partial class GameSettingsPage
 {
     #region 账号管理（多账号切换）
 
-    private bool _lastCnAccountsReadSucceeded = true;
-    private bool _lastOsAccountsReadSucceeded = true;
+    private sealed record AccountsLoadSnapshot(
+        List<GameAccountData> Accounts,
+        bool CnReadSucceeded,
+        bool OsReadSucceeded);
 
     private string OsAccountsFilePath =>
         Path.Combine(Path.GetDirectoryName(_accountsFilePath) ?? AppPaths.DataDir, "game_accounts_os.json");
@@ -37,8 +39,8 @@ public sealed partial class GameSettingsPage
     {
         try
         {
-            var accounts = await LoadAccountsFromFileAsync();
-            DispatcherQueue.TryEnqueue(() => AccountsListView.ItemsSource = accounts);
+            var snapshot = await LoadAccountsSnapshotAsync();
+            DispatcherQueue.TryEnqueue(() => AccountsListView.ItemsSource = snapshot.Accounts);
         }
         catch (Exception ex)
         {
@@ -114,9 +116,9 @@ public sealed partial class GameSettingsPage
             int length = nullIndex >= 0 ? nullIndex : sdkData.Length;
             var sdkString = Encoding.UTF8.GetString(sdkData, 0, length);
 
-            var accounts = await LoadAccountsFromFileAsync();
-            if (accounts.Any(a => a.SdkData == sdkString &&
-                                  string.Equals(a.ServerType, detectedServerType, StringComparison.OrdinalIgnoreCase)))
+            var snapshot = await LoadAccountsSnapshotAsync();
+            if (snapshot.Accounts.Any(a => a.SdkData == sdkString &&
+                                           string.Equals(a.ServerType, detectedServerType, StringComparison.OrdinalIgnoreCase)))
             {
                 await ShowError("Err_AccountAlreadySaved".GetLocalized());
                 return;
@@ -150,7 +152,7 @@ public sealed partial class GameSettingsPage
                     DateTime.Now.ToString("MMdd_HHmmss"));
             }
 
-            accounts.Add(new GameAccountData
+            snapshot.Accounts.Add(new GameAccountData
             {
                 Id = Guid.NewGuid(),
                 Name = accountName,
@@ -159,7 +161,7 @@ public sealed partial class GameSettingsPage
                 LastUsed = DateTime.Now
             });
 
-            await SaveAccountsToFileAsync(accounts);
+            await SaveAccountsToFileAsync(snapshot, detectedServerType);
             await LoadAccountsAsync();
 
             DebugLog.Info("GameSettingsPage.Accounts", $"[AddAccount_Click] Account saved ({detectedServerType}): {accountName}");
@@ -254,9 +256,9 @@ public sealed partial class GameSettingsPage
 
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
 
-            var accounts = await LoadAccountsFromFileAsync();
-            accounts.RemoveAll(a => a.Id == account.Id);
-            await SaveAccountsToFileAsync(accounts);
+            var snapshot = await LoadAccountsSnapshotAsync();
+            snapshot.Accounts.RemoveAll(a => a.Id == account.Id);
+            await SaveAccountsToFileAsync(snapshot, account.ServerType);
             await LoadAccountsAsync();
         }
         catch (Exception ex)
@@ -269,12 +271,12 @@ public sealed partial class GameSettingsPage
     {
         try
         {
-            var accounts = await LoadAccountsFromFileAsync();
-            var account = accounts.FirstOrDefault(a => a.Id == id);
+            var snapshot = await LoadAccountsSnapshotAsync();
+            var account = snapshot.Accounts.FirstOrDefault(a => a.Id == id);
             if (account != null)
             {
                 account.LastUsed = DateTime.Now;
-                await SaveAccountsToFileAsync(accounts);
+                await SaveAccountsToFileAsync(snapshot, account.ServerType);
             }
         }
         catch
@@ -282,10 +284,10 @@ public sealed partial class GameSettingsPage
         }
     }
 
-    private async Task<List<GameAccountData>> LoadAccountsFromFileAsync()
+    private async Task<AccountsLoadSnapshot> LoadAccountsSnapshotAsync()
     {
-        _lastCnAccountsReadSucceeded = true;
-        _lastOsAccountsReadSucceeded = true;
+        bool cnReadSucceeded = true;
+        bool osReadSucceeded = true;
 
         var merged = new List<GameAccountData>();
         var seenIds = new HashSet<Guid>();
@@ -325,16 +327,16 @@ public sealed partial class GameSettingsPage
             catch (Exception ex)
             {
                 if (isOsFile)
-                    _lastOsAccountsReadSucceeded = false;
+                    osReadSucceeded = false;
                 else
-                    _lastCnAccountsReadSucceeded = false;
+                    cnReadSucceeded = false;
 
                 DebugLog.Info("GameSettingsPage.Accounts",
-                    $"[LoadAccountsFromFileAsync] Failed reading {Path.GetFileName(filePath)}: {ex.Message}");
+                    $"[LoadAccountsSnapshotAsync] Failed reading {Path.GetFileName(filePath)}: {ex.Message}");
             }
         }
 
-        return merged;
+        return new AccountsLoadSnapshot(merged, cnReadSucceeded, osReadSucceeded);
     }
 
     private static async Task WriteFileAtomicAsync(string targetPath, string content)
@@ -358,62 +360,72 @@ public sealed partial class GameSettingsPage
         }
     }
 
-    private async Task SaveAccountsToFileAsync(List<GameAccountData> accounts)
+    private async Task SaveAccountsToFileAsync(AccountsLoadSnapshot snapshot, string affectedServerType)
     {
         try
         {
-            var dir = Path.GetDirectoryName(_accountsFilePath);
-            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
             var options = new JsonSerializerOptions { WriteIndented = true };
 
-            var osAccounts = accounts
+            var osAccounts = snapshot.Accounts
                 .Where(a => string.Equals(a.ServerType, "os", StringComparison.OrdinalIgnoreCase))
                 .ToList();
-            var cnAccounts = accounts
+            var cnAccounts = snapshot.Accounts
                 .Where(a => !string.Equals(a.ServerType, "os", StringComparison.OrdinalIgnoreCase))
                 .ToList();
+
+            bool isOsAffected = string.Equals(affectedServerType, "os", StringComparison.OrdinalIgnoreCase);
+
+            // Pre-flight guards BEFORE creating/writing/deleting any file.
+            if (!snapshot.OsReadSucceeded && File.Exists(OsAccountsFilePath) && (isOsAffected || osAccounts.Count > 0))
+            {
+                DebugLog.Info("GameSettingsPage.Accounts",
+                    "[SaveAccountsToFileAsync] Blocking save because the existing OS accounts file could not be read.");
+                throw new InvalidOperationException("Cannot save account changes because the existing OS accounts file could not be read.");
+            }
+
+            if (!snapshot.CnReadSucceeded && File.Exists(_accountsFilePath) && !isOsAffected)
+            {
+                DebugLog.Info("GameSettingsPage.Accounts",
+                    "[SaveAccountsToFileAsync] Blocking save because the existing CN accounts file could not be read.");
+                throw new InvalidOperationException("Cannot save account changes because the existing CN accounts file could not be read.");
+            }
+
+            var dir = Path.GetDirectoryName(_accountsFilePath);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
 
             // Write OS file FIRST so OS records remain intact in the source file if writing OS fails.
             if (osAccounts.Count > 0)
             {
-                if (!_lastOsAccountsReadSucceeded && File.Exists(OsAccountsFilePath))
-                {
-                    DebugLog.Info("GameSettingsPage.Accounts",
-                        "[SaveAccountsToFileAsync] Skipping save because previous OS accounts file read failed.");
-                    return;
-                }
-
                 await WriteFileAtomicAsync(OsAccountsFilePath, JsonSerializer.Serialize(osAccounts, options));
-                _lastOsAccountsReadSucceeded = true;
             }
             else if (File.Exists(OsAccountsFilePath))
             {
-                if (_lastOsAccountsReadSucceeded)
+                if (snapshot.OsReadSucceeded)
                 {
                     File.Delete(OsAccountsFilePath);
                 }
                 else
                 {
                     DebugLog.Info("GameSettingsPage.Accounts",
-                        "[SaveAccountsToFileAsync] Skipping OS accounts file deletion because previous read failed.");
+                        "[SaveAccountsToFileAsync] Skipping OS accounts file deletion because snapshot read failed.");
                 }
             }
 
             // Write CN file SECOND.
-            if (_lastCnAccountsReadSucceeded || !File.Exists(_accountsFilePath))
+            if (snapshot.CnReadSucceeded || !File.Exists(_accountsFilePath))
             {
                 await WriteFileAtomicAsync(_accountsFilePath, JsonSerializer.Serialize(cnAccounts, options));
-                _lastCnAccountsReadSucceeded = true;
             }
             else
             {
                 DebugLog.Info("GameSettingsPage.Accounts",
-                    "[SaveAccountsToFileAsync] Skipping CN accounts overwrite because previous read failed.");
+                    "[SaveAccountsToFileAsync] Skipping CN accounts overwrite because snapshot read failed.");
             }
         }
         catch (Exception ex)
         {
             DebugLog.Info("GameSettingsPage.Accounts", $"[SaveAccountsToFileAsync] Failed: {ex.Message}");
+            throw;
         }
     }
 
