@@ -125,7 +125,7 @@ namespace FufuLauncher.Views
             AgreementScrollViewer.UpdateLayout();
             if (AgreementScrollViewer.ScrollableHeight <= 0)
             {
-                ViewModel.HasReadAgreement = true;
+                ViewModel.MarkAgreementReadAutomatically();
             }
         }
 
@@ -215,11 +215,27 @@ namespace FufuLauncher.Views
 
         private void OnAgreementScrollChanged(object sender, ScrollViewerViewChangedEventArgs e)
         {
-            if (ViewModel.HasReadAgreement) return;
             var sv = (ScrollViewer)sender;
+            if (sv.ScrollableHeight <= 0)
+            {
+                if (!ViewModel.HasReadAgreement)
+                {
+                    ViewModel.MarkAgreementReadAutomatically();
+                }
+
+                return;
+            }
+
             if (sv.VerticalOffset >= sv.ScrollableHeight - 10)
             {
-                ViewModel.HasReadAgreement = true;
+                if (sv.VerticalOffset > 0)
+                {
+                    ViewModel.MarkAgreementReadByUser();
+                }
+                else if (!ViewModel.HasReadAgreement)
+                {
+                    ViewModel.MarkAgreementReadAutomatically();
+                }
             }
         }
 

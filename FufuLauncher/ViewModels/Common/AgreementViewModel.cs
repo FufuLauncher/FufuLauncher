@@ -21,6 +21,7 @@ namespace FufuLauncher.ViewModels
     {
         private readonly ILocalSettingsService _localSettingsService;
         private CancellationTokenSource? _agreementTranslationCts;
+        private bool _hasUserReadAgreement;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(AgreementVisibility))]
@@ -131,10 +132,22 @@ namespace FufuLauncher.ViewModels
             }
         }
 
+        public void MarkAgreementReadAutomatically()
+        {
+            HasReadAgreement = true;
+        }
+
+        public void MarkAgreementReadByUser()
+        {
+            _hasUserReadAgreement = true;
+            HasReadAgreement = true;
+        }
+
         public async Task InitializeAgreementTextAsync()
         {
             if (!string.IsNullOrEmpty(AgreementText)) return;
 
+            _hasUserReadAgreement = false;
             var wasLoadFailed = HasAgreementLoadFailed;
 
             IsAgreementLoading = true;
@@ -192,7 +205,7 @@ namespace FufuLauncher.ViewModels
                 if (!translationCts.IsCancellationRequested &&
                     allSucceeded &&
                     !string.IsNullOrWhiteSpace(translated) &&
-                    !HasReadAgreement &&
+                    !_hasUserReadAgreement &&
                     !IsAgreementChecked &&
                     string.Equals(AgreementText, remoteText, StringComparison.Ordinal))
                 {
