@@ -1,4 +1,4 @@
-﻿/*
+/*
 Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
@@ -17,6 +17,8 @@ using AccountServerType = FufuLauncher.Models.MiHoYo.Identity.ServerType;
 
 namespace FufuLauncher.Services;
 
+public sealed record AccountCookieRefreshResult(Dictionary<string, string>? Cookies, bool Saved);
+
 public class TokenRefreshService : IDisposable
 {
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> AccountRefreshLocks =
@@ -34,6 +36,20 @@ public class TokenRefreshService : IDisposable
         bool isManual = false,
         bool forceRefresh = false)
     {
+        var result = await RefreshAccountCookiesWithStatusAsync(
+            accountId, loadCookiesAsync, updateCookiesAsync, serverType, isManual, forceRefresh)
+            .ConfigureAwait(false);
+        return result.Cookies;
+    }
+
+    public async Task<AccountCookieRefreshResult> RefreshAccountCookiesWithStatusAsync(
+        string accountId,
+        Func<Task<Dictionary<string, string>?>> loadCookiesAsync,
+        Func<IReadOnlyDictionary<string, string>, Dictionary<string, string>, Task<bool>> updateCookiesAsync,
+        AccountServerType serverType,
+        bool isManual = false,
+        bool forceRefresh = false)
+    {
         var gate = AccountRefreshLocks.GetOrAdd(accountId, static _ => new SemaphoreSlim(1, 1));
         await gate.WaitAsync().ConfigureAwait(false);
         try
@@ -42,23 +58,23 @@ public class TokenRefreshService : IDisposable
             if (currentCookies == null || currentCookies.Count == 0)
             {
                 if (isManual) SendErrorNotification("Token_InvalidCookie".GetLocalized());
-                return null;
+                return new AccountCookieRefreshResult(null, Saved: false);
             }
 
             var refreshed = await RefreshCookieAsync(currentCookies, serverType, isManual, forceRefresh)
                 .ConfigureAwait(false);
             if (refreshed == null || refreshed.Count == 0)
             {
-                return null;
+                return new AccountCookieRefreshResult(null, Saved: false);
             }
 
             if (await updateCookiesAsync(currentCookies, refreshed).ConfigureAwait(false))
             {
-                return refreshed;
+                return new AccountCookieRefreshResult(refreshed, Saved: true);
             }
 
             var latest = await loadCookiesAsync().ConfigureAwait(false);
-            return latest is { Count: > 0 } ? latest : null;
+            return new AccountCookieRefreshResult(latest is { Count: > 0 } ? latest : null, Saved: false);
         }
         finally
         {

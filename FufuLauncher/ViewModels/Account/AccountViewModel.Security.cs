@@ -113,14 +113,14 @@ public partial class AccountViewModel
             RunOnUIThread(() => StatusMessage = "Account_RefreshingCookie".GetLocalized());
 
             using var tokenService = new TokenRefreshService();
-            var newCookies = await tokenService.RefreshAccountCookiesAsync(
+            var refreshResult = await tokenService.RefreshAccountCookiesWithStatusAsync(
                 activeId,
                 () => _accountManager.LoadCookiesAsync(activeId),
                 (expected, updated) => _accountManager.UpdateCookiesAsync(activeId, expected, updated),
                 serverType,
                 isManual: true);
 
-            RunOnUIThread(() => StatusMessage = (newCookies is { Count: > 0 }
+            RunOnUIThread(() => StatusMessage = (refreshResult.Saved
                 ? "Account_CookieRefreshSuccess"
                 : "Account_CookieRefreshFailed").GetLocalized());
         }

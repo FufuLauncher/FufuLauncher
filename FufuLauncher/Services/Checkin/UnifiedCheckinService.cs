@@ -227,6 +227,7 @@ public class UnifiedCheckinService : IUnifiedCheckinService
                                 if (osSignResult.LoginExpired)
                                 {
                                     int priorNewlySigned = osSignResult.NewlySignedCount;
+                                    var priorFailedUids = new HashSet<string>(osSignResult.FailedUids, StringComparer.Ordinal);
                                     var refreshedCookie = await RefreshCheckinCookieAsync(account);
                                     if (!string.IsNullOrEmpty(refreshedCookie))
                                     {
@@ -234,6 +235,19 @@ public class UnifiedCheckinService : IUnifiedCheckinService
                                             rolesResult.Roles.Select(ToOsAccountItem).ToList());
                                         osSignResult = await os.SignAccountWithResultAsync(refreshedCookie, disabledUids);
                                         osSignResult.NewlySignedCount += priorNewlySigned;
+
+                                        var missingFailedUids = priorFailedUids
+                                            .Where(uid => !osSignResult.SucceededUids.Contains(uid) &&
+                                                          !osSignResult.FailedUids.Contains(uid))
+                                            .ToList();
+                                        if (missingFailedUids.Count > 0)
+                                        {
+                                            osSignResult.FailCount += missingFailedUids.Count;
+                                            osSignResult.Success = false;
+                                            osSignResult.Message +=
+                                                $"\nUID {string.Join(", ", missingFailedUids)}: " +
+                                                "Checkin_GetInfoFailed".GetLocalized();
+                                        }
                                     }
                                 }
                                 signResult = osSignResult.Message;

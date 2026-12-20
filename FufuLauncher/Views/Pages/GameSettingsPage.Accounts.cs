@@ -17,43 +17,15 @@ public sealed partial class GameSettingsPage
 {
     #region 账号管理（多账号切换）
 
+    private string OsAccountsFilePath =>
+        Path.Combine(Path.GetDirectoryName(_accountsFilePath) ?? AppPaths.DataDir, "game_accounts_os.json");
+
     private async Task LoadAccountsAsync()
     {
         try
         {
-            if (!File.Exists(_accountsFilePath))
-            {
-                DispatcherQueue.TryEnqueue(() => AccountsListView.ItemsSource = new List<GameAccountData>());
-                return;
-            }
-
-            var json = await File.ReadAllTextAsync(_accountsFilePath);
-            if (string.IsNullOrWhiteSpace(json))
-            {
-                DispatcherQueue.TryEnqueue(() => AccountsListView.ItemsSource = new List<GameAccountData>());
-                return;
-            }
-
-            List<GameAccountData>? accounts;
-            try
-            {
-                accounts = JsonSerializer.Deserialize<List<GameAccountData>>(json);
-            }
-            catch
-            {
-                try
-                {
-                    File.Delete(_accountsFilePath);
-                }
-                catch
-                {
-                }
-
-                DispatcherQueue.TryEnqueue(() => AccountsListView.ItemsSource = new List<GameAccountData>());
-                return;
-            }
-
-            DispatcherQueue.TryEnqueue(() => AccountsListView.ItemsSource = accounts ?? new List<GameAccountData>());
+            var accounts = await LoadAccountsFromFileAsync();
+            DispatcherQueue.TryEnqueue(() => AccountsListView.ItemsSource = accounts);
         }
         catch (Exception ex)
         {
@@ -299,16 +271,40 @@ public sealed partial class GameSettingsPage
 
     private async Task<List<GameAccountData>> LoadAccountsFromFileAsync()
     {
-        try
+        var merged = new List<GameAccountData>();
+        var seenIds = new HashSet<Guid>();
+
+        foreach (var (filePath, defaultServerType) in new[]
+                 {
+                     (_accountsFilePath, "cn"),
+                     (OsAccountsFilePath, "os")
+                 })
         {
-            if (!File.Exists(_accountsFilePath)) return new List<GameAccountData>();
-            var json = await File.ReadAllTextAsync(_accountsFilePath, Encoding.UTF8);
-            return JsonSerializer.Deserialize<List<GameAccountData>>(json) ?? new List<GameAccountData>();
+            try
+            {
+                if (!File.Exists(filePath)) continue;
+                var json = await File.ReadAllTextAsync(filePath, Encoding.UTF8);
+                if (string.IsNullOrWhiteSpace(json)) continue;
+
+                var list = JsonSerializer.Deserialize<List<GameAccountData>>(json);
+                if (list == null) continue;
+
+                foreach (var account in list)
+                {
+                    if (string.IsNullOrWhiteSpace(account.ServerType))
+                        account.ServerType = defaultServerType;
+                    if (seenIds.Add(account.Id))
+                        merged.Add(account);
+                }
+            }
+            catch (Exception ex)
+            {
+                DebugLog.Info("GameSettingsPage.Accounts",
+                    $"[LoadAccountsFromFileAsync] Failed reading {Path.GetFileName(filePath)}: {ex.Message}");
+            }
         }
-        catch
-        {
-            return new List<GameAccountData>();
-        }
+
+        return merged;
     }
 
     private async Task SaveAccountsToFileAsync(List<GameAccountData> accounts)
@@ -318,7 +314,24 @@ public sealed partial class GameSettingsPage
             var dir = Path.GetDirectoryName(_accountsFilePath);
             if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
             var options = new JsonSerializerOptions { WriteIndented = true };
-            await File.WriteAllTextAsync(_accountsFilePath, JsonSerializer.Serialize(accounts, options), Encoding.UTF8);
+
+            var osAccounts = accounts
+                .Where(a => string.Equals(a.ServerType, "os", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            var cnAccounts = accounts
+                .Where(a => !string.Equals(a.ServerType, "os", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            await File.WriteAllTextAsync(_accountsFilePath, JsonSerializer.Serialize(cnAccounts, options), Encoding.UTF8);
+
+            if (osAccounts.Count > 0)
+            {
+                await File.WriteAllTextAsync(OsAccountsFilePath, JsonSerializer.Serialize(osAccounts, options), Encoding.UTF8);
+            }
+            else if (File.Exists(OsAccountsFilePath))
+            {
+                File.Delete(OsAccountsFilePath);
+            }
         }
         catch (Exception ex)
         {

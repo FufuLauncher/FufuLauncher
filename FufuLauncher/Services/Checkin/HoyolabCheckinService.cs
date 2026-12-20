@@ -397,6 +397,7 @@ public class HoyolabCheckinService
                 if (!string.IsNullOrEmpty(LastApiError))
                     message += string.Format("Checkin_Detail".GetLocalized(), LastApiError);
                 signResult.FailCount++;
+                signResult.FailedUids.Add(account.GameUid);
                 continue;
             }
 
@@ -404,6 +405,7 @@ public class HoyolabCheckinService
             {
                 message += "\n" + account.Nickname + "Checkin_FirstBindWarning".GetLocalized();
                 signResult.FailCount++;
+                signResult.FailedUids.Add(account.GameUid);
                 continue;
             }
 
@@ -428,6 +430,7 @@ public class HoyolabCheckinService
                     if (!string.IsNullOrEmpty(LastApiError))
                         message += string.Format("Checkin_Detail".GetLocalized(), LastApiError);
                     signResult.FailCount++;
+                    signResult.FailedUids.Add(account.GameUid);
                     continue;
                 }
 
@@ -435,6 +438,7 @@ public class HoyolabCheckinService
                 {
                     message += "\n" + account.Nickname + "Checkin_SignRateLimited".GetLocalized();
                     signResult.FailCount++;
+                    signResult.FailedUids.Add(account.GameUid);
                     continue;
                 }
 
@@ -445,6 +449,7 @@ public class HoyolabCheckinService
                 {
                     message += "\n" + account.Nickname + "Checkin_ParseResultFailed".GetLocalized();
                     signResult.FailCount++;
+                    signResult.FailedUids.Add(account.GameUid);
                     continue;
                 }
 
@@ -467,11 +472,13 @@ public class HoyolabCheckinService
                     message += "\n" + account.Nickname +
                                string.Format("Checkin_SignFailedApi".GetLocalized(), data.Message);
                     signResult.FailCount++;
+                    signResult.FailedUids.Add(account.GameUid);
                     continue;
                 }
             }
 
             signResult.SuccessCount++;
+            signResult.SucceededUids.Add(account.GameUid);
             message += "\n" + account.Nickname + string.Format("Checkin_SignedDays".GetLocalized(), signDays);
             LastSignDays = signDays;
 

@@ -280,6 +280,8 @@ namespace FufuLauncher.Models
     {
         internal int NewlySignedCount { get; set; }
         internal bool LoginExpired { get; set; }
+        internal HashSet<string> FailedUids { get; } = new(StringComparer.Ordinal);
+        internal HashSet<string> SucceededUids { get; } = new(StringComparer.Ordinal);
 
         public bool Success
         {
