@@ -209,7 +209,7 @@ public sealed partial class GameSettingsPage
             if (IsGameProcessRunning())
             {
                 await ShowError(string.Format("Err_SwitchFailed_Format".GetLocalized(),
-                    "GenshinImpact.exe / YuanShen.exe is currently running. Please close the game before switching accounts."));
+                    "AdvancedServerSwitch_Warning".GetLocalized()));
                 return;
             }
 
