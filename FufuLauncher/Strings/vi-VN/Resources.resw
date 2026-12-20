@@ -1149,6 +1149,12 @@
   <data name="Plugin_DisableFog" xml:space="preserve">
     <value>Tắt hiệu ứng sương mù</value>
   </data>
+  <data name="Plugin_EnableVolumetricCloud" xml:space="preserve">
+    <value>Bật mây thể tích PS5</value>
+  </data>
+  <data name="Plugin_EnableTransparentJitter" xml:space="preserve">
+    <value>Sửa khử răng cưa vật thể trong suốt (chỉ FSR2)</value>
+  </data>
   <data name="Plugin_DisableCharFade" xml:space="preserve">
     <value>Tắt làm mờ nhân vật</value>
   </data>
