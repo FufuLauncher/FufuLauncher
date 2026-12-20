@@ -17,8 +17,21 @@ public sealed partial class GameSettingsPage
 {
     #region 账号管理（多账号切换）
 
+    private bool _lastCnAccountsReadSucceeded = true;
+    private bool _lastOsAccountsReadSucceeded = true;
+
     private string OsAccountsFilePath =>
         Path.Combine(Path.GetDirectoryName(_accountsFilePath) ?? AppPaths.DataDir, "game_accounts_os.json");
+
+    private sealed class StoredGameAccountData
+    {
+        public Guid Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string SdkData { get; set; } = string.Empty;
+        public DateTime LastUsed { get; set; }
+        public string? Remark { get; set; }
+        public string? ServerType { get; set; }
+    }
 
     private async Task LoadAccountsAsync()
     {
@@ -271,13 +284,16 @@ public sealed partial class GameSettingsPage
 
     private async Task<List<GameAccountData>> LoadAccountsFromFileAsync()
     {
+        _lastCnAccountsReadSucceeded = true;
+        _lastOsAccountsReadSucceeded = true;
+
         var merged = new List<GameAccountData>();
         var seenIds = new HashSet<Guid>();
 
-        foreach (var (filePath, defaultServerType) in new[]
+        foreach (var (filePath, defaultServerType, isOsFile) in new[]
                  {
-                     (_accountsFilePath, "cn"),
-                     (OsAccountsFilePath, "os")
+                     (_accountsFilePath, "cn", false),
+                     (OsAccountsFilePath, "os", true)
                  })
         {
             try
@@ -286,25 +302,60 @@ public sealed partial class GameSettingsPage
                 var json = await File.ReadAllTextAsync(filePath, Encoding.UTF8);
                 if (string.IsNullOrWhiteSpace(json)) continue;
 
-                var list = JsonSerializer.Deserialize<List<GameAccountData>>(json);
+                var list = JsonSerializer.Deserialize<List<StoredGameAccountData>>(json);
                 if (list == null) continue;
 
-                foreach (var account in list)
+                foreach (var raw in list)
                 {
-                    if (string.IsNullOrWhiteSpace(account.ServerType))
-                        account.ServerType = defaultServerType;
+                    if (raw == null) continue;
+                    var account = new GameAccountData
+                    {
+                        Id = raw.Id,
+                        Name = raw.Name,
+                        SdkData = raw.SdkData,
+                        LastUsed = raw.LastUsed,
+                        Remark = raw.Remark,
+                        ServerType = string.IsNullOrWhiteSpace(raw.ServerType) ? defaultServerType : raw.ServerType
+                    };
+
                     if (seenIds.Add(account.Id))
                         merged.Add(account);
                 }
             }
             catch (Exception ex)
             {
+                if (isOsFile)
+                    _lastOsAccountsReadSucceeded = false;
+                else
+                    _lastCnAccountsReadSucceeded = false;
+
                 DebugLog.Info("GameSettingsPage.Accounts",
                     $"[LoadAccountsFromFileAsync] Failed reading {Path.GetFileName(filePath)}: {ex.Message}");
             }
         }
 
         return merged;
+    }
+
+    private static async Task WriteFileAtomicAsync(string targetPath, string content)
+    {
+        var tempPath = $"{targetPath}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            await File.WriteAllTextAsync(tempPath, content, Encoding.UTF8);
+            File.Move(tempPath, targetPath, overwrite: true);
+        }
+        finally
+        {
+            try
+            {
+                if (File.Exists(tempPath))
+                    File.Delete(tempPath);
+            }
+            catch
+            {
+            }
+        }
     }
 
     private async Task SaveAccountsToFileAsync(List<GameAccountData> accounts)
@@ -322,15 +373,42 @@ public sealed partial class GameSettingsPage
                 .Where(a => !string.Equals(a.ServerType, "os", StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
-            await File.WriteAllTextAsync(_accountsFilePath, JsonSerializer.Serialize(cnAccounts, options), Encoding.UTF8);
-
+            // Write OS file FIRST so OS records remain intact in the source file if writing OS fails.
             if (osAccounts.Count > 0)
             {
-                await File.WriteAllTextAsync(OsAccountsFilePath, JsonSerializer.Serialize(osAccounts, options), Encoding.UTF8);
+                if (!_lastOsAccountsReadSucceeded && File.Exists(OsAccountsFilePath))
+                {
+                    DebugLog.Info("GameSettingsPage.Accounts",
+                        "[SaveAccountsToFileAsync] Skipping save because previous OS accounts file read failed.");
+                    return;
+                }
+
+                await WriteFileAtomicAsync(OsAccountsFilePath, JsonSerializer.Serialize(osAccounts, options));
+                _lastOsAccountsReadSucceeded = true;
             }
             else if (File.Exists(OsAccountsFilePath))
             {
-                File.Delete(OsAccountsFilePath);
+                if (_lastOsAccountsReadSucceeded)
+                {
+                    File.Delete(OsAccountsFilePath);
+                }
+                else
+                {
+                    DebugLog.Info("GameSettingsPage.Accounts",
+                        "[SaveAccountsToFileAsync] Skipping OS accounts file deletion because previous read failed.");
+                }
+            }
+
+            // Write CN file SECOND.
+            if (_lastCnAccountsReadSucceeded || !File.Exists(_accountsFilePath))
+            {
+                await WriteFileAtomicAsync(_accountsFilePath, JsonSerializer.Serialize(cnAccounts, options));
+                _lastCnAccountsReadSucceeded = true;
+            }
+            else
+            {
+                DebugLog.Info("GameSettingsPage.Accounts",
+                    "[SaveAccountsToFileAsync] Skipping CN accounts overwrite because previous read failed.");
             }
         }
         catch (Exception ex)
