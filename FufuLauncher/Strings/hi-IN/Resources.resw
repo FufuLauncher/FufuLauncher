@@ -1044,6 +1044,12 @@
   <data name="Plugin_DisableFog" xml:space="preserve">
     <value>कोहरा प्रभाव अक्षम करें</value>
   </data>
+  <data name="Plugin_EnableVolumetricCloud" xml:space="preserve">
+    <value>PS5 वॉल्यूमेट्रिक बादल सक्षम करें</value>
+  </data>
+  <data name="Plugin_EnableTransparentJitter" xml:space="preserve">
+    <value>पारदर्शी वस्तुओं का एंटी-एलियासिंग ठीक करें (केवल FSR2)</value>
+  </data>
   <data name="Plugin_DisableCharFade" xml:space="preserve">
     <value>पात्र ब्लर अक्षम करें</value>
   </data>

@@ -1126,6 +1126,12 @@ Wenn du fortfährst, wird diese Warnung ignoriert und der Hash dieser Vorgabe au
   <data name="Plugin_DisableFog" xml:space="preserve">
     <value>Nebeleffekt deaktivieren</value>
   </data>
+  <data name="Plugin_EnableVolumetricCloud" xml:space="preserve">
+    <value>PS5-Volumenwolken aktivieren</value>
+  </data>
+  <data name="Plugin_EnableTransparentJitter" xml:space="preserve">
+    <value>Anti-Aliasing für transparente Objekte korrigieren (nur FSR2)</value>
+  </data>
   <data name="Plugin_DisableCharFade" xml:space="preserve">
     <value>Charakter-Unschärfe verhindern</value>
   </data>

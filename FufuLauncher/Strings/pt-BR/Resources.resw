@@ -1126,6 +1126,12 @@ Se continuar, este aviso será ignorado e o Hash desta predefinição será atua
   <data name="Plugin_DisableFog" xml:space="preserve">
     <value>Desativar efeito de neblina</value>
   </data>
+  <data name="Plugin_EnableVolumetricCloud" xml:space="preserve">
+    <value>Ativar nuvens volumétricas do PS5</value>
+  </data>
+  <data name="Plugin_EnableTransparentJitter" xml:space="preserve">
+    <value>Corrigir antialiasing de objetos transparentes (apenas FSR2)</value>
+  </data>
   <data name="Plugin_DisableCharFade" xml:space="preserve">
     <value>Desativar desfoque de personagem</value>
   </data>
