@@ -32,10 +32,23 @@ public sealed class OverseaGameRecordClient
         string roleQuery = $"role_id={Uri.EscapeDataString(uid)}&server={Uri.EscapeDataString(region)}";
         string lastJson = string.Empty;
 
-        foreach (string baseUrl in CandidateBases)
+        for (int i = 0; i < CandidateBases.Length; i++)
         {
-            await GetAsync($"{baseUrl}/index?{roleQuery}", cookies, token).ConfigureAwait(false);
-            lastJson = await GetAsync($"{baseUrl}/dailyNote?{roleQuery}", cookies, token).ConfigureAwait(false);
+            string baseUrl = CandidateBases[i];
+            bool hasNext = i + 1 < CandidateBases.Length;
+            try
+            {
+                await GetAsync($"{baseUrl}/index?{roleQuery}", cookies, token).ConfigureAwait(false);
+                lastJson = await GetAsync($"{baseUrl}/dailyNote?{roleQuery}", cookies, token).ConfigureAwait(false);
+            }
+            catch (HttpRequestException) when (hasNext)
+            {
+                continue;
+            }
+            catch (TaskCanceledException) when (hasNext && !token.IsCancellationRequested)
+            {
+                continue;
+            }
 
             int retcode = ReadRetcode(lastJson);
             if (retcode == 0 || retcode is -100 or 10001 or 1034 or -110)

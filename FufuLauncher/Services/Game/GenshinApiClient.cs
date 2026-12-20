@@ -53,7 +53,10 @@ public class GenshinApiClient
         }
 
         var request = CreateRequest(HttpMethod.Get, url, cookie, isOs);
-        request.Headers.Add("X-Requested-With", isOs ? "com.mihoyo.hoyolab" : "com.mihoyo.hyperion");
+        if (!isOs)
+        {
+            request.Headers.Add("X-Requested-With", "com.mihoyo.hyperion");
+        }
 
         return await SendAsync<TravelersDiarySummary>(request, cancellationToken);
     }

@@ -226,12 +226,14 @@ public class UnifiedCheckinService : IUnifiedCheckinService
                                 var osSignResult = await os.SignAccountWithResultAsync(account.Cookie, disabledUids);
                                 if (osSignResult.LoginExpired)
                                 {
+                                    int priorNewlySigned = osSignResult.NewlySignedCount;
                                     var refreshedCookie = await RefreshCheckinCookieAsync(account);
                                     if (!string.IsNullOrEmpty(refreshedCookie))
                                     {
                                         await os.InitializeAsync(refreshedCookie,
                                             rolesResult.Roles.Select(ToOsAccountItem).ToList());
                                         osSignResult = await os.SignAccountWithResultAsync(refreshedCookie, disabledUids);
+                                        osSignResult.NewlySignedCount += priorNewlySigned;
                                     }
                                 }
                                 signResult = osSignResult.Message;

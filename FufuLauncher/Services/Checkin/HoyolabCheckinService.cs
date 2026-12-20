@@ -62,6 +62,7 @@ public class HoyolabCheckinService
     } = new();
 
     private List<OsRewardItem> _checkinRewards;
+    private int _lastInfoRetCode;
 
     public HoyolabCheckinService()
     {
@@ -284,6 +285,7 @@ public class HoyolabCheckinService
 
     public async Task<OsIsSignData> IsSignAsync(string region, string uid)
     {
+        _lastInfoRetCode = 0;
         try
         {
             var query = $"act_id={ActId}&lang=zh-cn&region={region}&uid={uid}";
@@ -294,6 +296,8 @@ public class HoyolabCheckinService
             resp.EnsureSuccessStatusCode();
             var text = await resp.Content.ReadAsStringAsync();
             var result = JsonSerializer.Deserialize<OsApiResponse<OsIsSignData>>(text);
+            if (result != null)
+                _lastInfoRetCode = result.RetCode;
             if (result != null && result.RetCode == 0 && result.Data != null)
                 return result.Data;
             LastApiError = result?.Message ?? "Checkin_ParseSignStatusFailed".GetLocalized();
@@ -385,6 +389,10 @@ public class HoyolabCheckinService
             var isData = await IsSignAsync(account.Region, account.GameUid);
             if (isData == null || isData is { FirstBind: false, IsSign: null })
             {
+                if (MiyousheCheckinGame.IsLoginExpired(_lastInfoRetCode))
+                {
+                    signResult.LoginExpired = true;
+                }
                 message += "\n" + account.Nickname + "Checkin_GetInfoFailed".GetLocalized();
                 if (!string.IsNullOrEmpty(LastApiError))
                     message += string.Format("Checkin_Detail".GetLocalized(), LastApiError);

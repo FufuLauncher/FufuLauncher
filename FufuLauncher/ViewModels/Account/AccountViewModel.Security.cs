@@ -20,11 +20,10 @@ public partial class AccountViewModel
     [RelayCommand]
     private void NavigateToGacha() => _navigationService.NavigateTo(typeof(GachaViewModel).FullName!);
 
-    private async Task LockAccountAsync()
-    {
-        var url = IsActiveAccountOversea() ? ApiEndpoints.AccountSecurityOsUrl : ApiEndpoints.AccountLockUrl;
-        await OpenSecurityWindowInternalAsync(url, "Account_OpeningFreezePage".GetLocalized());
-    }
+    private async Task LockAccountAsync() =>
+        await OpenSecurityWindowInternalAsync(
+            isOversea => isOversea ? ApiEndpoints.AccountSecurityOsUrl : ApiEndpoints.AccountLockUrl,
+            "Account_OpeningFreezePage".GetLocalized());
 
     private async Task CopyCookieAsync()
     {
@@ -136,33 +135,33 @@ public partial class AccountViewModel
         }
     }
 
-    private async Task OpenSecurityCenterAsync()
-    {
-        var url = IsActiveAccountOversea() ? ApiEndpoints.AccountSecurityOsUrl : ApiEndpoints.AccountSecurityUrl;
-        await OpenSecurityWindowInternalAsync(url, "Account_OpeningSecurityCenter".GetLocalized());
-    }
+    private async Task OpenSecurityCenterAsync() =>
+        await OpenSecurityWindowInternalAsync(
+            isOversea => isOversea ? ApiEndpoints.AccountSecurityOsUrl : ApiEndpoints.AccountSecurityUrl,
+            "Account_OpeningSecurityCenter".GetLocalized());
 
-    private bool IsActiveAccountOversea()
-    {
-        var active = _accountManager.GetActiveAccountEntry();
-        return active != null && (string.Equals(active.ServerType, "os", StringComparison.OrdinalIgnoreCase) ||
-                                  active.Id.StartsWith("os_", StringComparison.OrdinalIgnoreCase));
-    }
+    private static bool IsAccountOversea(Models.AccountEntry? account) =>
+        account != null && (string.Equals(account.ServerType, "os", StringComparison.OrdinalIgnoreCase) ||
+                            account.Id.StartsWith("os_", StringComparison.OrdinalIgnoreCase));
 
-    private async Task OpenSecurityWindowInternalAsync(string url, string loadingMsg)
+    private async Task OpenSecurityWindowInternalAsync(Func<bool, string> resolveUrl, string loadingMsg)
     {
         try
         {
             RunOnUIThread(() => StatusMessage = loadingMsg);
-            var activeId = _accountManager.ActiveAccountId;
-            if (activeId == null) return;
+            var active = _accountManager.GetActiveAccountEntry();
+            if (active == null) return;
+
+            string activeId = active.Id;
+            bool isOversea = IsAccountOversea(active);
+            string url = resolveUrl(isOversea);
 
             var cookies = await _accountManager.LoadCookiesAsync(activeId);
             if (cookies == null || cookies.Count == 0) return;
+            if (!string.Equals(_accountManager.ActiveAccountId, activeId, StringComparison.Ordinal)) return;
 
             string cookieString = string.Join("; ", cookies.Select(kv => $"{kv.Key}={kv.Value}"));
 
-            bool isOversea = IsActiveAccountOversea();
             RunOnUIThread(() =>
             {
                 var window = new SecurityWebWindow(cookieString, url, isOversea);

@@ -15,7 +15,10 @@ public partial class AccountManager
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
-    private sealed record CookieReadResult(Dictionary<string, string> Cookies, bool NeedsRewrite);
+    private sealed record CookieReadResult(
+        Dictionary<string, string> Cookies,
+        bool NeedsRewrite,
+        bool RequiresEncryption = false);
 
     private async Task WriteCookieFileAsync(string path, Dictionary<string, string> cookies)
     {
@@ -106,7 +109,8 @@ public partial class AccountManager
                     return new CookieReadResult(loadedCookies,
                         repaired
                         || CookieVault.IsLegacyJsonEnvelope(bytes)
-                        || CookieVault.IsLegacyBinaryEnvelope(bytes));
+                        || CookieVault.IsLegacyBinaryEnvelope(bytes),
+                        RequiresEncryption: false);
                 }
                 finally
                 {
@@ -122,7 +126,7 @@ public partial class AccountManager
             }
 
             NormalizeMisfiledV1Tokens(cookies);
-            return new CookieReadResult(cookies, true);
+            return new CookieReadResult(cookies, NeedsRewrite: true, RequiresEncryption: true);
         }
         catch (Exception ex) when (ex is JsonException or CookieVaultException or CryptographicException
                                        or NotSupportedException)
@@ -181,6 +185,11 @@ public partial class AccountManager
 
             dict.Remove(v2TokenKey);
             dict.Remove(v2UidKey);
+            if (dict.TryGetValue(v2MidKey, out var v2Mid) && !string.IsNullOrWhiteSpace(v2Mid) &&
+                (!dict.TryGetValue("mid", out var genericMid) || string.IsNullOrWhiteSpace(genericMid)))
+            {
+                dict["mid"] = v2Mid;
+            }
             dict.Remove(v2MidKey);
             return true;
         }
@@ -301,7 +310,7 @@ public partial class AccountManager
             {
                 DebugLog.Info("AccountManager.Cookies",
                     $"[AccountManager] Cookie file auto-encryption failed {Path.GetFileName(path)}: {ex.Message}");
-                return null;
+                return current.RequiresEncryption ? null : current.Cookies;
             }
         }
         finally
