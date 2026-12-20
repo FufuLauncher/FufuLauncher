@@ -1126,6 +1126,12 @@ Pull Requestを送信することは、コード開発能力を持つユーザ�
   <data name="Plugin_DisableFog" xml:space="preserve">
     <value>霧効果無効化</value>
   </data>
+  <data name="Plugin_EnableVolumetricCloud" xml:space="preserve">
+    <value>PS5ボリュメトリッククラウドを有効化</value>
+  </data>
+  <data name="Plugin_EnableTransparentJitter" xml:space="preserve">
+    <value>半透明オブジェクトのアンチエイリアスを修正(FSR2のみ)</value>
+  </data>
   <data name="Plugin_DisableCharFade" xml:space="preserve">
     <value>キャラクターぼかし防止</value>
   </data>

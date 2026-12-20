@@ -1126,6 +1126,12 @@ Si continúas, se ignorará esta advertencia y el Hash de este ajuste se actuali
   <data name="Plugin_DisableFog" xml:space="preserve">
     <value>Desactivar efecto de niebla</value>
   </data>
+  <data name="Plugin_EnableVolumetricCloud" xml:space="preserve">
+    <value>Activar nubes volumétricas de PS5</value>
+  </data>
+  <data name="Plugin_EnableTransparentJitter" xml:space="preserve">
+    <value>Corregir antialiasing de objetos transparentes (solo FSR2)</value>
+  </data>
   <data name="Plugin_DisableCharFade" xml:space="preserve">
     <value>Desactivar desenfoque de personaje</value>
   </data>
