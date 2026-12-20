@@ -7136,8 +7136,8 @@ UIGF v4.x/3.0/2.x</value>
     <value>尚未部署信任包：请在 Assets\Trust 放置证书与清单文件，或点击「立即更新」从官方端点同步。</value>
   </data>
   <data name="ModTrust_StatusFormat" xml:space="preserve">
-    <value>当前状态：{0}</value>
-    <value>同步端点：{1}</value>
+    <value>当前状态：{0}
+同步端点：{1}</value>
   </data>
   <data name="ModTrust_InstalledUser" xml:space="preserve">
     <value>已安装（当前用户）</value>
@@ -7200,11 +7200,11 @@ UIGF v4.x/3.0/2.x</value>
     <value>代码签名校验未通过</value>
   </data>
   <data name="ModTrust_BlockedMsg" xml:space="preserve">
-    <value>该文件未通过签名校验，已阻止加载：</value>
-    <value></value>
-    <value>{0}</value>
-    <value></value>
-    <value>可在「设置 → 安全认证 → 代码签名信任」中查看详情。</value>
+    <value>该文件未通过签名校验，已阻止加载：
+
+{0}
+
+可在「设置 → 安全认证 → 代码签名信任」中查看详情。</value>
   </data>
   <data name="ModTrust_WarnTitle" xml:space="preserve">
     <value>代码签名提示</value>

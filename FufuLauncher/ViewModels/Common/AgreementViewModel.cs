@@ -159,9 +159,11 @@ namespace FufuLauncher.ViewModels
                     {
                         try
                         {
-                            var translated = await TranslationService.Instance.TranslateParagraphAsync(
+                            var (translated, allSucceeded) = await TranslationService.Instance.TryTranslateParagraphAsync(
                                 remoteText, $"en|{targetLang}");
-                            AgreementText = string.IsNullOrWhiteSpace(translated) ? remoteText : translated;
+                            AgreementText = allSucceeded && !string.IsNullOrWhiteSpace(translated)
+                                ? translated
+                                : remoteText;
                         }
                         catch
                         {

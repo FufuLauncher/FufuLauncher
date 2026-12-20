@@ -46,6 +46,12 @@ public static class GameLocalizationOverlay
                 return;
 
             string locDir = Path.Combine(AppContext.BaseDirectory, "Assets", "Localization");
+            if (!culture.Equals("en-US", StringComparison.OrdinalIgnoreCase))
+            {
+                TryLoadAchievements(Path.Combine(locDir, "achievements.en-US.json"));
+                TryLoadEntities(Path.Combine(locDir, "game-entities.en-US.json"));
+            }
+
             TryLoadAchievements(Path.Combine(locDir, $"achievements.{culture}.json"));
             TryLoadEntities(Path.Combine(locDir, $"game-entities.{culture}.json"));
         }
@@ -59,7 +65,11 @@ public static class GameLocalizationOverlay
             var raw = JsonSerializer.Deserialize<RawAchievementOverlay>(File.ReadAllText(path));
             if (raw?.categories != null)
             {
-                _achCategories = new Dictionary<string, string>(raw.categories, StringComparer.Ordinal);
+                foreach (var (k, v) in raw.categories)
+                {
+                    if (!string.IsNullOrEmpty(v))
+                        _achCategories[k] = v;
+                }
             }
 
             if (raw?.items != null)
@@ -86,9 +96,22 @@ public static class GameLocalizationOverlay
             if (!File.Exists(path)) return;
             var raw = JsonSerializer.Deserialize<RawEntityOverlay>(File.ReadAllText(path));
             if (raw?.byId != null)
-                _entityById = new Dictionary<string, string>(raw.byId, StringComparer.Ordinal);
+            {
+                foreach (var (k, v) in raw.byId)
+                {
+                    if (!string.IsNullOrEmpty(v))
+                        _entityById[k] = v;
+                }
+            }
+
             if (raw?.byCnName != null)
-                _entityByCn = new Dictionary<string, string>(raw.byCnName, StringComparer.Ordinal);
+            {
+                foreach (var (k, v) in raw.byCnName)
+                {
+                    if (!string.IsNullOrEmpty(v))
+                        _entityByCn[k] = v;
+                }
+            }
         }
         catch (Exception ex)
         {

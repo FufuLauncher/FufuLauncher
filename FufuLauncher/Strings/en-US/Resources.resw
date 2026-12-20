@@ -7136,8 +7136,8 @@ Click the button below to open your browser and download manually.</value>
     <value>Trust package not deployed: place the certificate and manifest files under Assets\Trust, or click "Update now" to sync from the official endpoint.</value>
   </data>
   <data name="ModTrust_StatusFormat" xml:space="preserve">
-    <value>Status: {0}</value>
-    <value>Sync endpoint: {1}</value>
+    <value>Status: {0}
+Sync endpoint: {1}</value>
   </data>
   <data name="ModTrust_InstalledUser" xml:space="preserve">
     <value>installed (current user)</value>
@@ -7200,11 +7200,11 @@ Click the button below to open your browser and download manually.</value>
     <value>Code signature verification failed</value>
   </data>
   <data name="ModTrust_BlockedMsg" xml:space="preserve">
-    <value>This file failed signature verification and was blocked:</value>
-    <value></value>
-    <value>{0}</value>
-    <value></value>
-    <value>See Settings -&gt; Security -&gt; Code signing trust for details.</value>
+    <value>This file failed signature verification and was blocked:
+
+{0}
+
+See Settings -&gt; Security -&gt; Code signing trust for details.</value>
   </data>
   <data name="ModTrust_WarnTitle" xml:space="preserve">
     <value>Code signing notice</value>

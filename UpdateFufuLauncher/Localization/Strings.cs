@@ -69,22 +69,39 @@ public sealed class Strings : INotifyPropertyChanged
         LanguageChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private static string DetectLanguage()
+    private static string DetectLanguage() =>
+        DetectLanguage(Environment.GetCommandLineArgs(), CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+
+    internal static string DetectLanguage(string[] args, string systemTwoLetterIsoLanguage)
     {
-        foreach (string arg in Environment.GetCommandLineArgs())
+        for (int i = 0; i < args.Length; i++)
         {
+            string arg = args[i];
+            string? raw = null;
             if (arg.StartsWith("--lang=", StringComparison.OrdinalIgnoreCase))
             {
-                string raw = arg["--lang=".Length..].Trim().ToLowerInvariant();
-                if (raw.StartsWith("vi")) return VietnameseLanguage;
-                if (raw.StartsWith("zh")) return ChineseLanguage;
-                if (raw.StartsWith("en")) return EnglishLanguage;
+                raw = arg["--lang=".Length..];
+            }
+            else if (string.Equals(arg, "--lang", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+            {
+                raw = args[++i];
+            }
+
+            if (raw != null)
+            {
+                string normalized = raw.Trim().ToLowerInvariant();
+                if (normalized.StartsWith("vi")) return VietnameseLanguage;
+                if (normalized.StartsWith("zh")) return ChineseLanguage;
+                if (normalized.StartsWith("en")) return EnglishLanguage;
+                return EnglishLanguage;
             }
         }
 
-        string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        if (string.Equals(language, "vi", StringComparison.OrdinalIgnoreCase)) return VietnameseLanguage;
-        return string.Equals(language, "zh", StringComparison.OrdinalIgnoreCase) ? ChineseLanguage : EnglishLanguage;
+        if (string.Equals(systemTwoLetterIsoLanguage, "vi", StringComparison.OrdinalIgnoreCase))
+            return VietnameseLanguage;
+        return string.Equals(systemTwoLetterIsoLanguage, "zh", StringComparison.OrdinalIgnoreCase)
+            ? ChineseLanguage
+            : EnglishLanguage;
     }
 
     private static Dictionary<string, string> LoadResources(string language)

@@ -61,8 +61,13 @@ public sealed partial class AchievementWindow
                     {
                         if (!string.IsNullOrEmpty(localizedText.Title))
                         {
+                            var originalTitle = item.Title;
                             item.Title = localizedText.Title;
-                            item.SeriesMasterTitle = localizedText.Title;
+                            if (string.IsNullOrEmpty(item.SeriesMasterTitle) ||
+                                string.Equals(item.SeriesMasterTitle, originalTitle, StringComparison.Ordinal))
+                            {
+                                item.SeriesMasterTitle = localizedText.Title;
+                            }
                         }
                         if (!string.IsNullOrEmpty(localizedText.Description))
                         {

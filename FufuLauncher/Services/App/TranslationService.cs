@@ -199,12 +199,19 @@ public sealed class TranslationService
 
     public async Task<string> TranslateTextAsync(string text, string langPair, CancellationToken ct = default)
     {
+        var (translated, _) = await TryTranslateTextAsync(text, langPair, ct);
+        return translated;
+    }
+
+    public async Task<(string Text, bool Succeeded)> TryTranslateTextAsync(
+        string text, string langPair, CancellationToken ct = default)
+    {
         if (string.IsNullOrWhiteSpace(text))
-            return text;
+            return (text, true);
 
         var cacheKey = $"{langPair}:{text.GetHashCode():X8}:{text.Length}";
         if (_cache.TryGetValue(cacheKey, out var cached))
-            return cached;
+            return (cached, true);
 
         try
         {
@@ -215,7 +222,7 @@ public sealed class TranslationService
             if (!response.IsSuccessStatusCode)
             {
                 DebugLog.Info("TranslationService", $"[Translation] API returned {response.StatusCode}");
-                return text;
+                return (text, false);
             }
 
             var json = await response.Content.ReadAsStringAsync(ct);
@@ -225,18 +232,21 @@ public sealed class TranslationService
             if (!HasUsableResponseStatus(root))
             {
                 DebugLog.Info("TranslationService", "[Translation] API returned a non-200 responseStatus");
-                return text;
+                return (text, false);
             }
 
             if (root.TryGetProperty("responseData", out var responseData) &&
                 responseData.TryGetProperty("translatedText", out var translatedText))
             {
-                var result = translatedText.GetString() ?? text;
-                _cache[cacheKey] = result;
-                return result;
+                var result = translatedText.GetString();
+                if (!string.IsNullOrWhiteSpace(result))
+                {
+                    _cache[cacheKey] = result;
+                    return (result, true);
+                }
             }
 
-            return text;
+            return (text, false);
         }
         catch (OperationCanceledException)
         {
@@ -245,7 +255,7 @@ public sealed class TranslationService
         catch (Exception ex)
         {
             DebugLog.Info("TranslationService", $"[Translation] Error: {ex.Message}");
-            return text;
+            return (text, false);
         }
     }
 
@@ -264,23 +274,33 @@ public sealed class TranslationService
 
     public async Task<string> TranslateParagraphAsync(string paragraph, string langPair, CancellationToken ct = default)
     {
+        var (translated, _) = await TryTranslateParagraphAsync(paragraph, langPair, ct);
+        return translated;
+    }
+
+    public async Task<(string Text, bool AllSucceeded)> TryTranslateParagraphAsync(
+        string paragraph, string langPair, CancellationToken ct = default)
+    {
         if (string.IsNullOrWhiteSpace(paragraph))
-            return paragraph;
+            return (paragraph, true);
 
         var chunks = SplitLongText(paragraph);
         if (chunks.Count == 1)
-            return await TranslateTextAsync(chunks[0], langPair, ct);
+            return await TryTranslateTextAsync(chunks[0], langPair, ct);
 
-        var translatedChunks = new List<string>();
+        var translatedChunks = new List<string>(chunks.Count);
+        bool allSucceeded = true;
         foreach (var chunk in chunks)
         {
             ct.ThrowIfCancellationRequested();
-            var translated = await TranslateTextAsync(chunk, langPair, ct);
+            var (translated, succeeded) = await TryTranslateTextAsync(chunk, langPair, ct);
+            if (!succeeded)
+                allSucceeded = false;
             translatedChunks.Add(translated);
             await Task.Delay(100, ct);
         }
 
-        return string.Join("", translatedChunks);
+        return (string.Join("", translatedChunks), allSucceeded);
     }
 
     public async Task<string> TranslateMarkdownAsync(
