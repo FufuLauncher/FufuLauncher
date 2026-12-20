@@ -101,8 +101,11 @@ public partial class AccountManager
                 {
                     var file = JsonSerializer.Deserialize<AccountCookieFile>(plaintext, CookieJsonOptions)
                                ?? throw new JsonException("Account_CookieContentInvalid".GetLocalized());
-                    return new CookieReadResult(file.Cookies ?? new Dictionary<string, string>(),
-                        CookieVault.IsLegacyJsonEnvelope(bytes)
+                    var loadedCookies = file.Cookies ?? new Dictionary<string, string>();
+                    bool repaired = NormalizeMisfiledV1Tokens(loadedCookies);
+                    return new CookieReadResult(loadedCookies,
+                        repaired
+                        || CookieVault.IsLegacyJsonEnvelope(bytes)
                         || CookieVault.IsLegacyBinaryEnvelope(bytes));
                 }
                 finally
@@ -118,6 +121,7 @@ public partial class AccountManager
                 return null;
             }
 
+            NormalizeMisfiledV1Tokens(cookies);
             return new CookieReadResult(cookies, true);
         }
         catch (Exception ex) when (ex is JsonException or CookieVaultException or CryptographicException
@@ -127,6 +131,58 @@ public partial class AccountManager
                 $"[AccountManager] Failed to parse cookie file {Path.GetFileName(path)}: {ex.Message}");
             RemoveUnreadableCookieFile(path);
             return null;
+        }
+    }
+
+    internal static bool NormalizeMisfiledV1Tokens(Dictionary<string, string> cookies)
+    {
+        bool changed = false;
+        changed |= RepairPair(cookies, "cookie_token", "cookie_token_v2", "account_id", "account_id_v2", "account_mid_v2");
+        changed |= RepairPair(cookies, "ltoken", "ltoken_v2", "ltuid", "ltuid_v2", "ltmid_v2");
+        return changed;
+
+        static bool RepairPair(
+            Dictionary<string, string> dict,
+            string v1TokenKey,
+            string v2TokenKey,
+            string v1UidKey,
+            string v2UidKey,
+            string v2MidKey)
+        {
+            if (!dict.TryGetValue(v2TokenKey, out var v2Token) ||
+                string.IsNullOrWhiteSpace(v2Token) ||
+                v2Token.StartsWith("v2_", StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            if (!dict.TryGetValue(v1TokenKey, out var existingV1) || string.IsNullOrWhiteSpace(existingV1))
+            {
+                dict[v1TokenKey] = v2Token;
+            }
+
+            if (!dict.TryGetValue(v1UidKey, out var existingUid) || string.IsNullOrWhiteSpace(existingUid))
+            {
+                string? uid = null;
+                foreach (var candidate in new[] { v2UidKey, "stuid", "account_id", "account_id_v2", "ltuid", "ltuid_v2" })
+                {
+                    if (dict.TryGetValue(candidate, out var val) && !string.IsNullOrWhiteSpace(val))
+                    {
+                        uid = val;
+                        break;
+                    }
+                }
+
+                if (!string.IsNullOrWhiteSpace(uid))
+                {
+                    dict[v1UidKey] = uid;
+                }
+            }
+
+            dict.Remove(v2TokenKey);
+            dict.Remove(v2UidKey);
+            dict.Remove(v2MidKey);
+            return true;
         }
     }
 

@@ -34,6 +34,22 @@ public sealed class GameRoleService(AccountManager accounts, IUserInfoService us
                 throw new InvalidOperationException("Account_CannotReadLoginInfo".GetLocalized());
             var response = await userInfo.GetUserGameRolesAsync(
                 string.Join("; ", cookies.Select(kv => $"{kv.Key}={kv.Value}")), account.ServerType);
+            if ((response.retcode == -100 || response.retcode == 10001) && accounts.ActiveAccountId == accountId)
+            {
+                var serverType = Models.MiHoYo.Identity.ServerTypeExtensions.ParseServerType(account.ServerType);
+                using var refreshService = new TokenRefreshService();
+                var refreshed = await refreshService.RefreshAccountCookiesAsync(
+                    accountId,
+                    () => accounts.LoadCookiesAsync(accountId),
+                    (expected, updated) => accounts.UpdateCookiesAsync(accountId, expected, updated),
+                    serverType,
+                    forceRefresh: true);
+                if (refreshed is { Count: > 0 })
+                {
+                    response = await userInfo.GetUserGameRolesAsync(
+                        string.Join("; ", refreshed.Select(kv => $"{kv.Key}={kv.Value}")), account.ServerType);
+                }
+            }
             if (response.retcode != 0 || response.data?.list == null)
                 throw new InvalidOperationException(string.Format("Account_FetchRolesFailed_Format".GetLocalized(), response.retcode));
             if (accounts.ActiveAccountId != accountId) return;

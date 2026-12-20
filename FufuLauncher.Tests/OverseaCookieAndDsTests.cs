@@ -97,4 +97,66 @@ public sealed class OverseaCookieAndDsTests
             ApiEndpoints.OverseaGameRecordApiBase);
         Assert.Equal("/event/sol/resign", ApiEndpoints.OverseaSignResignPath);
     }
+
+    [Fact]
+    public async Task OverseaExchangeWebCookiesMapsV1TokensToV1Keys()
+    {
+        using var http = new HttpClient(new StubHandler(req =>
+        {
+            string url = req.RequestUri?.AbsolutePath ?? "";
+            string body = url.Contains("getCookieAccountInfoBySToken")
+                ? """{"retcode":0,"message":"OK","data":{"uid":"389182662","cookie_token":"plain_v1_cookie_token"}}"""
+                : """{"retcode":0,"message":"OK","data":{"ltoken":"plain_v1_ltoken"}}""";
+            return new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new StringContent(body, Encoding.UTF8, "application/json")
+            };
+        }));
+
+        var client = new OverseaPassportClient(http);
+        var cookies = await client.ExchangeWebCookiesAsync("v2_stoken", "mid_123", "389182662");
+
+        Assert.NotNull(cookies);
+        Assert.Equal("plain_v1_cookie_token", cookies["cookie_token"]);
+        Assert.Equal("389182662", cookies["account_id"]);
+        Assert.Equal("plain_v1_ltoken", cookies["ltoken"]);
+        Assert.Equal("389182662", cookies["ltuid"]);
+        Assert.False(cookies.ContainsKey("cookie_token_v2"));
+        Assert.False(cookies.ContainsKey("ltoken_v2"));
+    }
+
+    [Fact]
+    public async Task OverseaExchangeWebCookiesMapsV2TokensToV2KeysWithMid()
+    {
+        using var http = new HttpClient(new StubHandler(req =>
+        {
+            string url = req.RequestUri?.AbsolutePath ?? "";
+            string body = url.Contains("getCookieAccountInfoBySToken")
+                ? """{"retcode":0,"message":"OK","data":{"uid":"389182662","cookie_token":"v2_ct_abc"}}"""
+                : """{"retcode":0,"message":"OK","data":{"ltoken":"v2_lt_xyz"}}""";
+            return new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new StringContent(body, Encoding.UTF8, "application/json")
+            };
+        }));
+
+        var client = new OverseaPassportClient(http);
+        var cookies = await client.ExchangeWebCookiesAsync("v2_stoken", "mid_123", "389182662");
+
+        Assert.NotNull(cookies);
+        Assert.Equal("v2_ct_abc", cookies["cookie_token_v2"]);
+        Assert.Equal("389182662", cookies["account_id_v2"]);
+        Assert.Equal("mid_123", cookies["account_mid_v2"]);
+        Assert.Equal("v2_lt_xyz", cookies["ltoken_v2"]);
+        Assert.Equal("389182662", cookies["ltuid_v2"]);
+        Assert.Equal("mid_123", cookies["ltmid_v2"]);
+        Assert.False(cookies.ContainsKey("cookie_token"));
+        Assert.False(cookies.ContainsKey("ltoken"));
+    }
+
+    private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> handler) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            => Task.FromResult(handler(request));
+    }
 }

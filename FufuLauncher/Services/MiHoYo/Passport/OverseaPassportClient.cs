@@ -152,15 +152,28 @@ public sealed class OverseaPassportClient
             return null;
         }
 
-        return new Dictionary<string, string>
+        var cookies = new Dictionary<string, string>(StringComparer.Ordinal);
+        AddToken(cookieToken, "cookie_token", "account_id", "account_mid_v2");
+        AddToken(ltoken, "ltoken", "ltuid", "ltmid_v2");
+        return cookies;
+
+        void AddToken(string value, string tokenName, string uidName, string midName)
         {
-            ["cookie_token_v2"] = cookieToken,
-            ["account_id_v2"] = aid,
-            ["account_mid_v2"] = mid,
-            ["ltoken_v2"] = ltoken,
-            ["ltuid_v2"] = aid,
-            ["ltmid_v2"] = mid,
-        };
+            if (value.StartsWith("v2_", StringComparison.Ordinal))
+            {
+                cookies[tokenName + "_v2"] = value;
+                cookies[uidName + "_v2"] = aid;
+                if (!string.IsNullOrWhiteSpace(mid))
+                {
+                    cookies[midName] = mid;
+                }
+            }
+            else
+            {
+                cookies[tokenName] = value;
+                cookies[uidName] = aid;
+            }
+        }
     }
 
     private async Task<T?> ExchangeAsync<T>(string url, string stoken, string mid, string aid,
