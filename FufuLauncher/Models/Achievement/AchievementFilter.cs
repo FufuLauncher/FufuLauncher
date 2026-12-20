@@ -22,8 +22,10 @@ internal static class AchievementFilter
 
             if (!string.IsNullOrEmpty(search) &&
                 item.Title?.Contains(search, StringComparison.OrdinalIgnoreCase) != true &&
+                item.SourceTitle?.Contains(search, StringComparison.OrdinalIgnoreCase) != true &&
                 !stages.Any(stage =>
                     stage.Title?.Contains(search, StringComparison.OrdinalIgnoreCase) == true ||
+                    stage.SourceTitle?.Contains(search, StringComparison.OrdinalIgnoreCase) == true ||
                     stage.Description?.Contains(search, StringComparison.OrdinalIgnoreCase) == true))
             {
                 continue;

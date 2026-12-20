@@ -414,7 +414,10 @@ internal static partial class CutsceneCatalogUpdater
                 chapter["scenes"]![key] = scene.CuratedTitles ?? GetLocalizedTitles(maps, (map, locale) =>
                     GetTitle(map, scene.TitleHash) is { } title ? title :
                         (GetTitle(map, scene.MainTitleHash)
-                         ?? (scene.Quest is not null ? chapter["titles"]?[locale]?.GetValue<string>() : null)
+                         ?? (scene.Quest is not null
+                             ? (chapter["titles"]?[locale]?.GetValue<string>()
+                                ?? (locale == "vi-VN" ? chapter["titles"]?["en-US"]?.GetValue<string>() : null))
+                             : null)
                          ?? key) + suffix);
             }
 
