@@ -737,14 +737,14 @@
             var b = document.createElement("button");
             b.className = "copybtn";
             b.type = "button";
-            b.textContent = "__COPY_LABEL__";
+            b.textContent = __COPY_LABEL__;
             b.addEventListener("click", function () {
                 var t = text.replace(/\u00a0/g, " ");
 
                 function done(ok) {
-                    b.textContent = ok ? "__COPIED_LABEL__" : "__COPY_FAILED_LABEL__";
+                    b.textContent = ok ? __COPIED_LABEL__ : __COPY_FAILED_LABEL__;
                     setTimeout(function () {
-                        b.textContent = "__COPY_LABEL__";
+                        b.textContent = __COPY_LABEL__;
                     }, 1400);
                 }
 

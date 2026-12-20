@@ -10508,7 +10508,7 @@ Chi tiết: {0}</value>
     <value>Không thể xóa tài khoản đang bị khóa. Vui lòng mở khóa qua xác minh email trước.</value>
   </data>
   <data name="CloudSync_LockDesc" xml:space="preserve">
-    <value>Khóa tài khoản sẽ chặn quyền truy cập bản lưu đám mây và xóa tài khoản cho đến khi bạn tự xác minh qua email để mở khóa.</value>
+    <value>Khóa tài khoản sẽ chặn quyền truy cập bản lưu đám mây và ngăn xóa tài khoản cho đến khi bạn tự xác minh qua email để mở khóa.</value>
   </data>
   <data name="CloudSync_LockedBannerDetail" xml:space="preserve">
     <value>Không thể xem hạn mức hoặc quản lý bản lưu đám mây khi đang bị khóa. Hãy mở khóa trong Tài khoản &amp; Bảo mật.</value>

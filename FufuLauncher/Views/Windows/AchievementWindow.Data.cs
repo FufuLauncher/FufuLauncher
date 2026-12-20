@@ -62,6 +62,7 @@ public sealed partial class AchievementWindow
                         if (!string.IsNullOrEmpty(localizedText.Title))
                         {
                             var originalTitle = item.Title;
+                            item.SourceTitle ??= originalTitle;
                             item.Title = localizedText.Title;
                             if (string.IsNullOrEmpty(item.SeriesMasterTitle) ||
                                 string.Equals(item.SeriesMasterTitle, originalTitle, StringComparison.Ordinal))
@@ -111,6 +112,7 @@ public sealed partial class AchievementWindow
                             Title = !string.IsNullOrEmpty(firstChild.SeriesMasterTitle)
                                 ? firstChild.SeriesMasterTitle
                                 : firstChild.Title,
+                            SourceTitle = firstChild.SourceTitle,
                             Description = firstChild.Description,
                             Version = firstChild.Version,
                             ItemIconUrl = firstChild.ItemIconUrl,

@@ -620,7 +620,8 @@ internal static partial class CutsceneCatalogUpdater
     {
         ["zh-CN"] = getTitle(maps[0], "zh-CN"),
         ["zh-TW"] = getTitle(maps[1], "zh-TW"),
-        ["en-US"] = getTitle(maps[2], "en-US")
+        ["en-US"] = getTitle(maps[2], "en-US"),
+        ["vi-VN"] = getTitle(maps[2], "vi-VN")
     };
 
     private static CutsceneCategory InferCategory(QuestInfo quest, ChapterMeta? chapter)

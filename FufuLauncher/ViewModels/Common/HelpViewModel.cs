@@ -36,6 +36,8 @@ public partial class HelpViewModel : ObservableObject
         get;
     } = new();
 
+    public event Action? SidebarTitlesUpdated;
+
     public ObservableCollection<DocSearchHit> SearchHits
     {
         get;
@@ -220,22 +222,25 @@ public partial class HelpViewModel : ObservableObject
             return;
 
         string langPair = TranslationService.GetLangPair(culture);
+        bool updated = false;
         foreach (var category in AllCategories.ToList())
         {
             try
             {
-                var translatedCat = await TranslationService.Instance.TranslateTextAsync(category.CategoryName, langPair);
-                if (!string.IsNullOrWhiteSpace(translatedCat))
+                var (translatedCat, catOk) = await TranslationService.Instance.TryTranslateTextAsync(category.CategoryName, langPair);
+                if (catOk && !string.IsNullOrWhiteSpace(translatedCat) && translatedCat != category.CategoryName)
                 {
                     category.CategoryName = translatedCat;
+                    updated = true;
                 }
 
                 foreach (var item in category.Items.ToList())
                 {
-                    var translatedTitle = await TranslationService.Instance.TranslateTextAsync(item.Title, langPair);
-                    if (!string.IsNullOrWhiteSpace(translatedTitle))
+                    var (translatedTitle, itemOk) = await TranslationService.Instance.TryTranslateTextAsync(item.Title, langPair);
+                    if (itemOk && !string.IsNullOrWhiteSpace(translatedTitle) && translatedTitle != item.Title)
                     {
                         item.Title = translatedTitle;
+                        updated = true;
                     }
                     item.Category = category.CategoryName;
                 }
@@ -243,6 +248,11 @@ public partial class HelpViewModel : ObservableObject
             catch
             {
             }
+        }
+
+        if (updated)
+        {
+            SidebarTitlesUpdated?.Invoke();
         }
     }
 
