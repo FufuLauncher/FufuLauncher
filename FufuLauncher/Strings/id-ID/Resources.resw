@@ -1126,6 +1126,12 @@ Jika tetap melanjutkan, peringatan ini akan diabaikan dan Hash preset akan diper
   <data name="Plugin_DisableFog" xml:space="preserve">
     <value>Nonaktifkan Efek Kabut</value>
   </data>
+  <data name="Plugin_EnableVolumetricCloud" xml:space="preserve">
+    <value>Aktifkan Awan Volumetrik PS5</value>
+  </data>
+  <data name="Plugin_EnableTransparentJitter" xml:space="preserve">
+    <value>Perbaiki Anti-Aliasing Objek Transparan (khusus FSR2)</value>
+  </data>
   <data name="Plugin_DisableCharFade" xml:space="preserve">
     <value>Nonaktifkan Blur Karakter</value>
   </data>
