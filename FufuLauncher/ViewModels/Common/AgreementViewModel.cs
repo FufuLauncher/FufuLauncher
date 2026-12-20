@@ -192,6 +192,8 @@ namespace FufuLauncher.ViewModels
                 if (!translationCts.IsCancellationRequested &&
                     allSucceeded &&
                     !string.IsNullOrWhiteSpace(translated) &&
+                    !HasReadAgreement &&
+                    !IsAgreementChecked &&
                     string.Equals(AgreementText, remoteText, StringComparison.Ordinal))
                 {
                     AgreementText = translated;
