@@ -480,8 +480,8 @@ public sealed partial class UpdateNotificationWindow : WindowEx
                 Verb = "runas",
                 Arguments = $"--use-third-party-cdn={useThirdPartyCdn.ToString().ToLower()}" +
                             $" --installed-version={AppVersionHelper.FullVersion}" +
-                            (!string.IsNullOrWhiteSpace(ResourceExtensions.CurrentCulture)
-                                ? $" --lang={ResourceExtensions.CurrentCulture}"
+                            (ResourceExtensions.CurrentCulture?.StartsWith("vi", StringComparison.OrdinalIgnoreCase) == true
+                                ? " --lang=vi-VN"
                                 : string.Empty) +
                             (isPreview ? " --preview" : string.Empty)
             };

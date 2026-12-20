@@ -6,7 +6,7 @@
 #define AppId         "{{A7B2C3D4-E5F6-7890-AB12-CD34EF567890}"
 #define SrcDir        "..\FufuLauncher\bin\x64\Release\net8.0-windows10.0.26100.0"
 #define IconFile      "..\install.ico"
-#define FontName      "Segoe UI"
+#define FontName      "Microsoft YaHei UI"
 #define OutDir        "installer"
 
 [Setup]
@@ -563,7 +563,10 @@ var
   I: Integer;
   F: string;
 begin
-  F := '{#FontName}';
+  if ActiveLanguage = 'vi' then
+    F := 'Segoe UI'
+  else
+    F := '{#FontName}';
   if C is TLabel             then TLabel(C).Font.Name := F
   else if C is TNewStaticText then TNewStaticText(C).Font.Name := F
   else if C is TNewCheckListBox then TNewCheckListBox(C).Font.Name := F

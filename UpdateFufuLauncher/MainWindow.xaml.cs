@@ -175,12 +175,14 @@ public partial class MainWindow : Window
             "vi-VN" => "LanguageShortVietnamese",
             _ => "LanguageShortEnglish",
         };
-        string tooltipKey = Strings.CurrentLanguage switch
-        {
-            "zh-CN" => "SwitchToEnglish",
-            "en-US" => "SwitchToVietnamese",
-            _ => "SwitchToChinese",
-        };
+        string tooltipKey = !Strings.IsVietnameseMode
+            ? (Strings.CurrentLanguage == "zh-CN" ? "SwitchToEnglish" : "SwitchToChinese")
+            : Strings.CurrentLanguage switch
+            {
+                "zh-CN" => "SwitchToEnglish",
+                "en-US" => "SwitchToVietnamese",
+                _ => "SwitchToChinese",
+            };
 
         LanguageToggleBtn.Content = Strings.Get(labelKey);
 

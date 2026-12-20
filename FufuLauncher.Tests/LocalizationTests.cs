@@ -44,6 +44,19 @@ public sealed class LocalizationTests
         Assert.Equal(expected, LanguagePreferenceResolver.Resolve(AppLanguage.Default, [systemPreference]));
     }
 
+    [Theory]
+    [InlineData("vi-VN", "vi-vn", "vi-vn,en-US;q=0.8,en;q=0.7")]
+    [InlineData("vi", "vi-vn", "vi-vn,en-US;q=0.8,en;q=0.7")]
+    [InlineData("en-US", "zh-cn", "zh-CN,en-US;q=0.8")]
+    [InlineData("zh-CN", "zh-cn", "zh-CN,en-US;q=0.8")]
+    [InlineData("ja-JP", "zh-cn", "zh-CN,en-US;q=0.8")]
+    [InlineData(null, "zh-cn", "zh-CN,en-US;q=0.8")]
+    public void HoyolabLanguageHelperUsesVietnameseOnlyForVietnamese(string? culture, string expectedLang, string expectedAccept)
+    {
+        Assert.Equal(expectedLang, HoyolabLanguageHelper.GetLanguageCode(culture));
+        Assert.Equal(expectedAccept, HoyolabLanguageHelper.GetAcceptLanguage(culture));
+    }
+
     [Fact]
     public void LauncherVietnameseReswMatchesEnUsKeysPlaceholdersAndNfc()
     {

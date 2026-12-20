@@ -20,6 +20,7 @@ namespace FufuLauncher.ViewModels
     public partial class AgreementViewModel : ObservableObject
     {
         private readonly ILocalSettingsService _localSettingsService;
+        private CancellationTokenSource? _agreementTranslationCts;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(AgreementVisibility))]
@@ -151,29 +152,15 @@ namespace FufuLauncher.ViewModels
                         IsAgreementChecked = false;
                     }
 
+                    AgreementText = remoteText;
+
                     var culture = ResourceExtensions.CurrentCulture;
                     if (!IsSimplifiedChinese &&
                         !string.IsNullOrWhiteSpace(culture) &&
-                        !culture.StartsWith("en", StringComparison.OrdinalIgnoreCase) &&
+                        culture.StartsWith("vi", StringComparison.OrdinalIgnoreCase) &&
                         TranslationService.TryGetTargetLanguage(culture, out var targetLang))
                     {
-                        try
-                        {
-                            using var translationCts = new CancellationTokenSource(TimeSpan.FromSeconds(8));
-                            var (translated, allSucceeded) = await TranslationService.Instance.TryTranslateParagraphAsync(
-                                remoteText, $"en|{targetLang}", translationCts.Token);
-                            AgreementText = allSucceeded && !string.IsNullOrWhiteSpace(translated)
-                                ? translated
-                                : remoteText;
-                        }
-                        catch
-                        {
-                            AgreementText = remoteText;
-                        }
-                    }
-                    else
-                    {
-                        AgreementText = remoteText;
+                        _ = TranslateAgreementInBackgroundAsync(remoteText, targetLang);
                     }
                 }
                 else
@@ -189,6 +176,37 @@ namespace FufuLauncher.ViewModels
             finally
             {
                 IsAgreementLoading = false;
+            }
+        }
+
+        private async Task TranslateAgreementInBackgroundAsync(string remoteText, string targetLang)
+        {
+            _agreementTranslationCts?.Cancel();
+            using var translationCts = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+            _agreementTranslationCts = translationCts;
+
+            try
+            {
+                var (translated, allSucceeded) = await TranslationService.Instance.TryTranslateParagraphAsync(
+                    remoteText, $"en|{targetLang}", translationCts.Token);
+                if (!translationCts.IsCancellationRequested &&
+                    allSucceeded &&
+                    !string.IsNullOrWhiteSpace(translated) &&
+                    string.Equals(AgreementText, remoteText, StringComparison.Ordinal))
+                {
+                    AgreementText = translated;
+                }
+            }
+            catch
+            {
+                // Keep already-displayed remoteText on cancellation or translation failure.
+            }
+            finally
+            {
+                if (ReferenceEquals(_agreementTranslationCts, translationCts))
+                {
+                    _agreementTranslationCts = null;
+                }
             }
         }
 

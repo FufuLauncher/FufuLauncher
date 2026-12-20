@@ -19,6 +19,7 @@ public sealed class Strings : INotifyPropertyChanged
 
     private Dictionary<string, string> _resources;
     private string _currentLanguage;
+    private readonly bool _vietnameseEnabled;
 
     public static Strings Instance { get; } = new();
 
@@ -28,11 +29,14 @@ public sealed class Strings : INotifyPropertyChanged
 
     public static string CurrentLanguage => Instance._currentLanguage;
 
+    internal static bool IsVietnameseMode => Instance._vietnameseEnabled;
+
     public string this[string key] => GetValue(key);
 
     private Strings()
     {
         _currentLanguage = DetectLanguage();
+        _vietnameseEnabled = string.Equals(_currentLanguage, VietnameseLanguage, StringComparison.OrdinalIgnoreCase);
         _resources = LoadResources(_currentLanguage);
     }
 
@@ -43,6 +47,12 @@ public sealed class Strings : INotifyPropertyChanged
 
     public static void ToggleLanguage()
     {
+        if (!Instance._vietnameseEnabled)
+        {
+            Instance.SetLanguage(Instance._currentLanguage == ChineseLanguage ? EnglishLanguage : ChineseLanguage);
+            return;
+        }
+
         string next = Instance._currentLanguage switch
         {
             ChineseLanguage => EnglishLanguage,
@@ -87,13 +97,9 @@ public sealed class Strings : INotifyPropertyChanged
                 raw = args[++i];
             }
 
-            if (raw != null)
+            if (raw != null && raw.Trim().StartsWith("vi", StringComparison.OrdinalIgnoreCase))
             {
-                string normalized = raw.Trim().ToLowerInvariant();
-                if (normalized.StartsWith("vi")) return VietnameseLanguage;
-                if (normalized.StartsWith("zh")) return ChineseLanguage;
-                if (normalized.StartsWith("en")) return EnglishLanguage;
-                return EnglishLanguage;
+                return VietnameseLanguage;
             }
         }
 
