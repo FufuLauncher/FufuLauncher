@@ -2697,8 +2697,32 @@ Ir para o site da Microsoft para baixar e instalar?</value>
   <data name="GenshinData_NoEntries" xml:space="preserve">
     <value>Nenhum ganho registrado no mês selecionado.</value>
   </data>
-  <data name="GenshinData_LoadMore" xml:space="preserve">
-    <value>Carregar mais</value>
+  <data name="GenshinData_GetDetails" xml:space="preserve">
+    <value>Obter detalhes</value>
+  </data>
+  <data name="GenshinData_History" xml:space="preserve">
+    <value>Meses anteriores</value>
+  </data>
+  <data name="GenshinData_Daily" xml:space="preserve">
+    <value>Ganhos diários</value>
+  </data>
+  <data name="GenshinData_Local" xml:space="preserve">
+    <value>Registros locais</value>
+  </data>
+  <data name="GenshinData_MissingDetails" xml:space="preserve">
+    <value>Os detalhes deste mês ainda não foram salvos.</value>
+  </data>
+  <data name="GenshinData_Incomplete" xml:space="preserve">
+    <value>Os detalhes não correspondem ao resumo mensal. Atualize para tentar novamente.</value>
+  </data>
+  <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
+    <value>Obtendo detalhes de {0} · Página {1}</value>
+  </data>
+  <data name="GenshinData_StorageFailed" xml:space="preserve">
+    <value>Não foi possível salvar os registros locais. Verifique a pasta de dados.</value>
+  </data>
+  <data name="GenshinData_Yesterday" xml:space="preserve">
+    <value>Ganhos de ontem</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Total</value>

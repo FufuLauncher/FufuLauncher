@@ -2697,8 +2697,32 @@ Microsoft 웹사이트로 이동하여 다운로드 및 설치하시겠습니까
   <data name="GenshinData_NoEntries" xml:space="preserve">
     <value>선택한 월의 획득 기록이 없습니다.</value>
   </data>
-  <data name="GenshinData_LoadMore" xml:space="preserve">
-    <value>더 불러오기</value>
+  <data name="GenshinData_GetDetails" xml:space="preserve">
+    <value>상세 내역 가져오기</value>
+  </data>
+  <data name="GenshinData_History" xml:space="preserve">
+    <value>이전 달</value>
+  </data>
+  <data name="GenshinData_Daily" xml:space="preserve">
+    <value>일별 수입</value>
+  </data>
+  <data name="GenshinData_Local" xml:space="preserve">
+    <value>로컬 기록</value>
+  </data>
+  <data name="GenshinData_MissingDetails" xml:space="preserve">
+    <value>해당 월의 상세 내역이 아직 저장되지 않았습니다.</value>
+  </data>
+  <data name="GenshinData_Incomplete" xml:space="preserve">
+    <value>상세 내역이 월간 합계와 일치하지 않습니다. 새로 고침 후 다시 시도해 주세요.</value>
+  </data>
+  <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
+    <value>{0} 상세 내역 가져오는 중 · {1}페이지</value>
+  </data>
+  <data name="GenshinData_StorageFailed" xml:space="preserve">
+    <value>로컬 기록을 저장할 수 없습니다. 데이터 폴더를 확인해 주세요.</value>
+  </data>
+  <data name="GenshinData_Yesterday" xml:space="preserve">
+    <value>어제의 수입</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>합계</value>

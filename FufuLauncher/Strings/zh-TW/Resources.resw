@@ -2697,8 +2697,32 @@
   <data name="GenshinData_NoEntries" xml:space="preserve">
     <value>該月暫無收入紀錄</value>
   </data>
-  <data name="GenshinData_LoadMore" xml:space="preserve">
-    <value>載入更多</value>
+  <data name="GenshinData_GetDetails" xml:space="preserve">
+    <value>取得明細</value>
+  </data>
+  <data name="GenshinData_History" xml:space="preserve">
+    <value>歷史月份</value>
+  </data>
+  <data name="GenshinData_Daily" xml:space="preserve">
+    <value>每日收入</value>
+  </data>
+  <data name="GenshinData_Local" xml:space="preserve">
+    <value>本機紀錄</value>
+  </data>
+  <data name="GenshinData_MissingDetails" xml:space="preserve">
+    <value>尚未儲存該月明細</value>
+  </data>
+  <data name="GenshinData_Incomplete" xml:space="preserve">
+    <value>明細與月度總計不符，請重新整理後再試。</value>
+  </data>
+  <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
+    <value>正在取得{0}明細 · 第 {1} 頁</value>
+  </data>
+  <data name="GenshinData_StorageFailed" xml:space="preserve">
+    <value>無法儲存本機紀錄，請檢查資料目錄。</value>
+  </data>
+  <data name="GenshinData_Yesterday" xml:space="preserve">
+    <value>昨日收益</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>共計</value>

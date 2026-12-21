@@ -2849,8 +2849,32 @@
   <data name="GenshinData_NoEntries" xml:space="preserve">
     <value>चुने गए महीने में कमाई का कोई रिकॉर्ड नहीं है।</value>
   </data>
-  <data name="GenshinData_LoadMore" xml:space="preserve">
-    <value>और लोड करें</value>
+  <data name="GenshinData_GetDetails" xml:space="preserve">
+    <value>विवरण प्राप्त करें</value>
+  </data>
+  <data name="GenshinData_History" xml:space="preserve">
+    <value>पिछले महीने</value>
+  </data>
+  <data name="GenshinData_Daily" xml:space="preserve">
+    <value>दैनिक कमाई</value>
+  </data>
+  <data name="GenshinData_Local" xml:space="preserve">
+    <value>स्थानीय रिकॉर्ड</value>
+  </data>
+  <data name="GenshinData_MissingDetails" xml:space="preserve">
+    <value>इस महीने का विवरण अभी तक सेव नहीं किया गया है।</value>
+  </data>
+  <data name="GenshinData_Incomplete" xml:space="preserve">
+    <value>विवरण मासिक सारांश से मेल नहीं खाता। रीफ़्रेश करके फिर से कोशिश करें।</value>
+  </data>
+  <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
+    <value>{0} का विवरण प्राप्त किया जा रहा है · पेज {1}</value>
+  </data>
+  <data name="GenshinData_StorageFailed" xml:space="preserve">
+    <value>स्थानीय रिकॉर्ड सेव नहीं हो सके। डेटा फ़ोल्डर की जाँच करें।</value>
+  </data>
+  <data name="GenshinData_Yesterday" xml:space="preserve">
+    <value>कल की कमाई</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>कुल</value>

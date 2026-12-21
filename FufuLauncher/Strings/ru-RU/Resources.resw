@@ -2697,8 +2697,32 @@
   <data name="GenshinData_NoEntries" xml:space="preserve">
     <value>За выбранный месяц нет записей о доходах.</value>
   </data>
-  <data name="GenshinData_LoadMore" xml:space="preserve">
-    <value>Загрузить ещё</value>
+  <data name="GenshinData_GetDetails" xml:space="preserve">
+    <value>Загрузить детали</value>
+  </data>
+  <data name="GenshinData_History" xml:space="preserve">
+    <value>Прошлые месяцы</value>
+  </data>
+  <data name="GenshinData_Daily" xml:space="preserve">
+    <value>Доход по дням</value>
+  </data>
+  <data name="GenshinData_Local" xml:space="preserve">
+    <value>Локальные записи</value>
+  </data>
+  <data name="GenshinData_MissingDetails" xml:space="preserve">
+    <value>Подробные данные за этот месяц ещё не сохранены.</value>
+  </data>
+  <data name="GenshinData_Incomplete" xml:space="preserve">
+    <value>Подробные данные не совпадают с итогами за месяц. Обновите страницу и попробуйте ещё раз.</value>
+  </data>
+  <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
+    <value>{0} · Загрузка подробных данных · Страница {1}</value>
+  </data>
+  <data name="GenshinData_StorageFailed" xml:space="preserve">
+    <value>Не удалось сохранить локальные записи. Проверьте папку данных.</value>
+  </data>
+  <data name="GenshinData_Yesterday" xml:space="preserve">
+    <value>Вчерашний доход</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Всего</value>

@@ -2697,8 +2697,32 @@ Buka situs web Microsoft untuk mengunduh dan menginstalnya?</value>
   <data name="GenshinData_NoEntries" xml:space="preserve">
     <value>Tidak ada perolehan yang tercatat untuk bulan yang dipilih.</value>
   </data>
-  <data name="GenshinData_LoadMore" xml:space="preserve">
-    <value>Muat lebih banyak</value>
+  <data name="GenshinData_GetDetails" xml:space="preserve">
+    <value>Ambil rincian</value>
+  </data>
+  <data name="GenshinData_History" xml:space="preserve">
+    <value>Bulan sebelumnya</value>
+  </data>
+  <data name="GenshinData_Daily" xml:space="preserve">
+    <value>Perolehan harian</value>
+  </data>
+  <data name="GenshinData_Local" xml:space="preserve">
+    <value>Catatan lokal</value>
+  </data>
+  <data name="GenshinData_MissingDetails" xml:space="preserve">
+    <value>Rincian untuk bulan ini belum disimpan.</value>
+  </data>
+  <data name="GenshinData_Incomplete" xml:space="preserve">
+    <value>Rincian tidak sesuai dengan ringkasan bulanan. Muat ulang untuk mencoba lagi.</value>
+  </data>
+  <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
+    <value>Mengambil rincian {0} · Halaman {1}</value>
+  </data>
+  <data name="GenshinData_StorageFailed" xml:space="preserve">
+    <value>Gagal menyimpan catatan lokal. Periksa folder data.</value>
+  </data>
+  <data name="GenshinData_Yesterday" xml:space="preserve">
+    <value>Perolehan kemarin</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Total</value>

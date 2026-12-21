@@ -2697,8 +2697,32 @@ Jetzt zur Microsoft-Website gehen und herunterladen?</value>
   <data name="GenshinData_NoEntries" xml:space="preserve">
     <value>Für den gewählten Monat wurden keine Einnahmen verzeichnet.</value>
   </data>
-  <data name="GenshinData_LoadMore" xml:space="preserve">
-    <value>Mehr laden</value>
+  <data name="GenshinData_GetDetails" xml:space="preserve">
+    <value>Details abrufen</value>
+  </data>
+  <data name="GenshinData_History" xml:space="preserve">
+    <value>Frühere Monate</value>
+  </data>
+  <data name="GenshinData_Daily" xml:space="preserve">
+    <value>Tägliche Einnahmen</value>
+  </data>
+  <data name="GenshinData_Local" xml:space="preserve">
+    <value>Lokale Daten</value>
+  </data>
+  <data name="GenshinData_MissingDetails" xml:space="preserve">
+    <value>Für diesen Monat sind noch keine Details gespeichert.</value>
+  </data>
+  <data name="GenshinData_Incomplete" xml:space="preserve">
+    <value>Die Details stimmen nicht mit der Monatsbilanz überein. Bitte aktualisiere die Ansicht.</value>
+  </data>
+  <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
+    <value>Details für {0} werden abgerufen · Seite {1}</value>
+  </data>
+  <data name="GenshinData_StorageFailed" xml:space="preserve">
+    <value>Lokale Daten konnten nicht gespeichert werden. Überprüfe den Datenordner.</value>
+  </data>
+  <data name="GenshinData_Yesterday" xml:space="preserve">
+    <value>Gestrige Einnahmen</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Gesamt</value>

@@ -2996,8 +2996,32 @@ Bạn phải khởi động lại trò chơi để áp dụng thay đổi!</valu
   <data name="GenshinData_NoEntries" xml:space="preserve">
     <value>Không có ghi nhận về thu nhập trong tháng đã chọn.</value>
   </data>
-  <data name="GenshinData_LoadMore" xml:space="preserve">
-    <value>Tải thêm</value>
+  <data name="GenshinData_GetDetails" xml:space="preserve">
+    <value>Lấy chi tiết</value>
+  </data>
+  <data name="GenshinData_History" xml:space="preserve">
+    <value>Các tháng trước</value>
+  </data>
+  <data name="GenshinData_Daily" xml:space="preserve">
+    <value>Thu nhập hằng ngày</value>
+  </data>
+  <data name="GenshinData_Local" xml:space="preserve">
+    <value>Dữ liệu cục bộ</value>
+  </data>
+  <data name="GenshinData_MissingDetails" xml:space="preserve">
+    <value>Chưa lưu thông tin chi tiết của tháng này.</value>
+  </data>
+  <data name="GenshinData_Incomplete" xml:space="preserve">
+    <value>Chi tiết không khớp với tổng kết tháng. Hãy làm mới để thử lại.</value>
+  </data>
+  <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
+    <value>Đang lấy chi tiết {0} · Trang {1}</value>
+  </data>
+  <data name="GenshinData_StorageFailed" xml:space="preserve">
+    <value>Không thể lưu dữ liệu cục bộ. Hãy kiểm tra thư mục dữ liệu.</value>
+  </data>
+  <data name="GenshinData_Yesterday" xml:space="preserve">
+    <value>Thu nhập hôm qua</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Tổng cộng</value>

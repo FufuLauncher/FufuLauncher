@@ -2697,8 +2697,32 @@ Voulez-vous accéder au site officiel de Microsoft pour la télécharger et l'in
   <data name="GenshinData_NoEntries" xml:space="preserve">
     <value>Aucun gain enregistré pour le mois sélectionné.</value>
   </data>
-  <data name="GenshinData_LoadMore" xml:space="preserve">
-    <value>Charger plus</value>
+  <data name="GenshinData_GetDetails" xml:space="preserve">
+    <value>Charger les détails</value>
+  </data>
+  <data name="GenshinData_History" xml:space="preserve">
+    <value>Mois précédents</value>
+  </data>
+  <data name="GenshinData_Daily" xml:space="preserve">
+    <value>Gains quotidiens</value>
+  </data>
+  <data name="GenshinData_Local" xml:space="preserve">
+    <value>Données locales</value>
+  </data>
+  <data name="GenshinData_MissingDetails" xml:space="preserve">
+    <value>Aucun détail enregistré pour ce mois.</value>
+  </data>
+  <data name="GenshinData_Incomplete" xml:space="preserve">
+    <value>Les détails ne correspondent pas au bilan mensuel. Actualisez pour réessayer.</value>
+  </data>
+  <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
+    <value>{0} · Chargement des détails · Page {1}</value>
+  </data>
+  <data name="GenshinData_StorageFailed" xml:space="preserve">
+    <value>Impossible d’enregistrer les données locales. Vérifiez le dossier de données.</value>
+  </data>
+  <data name="GenshinData_Yesterday" xml:space="preserve">
+    <value>Gains d’hier</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Total</value>
