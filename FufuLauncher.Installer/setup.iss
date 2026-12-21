@@ -144,7 +144,7 @@ vi.UninstallIcon=Gỡ cài đặt {#AppName}
 vi.LaunchApp=Khởi chạy {#AppName} ngay
 
 [Tasks]
-Name: "desktopicon";   Description: "{cm:TaskDesktopIcon}";   GroupDescription: "{cm:GroupShortcuts}"
+Name: "desktopicon";   Description: "{cm:TaskDesktopIcon}";   GroupDescription: "{cm:GroupShortcuts}"; Flags: checkedonce
 Name: "startmenu";     Description: "{cm:TaskStartMenu}";     GroupDescription: "{cm:GroupShortcuts}"
 Name: "autostart";     Description: "{cm:TaskAutoStart}";     GroupDescription: "{cm:GroupOther}"; Flags: unchecked
 
@@ -177,7 +177,7 @@ Type: dirifempty;     Name: "{app}"
 [Code]
 
 var
-  GDesktopIconExists: Boolean;
+  DesktopIconTaskInitialized: Boolean;
   DownloadPage: TDownloadWizardPage;
 
 function IsDotNet8DesktopRuntimeInstalled: Boolean;
@@ -501,26 +501,28 @@ begin
   end;
 end;
 
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if (CurPageID = wpSelectTasks) and not DesktopIconTaskInitialized then
+  begin
+    // checkedonce skips the saved selection on upgrades. Preserve edits when going back.
+    DesktopIconTaskInitialized := True;
+    if FileExists(ExpandConstant('{autodesktop}\{#AppName}.lnk')) then
+      WizardSelectTasks('desktopicon');
+  end;
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   UninstStr: string;
   UninstKey: string;
   ResultCode: Integer;
-  DesktopPath: string;
-  ShortcutPath: string;
   AppPath: string;
   JsonPath: string;
   OldVersion: string;
   DoUninstall: Boolean;
 begin
   Result := '';
-  DesktopPath := ExpandConstant('{autodesktop}');
-  ShortcutPath := AddBackslash(DesktopPath) + ExpandConstant('{#AppName}') + '.lnk';
-  GDesktopIconExists := FileExists(ShortcutPath);
-
-  if GDesktopIconExists and (IsTaskSelected('desktopicon') = False) then
-    WizardSelectTasks('desktopicon');
-
   UninstKey := 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\' +
                ExpandConstant('{#SetupSetting("AppId")}') + '_is1';
 
@@ -595,14 +597,6 @@ end;
 procedure InitializeUninstallProgressForm;
 begin
   ApplyCustomFontToControl(UninstallProgressForm);
-end;
-
-procedure RegisterPreviousData(PreviousDataKey: Integer);
-begin
-  if IsTaskSelected('desktopicon') then
-    SetPreviousData(PreviousDataKey, 'desktopicon', '1')
-  else
-    SetPreviousData(PreviousDataKey, 'desktopicon', '0');
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
