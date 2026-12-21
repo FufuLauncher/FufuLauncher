@@ -121,6 +121,27 @@ public sealed class LocalizationTests
     }
 
     [Fact]
+    public void DiaryResourcesCoverEveryLauncherLanguageAndMatchTheAccountEntry()
+    {
+        var strings = Path.Combine(RepoRoot, "FufuLauncher", "Strings");
+        var reference = LoadResw(Path.Combine(strings, "en-US", "Resources.resw"))
+            .Where(item => item.Key.StartsWith("GenshinData_", StringComparison.Ordinal)).ToList();
+
+        foreach (var path in Directory.EnumerateFiles(strings, "Resources.resw", SearchOption.AllDirectories))
+        {
+            var resources = LoadResw(path);
+            Assert.Equal(resources["Account_TravelJournal"], resources["GenshinData_TravelJournal"]);
+            foreach (var (key, text) in reference)
+            {
+                Assert.True(resources.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value),
+                    $"Missing {key} in {path}");
+                Assert.Equal(PlaceholderRegex.Matches(text).Select(m => m.Value).Order(),
+                    PlaceholderRegex.Matches(value).Select(m => m.Value).Order());
+            }
+        }
+    }
+
+    [Fact]
     public void UpdaterVietnameseReswMatchesEnUsAndZhCnKeysAndPlaceholders()
     {
         var en = LoadResw(Path.Combine(RepoRoot, "UpdateFufuLauncher", "Strings", "en-US", "Resources.resw"));
