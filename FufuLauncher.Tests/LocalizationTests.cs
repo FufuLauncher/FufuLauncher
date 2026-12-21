@@ -127,10 +127,18 @@ public sealed class LocalizationTests
         var reference = LoadResw(Path.Combine(strings, "en-US", "Resources.resw"))
             .Where(item => item.Key.StartsWith("GenshinData_", StringComparison.Ordinal)).ToList();
 
-        foreach (var path in Directory.EnumerateFiles(strings, "Resources.resw", SearchOption.AllDirectories))
+        foreach (var language in Enum.GetValues<AppLanguage>())
         {
+            if (language == AppLanguage.Default) continue;
+            var culture = LanguagePreferenceResolver.Resolve(language, []);
+            var path = Path.Combine(strings, culture, "Resources.resw");
             var resources = LoadResw(path);
-            Assert.Equal(resources["Account_TravelJournal"], resources["GenshinData_TravelJournal"]);
+            var title = resources["GenshinData_TravelJournal"];
+            Assert.Equal(resources["Account_TravelJournal"], title);
+            Assert.NotEqual(resources["Home_WidgetNotes"], title);
+            Assert.Contains(title, resources["GenshinData_Title"]);
+            Assert.Contains(title, resources["Account_OpeningGenshinData"], StringComparison.OrdinalIgnoreCase);
+            Assert.Contains(resources["GenshinData_GetDetails"], resources["GenshinData_Incomplete"]);
             foreach (var (key, text) in reference)
             {
                 Assert.True(resources.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value),
