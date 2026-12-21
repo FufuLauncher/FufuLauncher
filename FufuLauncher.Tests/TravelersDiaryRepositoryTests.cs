@@ -17,6 +17,40 @@ public sealed class TravelersDiaryRepositoryTests : IDisposable
     private TravelersDiaryRepository Store => new(DatabasePath);
 
     [Fact]
+    public void SameRepositoryRecoversAfterTemporaryInitializationFailure()
+    {
+        var store = Store;
+        var folder = Path.GetDirectoryName(DatabasePath)!;
+        File.WriteAllText(folder, string.Empty);
+        try
+        {
+            Assert.ThrowsAny<IOException>(() => store.GetSummaries(Account, Region, Uid));
+        }
+        finally
+        {
+            File.Delete(folder);
+        }
+
+        Assert.Empty(store.GetSummaries(Account, Region, Uid));
+        store.Save(Account, new TravelersDiaryMonth(Summary()));
+        Assert.Equal(December, Assert.Single(store.GetSummaries(Account, Region, Uid)).Period);
+    }
+
+    [Fact]
+    public void ConcurrentFirstWritesPreserveEveryMonth()
+    {
+        var store = Store;
+        Parallel.For(9, 13, month =>
+        {
+            var summary = Summary();
+            summary.DataMonth = month;
+            store.Save(Account, new TravelersDiaryMonth(summary));
+        });
+
+        Assert.Equal([12, 11, 10, 9], store.GetSummaries(Account, Region, Uid).Select(item => item.DataMonth));
+    }
+
+    [Fact]
     public void ReopeningKeepsMonthsAcrossYearsAndPreservesRepeatedAwards()
     {
         var store = Store;

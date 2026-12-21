@@ -10,7 +10,18 @@ public sealed class TravelersDiaryRepository(string dbPath)
 {
     private sealed record Details(List<TravelersDiaryEntry> Primogems, List<TravelersDiaryEntry> Mora);
 
-    private readonly Lazy<string> _connectionString = new(() => Initialize(dbPath));
+    private readonly object _initLock = new();
+    private string? _connectionString;
+
+    private SqliteConnection CreateConnection()
+    {
+        lock (_initLock)
+        {
+            _connectionString ??= Initialize(dbPath);
+        }
+
+        return new SqliteConnection(_connectionString);
+    }
 
     private static string Initialize(string dbPath)
     {
@@ -54,7 +65,7 @@ public sealed class TravelersDiaryRepository(string dbPath)
 
     public IReadOnlyList<TravelersDiarySummary> GetSummaries(string accountId, string region, string uid)
     {
-        using var connection = new SqliteConnection(_connectionString.Value);
+        using var connection = CreateConnection();
         using var command = CreateCommand(connection, accountId, region, uid);
         command.CommandText = """
             SELECT Summary FROM TravelersDiary
@@ -72,7 +83,7 @@ public sealed class TravelersDiaryRepository(string dbPath)
 
     public TravelersDiaryMonth? GetMonth(string accountId, string region, string uid, DateOnly month)
     {
-        using var connection = new SqliteConnection(_connectionString.Value);
+        using var connection = CreateConnection();
         using var command = CreateCommand(connection, accountId, region, uid);
         command.CommandText = """
             SELECT Summary, Details FROM TravelersDiary
@@ -104,7 +115,7 @@ public sealed class TravelersDiaryRepository(string dbPath)
             details = JsonSerializer.Serialize(new Details(month.Primogems, month.Mora));
         }
 
-        using var connection = new SqliteConnection(_connectionString.Value);
+        using var connection = CreateConnection();
         using var command = CreateCommand(connection, accountId, summary.Region,
             summary.Uid.ToString(CultureInfo.InvariantCulture));
         command.CommandText = """
