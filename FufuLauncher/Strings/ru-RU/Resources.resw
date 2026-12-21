@@ -2683,7 +2683,7 @@
     <value>Источники Камней Истока</value>
   </data>
   <data name="GenshinData_NoIncomeSources" xml:space="preserve">
-    <value>За выбранный месяц нет записей о получении Камней Истока.</value>
+    <value>За выбранный месяц нет данных о распределении Камней Истока по источникам.</value>
   </data>
   <data name="GenshinData_PrimogemDetails" xml:space="preserve">
     <value>Получение Камней Истока</value>

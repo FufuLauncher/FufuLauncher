@@ -2683,7 +2683,7 @@ Microsoft 웹사이트로 이동하여 다운로드 및 설치하시겠습니까
     <value>원석 획득 경로</value>
   </data>
   <data name="GenshinData_NoIncomeSources" xml:space="preserve">
-    <value>선택한 월의 원석 획득 기록이 없습니다.</value>
+    <value>선택한 월의 원석 획득 경로별 내역이 없습니다.</value>
   </data>
   <data name="GenshinData_PrimogemDetails" xml:space="preserve">
     <value>원석 상세 내역</value>

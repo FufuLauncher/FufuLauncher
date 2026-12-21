@@ -3140,7 +3140,7 @@
     <value>原石收入来源</value>
   </data>
   <data name="GenshinData_NoIncomeSources" xml:space="preserve">
-    <value>该月暂无原石收入记录</value>
+    <value>该月暂无按来源分类的原石收入数据</value>
   </data>
   <data name="GenshinData_PrimogemDetails" xml:space="preserve">
     <value>原石明细</value>

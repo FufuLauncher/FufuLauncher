@@ -2683,7 +2683,7 @@ Por favor, confirma que seleccionaste el directorio de instalación que contiene
     <value>Fuentes de protogemas</value>
   </data>
   <data name="GenshinData_NoIncomeSources" xml:space="preserve">
-    <value>No se registraron protogemas en el mes seleccionado.</value>
+    <value>No hay desglose de protogemas por fuente para el mes seleccionado.</value>
   </data>
   <data name="GenshinData_PrimogemDetails" xml:space="preserve">
     <value>Detalles de protogemas</value>

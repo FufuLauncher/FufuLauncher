@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FufuLauncher.Models.Genshin;
 using FufuLauncher.ViewModels;
 using Xunit;
@@ -67,6 +68,29 @@ public sealed class TravelersDiaryDisplayTests
         Assert.Equal(0.5, report.Days[2].PrimogemsProgress);
         Assert.Equal(1, report.Days[2].MoraProgress);
         Assert.Equal("02:00:00", Assert.Single(report.Days[1].MoraEntries).Time);
+    }
+
+    [Theory]
+    [InlineData("""{"current_primogems":1250,"current_mora":0}""")]
+    [InlineData("""{"current_primogems":1250,"current_mora":0,"group_by":[]}""")]
+    [InlineData("""{"current_primogems":1250,"current_mora":0,"group_by":null}""")]
+    public void MissingSourceBreakdownKeepsPrimogemIncomeVisible(string json)
+    {
+        var summary = new TravelersDiarySummary
+        {
+            Date = "2026-01-03",
+            Month = 1,
+            DataMonth = 1,
+            MonthData = JsonSerializer.Deserialize<MonthData>(json)!
+        };
+        var report = new DiaryReportViewModel(new TravelersDiaryMonth(summary,
+            [new() { Time = "2026-01-02 12:00:00", Num = 1250 }], []));
+
+        Assert.Equal(1250L.ToString("N0"), report.Primogems);
+        Assert.Equal("0", report.Mora);
+        Assert.False(report.HasSources);
+        Assert.True(report.HasDetails);
+        Assert.False(report.NoEntries);
     }
 
     [Fact]

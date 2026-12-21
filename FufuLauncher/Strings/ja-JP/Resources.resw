@@ -2683,7 +2683,7 @@ MicrosoftのWebサイトからダウンロードしてインストールしま�
     <value>原石の入手先</value>
   </data>
   <data name="GenshinData_NoIncomeSources" xml:space="preserve">
-    <value>選択した月の原石獲得記録はありません。</value>
+    <value>選択した月の原石獲得数の内訳（入手先別）はありません。</value>
   </data>
   <data name="GenshinData_PrimogemDetails" xml:space="preserve">
     <value>原石の明細</value>

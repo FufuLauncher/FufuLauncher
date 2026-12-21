@@ -2235,7 +2235,7 @@ per recuperare i record dall'API</value>
     <value>Fonti di Primogemme</value>
   </data>
   <data name="GenshinData_NoIncomeSources" xml:space="preserve">
-    <value>Nessuna Primogemma registrata per il mese selezionato.</value>
+    <value>La ripartizione delle Primogemme per fonte non è disponibile per il mese selezionato.</value>
   </data>
   <data name="GenshinData_PrimogemDetails" xml:space="preserve">
     <value>Dettagli Primogemme</value>

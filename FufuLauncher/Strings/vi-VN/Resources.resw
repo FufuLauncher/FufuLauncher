@@ -2982,7 +2982,7 @@ Bạn phải khởi động lại trò chơi để áp dụng thay đổi!</valu
     <value>Nguồn nhận Nguyên Thạch</value>
   </data>
   <data name="GenshinData_NoIncomeSources" xml:space="preserve">
-    <value>Không có ghi nhận về Nguyên Thạch trong tháng đã chọn.</value>
+    <value>Không có dữ liệu phân loại Nguyên Thạch theo nguồn nhận trong tháng đã chọn.</value>
   </data>
   <data name="GenshinData_PrimogemDetails" xml:space="preserve">
     <value>Chi tiết Nguyên Thạch</value>

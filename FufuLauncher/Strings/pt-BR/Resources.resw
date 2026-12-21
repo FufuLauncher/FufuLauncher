@@ -2683,7 +2683,7 @@ Ir para o site da Microsoft para baixar e instalar?</value>
     <value>Fontes de Gemas Essenciais</value>
   </data>
   <data name="GenshinData_NoIncomeSources" xml:space="preserve">
-    <value>Nenhum ganho de Gemas Essenciais registrado no mês selecionado.</value>
+    <value>A distribuição das Gemas Essenciais por fonte não está disponível para o mês selecionado.</value>
   </data>
   <data name="GenshinData_PrimogemDetails" xml:space="preserve">
     <value>Detalhes de Gemas Essenciais</value>

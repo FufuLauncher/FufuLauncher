@@ -2683,7 +2683,7 @@ Buka situs web Microsoft untuk mengunduh dan menginstalnya?</value>
     <value>Sumber Primogem</value>
   </data>
   <data name="GenshinData_NoIncomeSources" xml:space="preserve">
-    <value>Tidak ada perolehan Primogem yang tercatat untuk bulan yang dipilih.</value>
+    <value>Rincian perolehan Primogem berdasarkan sumber tidak tersedia untuk bulan yang dipilih.</value>
   </data>
   <data name="GenshinData_PrimogemDetails" xml:space="preserve">
     <value>Rincian Primogem</value>

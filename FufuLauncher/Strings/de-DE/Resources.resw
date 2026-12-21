@@ -2683,7 +2683,7 @@ Jetzt zur Microsoft-Website gehen und herunterladen?</value>
     <value>Urgestein-Quellen</value>
   </data>
   <data name="GenshinData_NoIncomeSources" xml:space="preserve">
-    <value>Für den gewählten Monat wurde kein Urgestein verzeichnet.</value>
+    <value>Für diesen Monat ist keine Aufschlüsselung des Urgesteins nach Quellen verfügbar.</value>
   </data>
   <data name="GenshinData_PrimogemDetails" xml:space="preserve">
     <value>Urgestein im Detail</value>

@@ -2835,7 +2835,7 @@
     <value>प्रिमोजेम के स्रोत</value>
   </data>
   <data name="GenshinData_NoIncomeSources" xml:space="preserve">
-    <value>चुने गए महीने में प्रिमोजेम की कमाई का कोई रिकॉर्ड नहीं है।</value>
+    <value>चुने गए महीने के लिए प्रिमोजेम की कमाई का स्रोतवार विवरण उपलब्ध नहीं है।</value>
   </data>
   <data name="GenshinData_PrimogemDetails" xml:space="preserve">
     <value>प्रिमोजेम का विवरण</value>
