@@ -113,6 +113,108 @@ public sealed class TravelersDiaryTests
             service.GetTravelersDiaryDetailAsync(summary, Cookie, DiaryCurrency.Primogems, 2));
     }
 
+    [Theory]
+    [InlineData(Region)]
+    [InlineData("os_asia")]
+    public async Task WholeMonthReadsPastFullPagesAndPreservesRepeatedAwards(string region)
+    {
+        var summaryData = Summary(region);
+        summaryData["month_data"]!["current_primogems"] = 1500;
+        summaryData["month_data"]!["group_by"]![0]!["num"] = 1500;
+        summaryData["month_data"]!["current_mora"] = 4_000_000_025L;
+        var pages = new List<(string Type, int Page)>();
+        using var http = Client((request, _) =>
+        {
+            var query = HttpUtility.ParseQueryString(request.RequestUri!.Query);
+            if (query["type"] is not { } type) return Json(summaryData);
+            int page = int.Parse((query["page"] ?? query["current_page"])!);
+            Assert.InRange(page, 1, 2);
+            pages.Add((type, page));
+
+            var detail = Detail(region);
+            detail["page"] = page;
+            var rows = detail["list"]!.AsArray();
+            var award = rows[0]!;
+            rows.Clear();
+            if (page == 1)
+            {
+                award["num"] = type == "1" ? 15 : 40_000_000;
+                for (int i = 0; i < 100; i++) rows.Add(award.DeepClone());
+            }
+            else if (type == "2")
+            {
+                award["num"] = 25;
+                award["time"] = "2025-12-29 12:00:00";
+                rows.Add(award);
+            }
+            return Json(detail);
+        });
+
+        var service = new GenshinService(new GenshinApiClient(http));
+        var summary = await service.GetTravelersDiarySummaryAsync(Uid, Cookie, region, 12);
+        var month = await service.GetTravelersDiaryMonthAsync(summary, Cookie);
+        Assert.Equal([1, 2], pages.Where(p => p.Type == "1").Select(p => p.Page));
+        Assert.Equal([1, 2], pages.Where(p => p.Type == "2").Select(p => p.Page));
+        Assert.Equal(100, month.Primogems!.Count);
+        Assert.Equal(101, month.Mora!.Count);
+
+        var days = month.GetDays();
+        Assert.Equal(31, days.Count);
+        Assert.Equal(new DateOnly(2025, 12, 1), days[0].Date);
+        Assert.Equal(25, days.Single(day => day.Date.Day == 29).Mora);
+        Assert.Equal(0, days.Single(day => day.Date.Day == 30).Mora);
+        Assert.Equal(new DateOnly(2025, 12, 31), days[^1].Date);
+        Assert.Equal(1500, days[^1].Primogems);
+        Assert.Equal(4_000_000_000L, days[^1].Mora);
+    }
+
+    [Theory]
+    [InlineData("2026-01-10", 1, 1, 10)]
+    [InlineData("2024-03-05", 3, 2, 29)]
+    [InlineData("2025-03-05", 3, 2, 28)]
+    public void OnlyDownloadedMonthsIncludeZeroIncomeDaysThroughTheServerDate(
+        string date, int current, int month, int count)
+    {
+        var summary = new TravelersDiarySummary { Date = date, Month = current, DataMonth = month };
+        Assert.Empty(new TravelersDiaryMonth(summary).GetDays());
+
+        var days = new TravelersDiaryMonth(summary, [], []).GetDays();
+        Assert.Equal(Enumerable.Range(0, count).Select(summary.Period.AddDays), days.Select(day => day.Date));
+        Assert.All(days, day =>
+        {
+            Assert.Equal(0, day.Primogems);
+            Assert.Equal(0, day.Mora);
+        });
+    }
+
+    [Theory]
+    [InlineData("1", 29L, "2026-01-02 12:00:00")]
+    [InlineData("2", 4_000_000_001L, "2026-01-02 12:00:00")]
+    [InlineData("2", 4_000_000_000L, "2025-12-31 23:59:59")]
+    [InlineData("1", 30L, "2026-01-11 00:00:00")]
+    public async Task InvalidTotalsOrTimesInOneCurrencyRejectTheWholeMonth(string brokenType, long amount, string time)
+    {
+        using var http = Client((request, _) =>
+        {
+            var query = HttpUtility.ParseQueryString(request.RequestUri!.Query);
+            if (query["type"] is not { } type) return Json(Summary(month: 1));
+            var detail = Detail(month: 1);
+            detail["page"] = 1;
+            var award = detail["list"]![0]!;
+            award["num"] = type == "1" ? 30L : 4_000_000_000L;
+            if (type == brokenType)
+            {
+                award["num"] = amount;
+                award["time"] = time;
+            }
+            return Json(detail);
+        });
+
+        var service = new GenshinService(new GenshinApiClient(http));
+        var summary = await service.GetTravelersDiarySummaryAsync(Uid, Cookie, Region);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetTravelersDiaryMonthAsync(summary, Cookie));
+    }
+
     [Fact]
     public async Task BusinessErrorIsNotAnEmptyDiary()
     {
