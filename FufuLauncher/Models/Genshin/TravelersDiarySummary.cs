@@ -127,6 +127,7 @@ public class DayData
 
 public class MonthData
 {
+    [JsonRequired]
     [JsonPropertyName("current_primogems")]
     public long CurrentPrimogems
     {
@@ -134,6 +135,7 @@ public class MonthData
         set;
     }
 
+    [JsonRequired]
     [JsonPropertyName("current_mora")]
     public long CurrentMora
     {

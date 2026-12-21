@@ -215,6 +215,19 @@ public sealed class TravelersDiaryTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetTravelersDiaryMonthAsync(summary, Cookie));
     }
 
+    [Theory]
+    [InlineData("current_primogems")]
+    [InlineData("current_mora")]
+    public async Task MissingTotalsCannotBeTreatedAsZeroIncome(string key)
+    {
+        var summary = Summary();
+        summary["month_data"]!.AsObject().Remove(key);
+        using var http = Client((_, _) => Json(summary));
+        var service = new GenshinService(new GenshinApiClient(http));
+        await Assert.ThrowsAsync<System.Text.Json.JsonException>(() =>
+            service.GetTravelersDiarySummaryAsync(Uid, Cookie, Region, 12));
+    }
+
     [Fact]
     public async Task BusinessErrorIsNotAnEmptyDiary()
     {
