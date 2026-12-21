@@ -88,7 +88,7 @@ internal static class McpToolCatalog
         new("open_tool_window", McpToolCategories.Interface, "McpTool_OpenToolWindow",
             "McpTool_OpenToolWindowCaption",
             "Open one of the toolbox tool windows, for example gacha analysis, data center, calculator or achievements.",
-            """{"type":"object","properties":{"tool":{"type":"string","enum":["gacha_analysis","data_center","calculator","cycle_challenge","achievements","inventory","player_info","daily_note","bbs","video_resources","community","miyoushe"],"description":"Tool id."}},"required":["tool"],"additionalProperties":false}"""),
+            """{"type":"object","properties":{"tool":{"type":"string","enum":["gacha_analysis","data_center","calculator","travelers_diary","cycle_challenge","achievements","inventory","player_info","daily_note","bbs","video_resources","community","miyoushe"],"description":"Tool id."}},"required":["tool"],"additionalProperties":false}"""),
 
         new("set_window_state", McpToolCategories.Interface, "McpTool_SetWindowState",
             "McpTool_SetWindowStateCaption",

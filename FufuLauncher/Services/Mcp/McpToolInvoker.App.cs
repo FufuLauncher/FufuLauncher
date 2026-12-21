@@ -35,6 +35,7 @@ public sealed partial class McpToolInvoker
             ["gacha_analysis"] = () => new GachaAnalysisWindow(),
             ["data_center"] = () => new DataCenterWindow(),
             ["calculator"] = () => new CalculatorWindow(),
+            ["travelers_diary"] = () => App.GetService<GenshinDataWindow>(),
             ["cycle_challenge"] = () => new CycleChallengeWindow(),
             ["achievements"] = () => new AchievementWindow(),
             ["inventory"] = () => new InventoryWindow(),
