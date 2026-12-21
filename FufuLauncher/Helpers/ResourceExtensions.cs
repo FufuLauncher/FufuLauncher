@@ -63,6 +63,7 @@ public static class ResourceExtensions
                 LoadResw(Path.Combine(exeDir, "Strings", "pt-BR", "Resources.resw"), "pt-BR");
                 LoadResw(Path.Combine(exeDir, "Strings", "es-MX", "Resources.resw"), "es-MX");
                 LoadResw(Path.Combine(exeDir, "Strings", "hi-IN", "Resources.resw"), "hi-IN");
+                LoadResw(Path.Combine(exeDir, "Strings", "vi-VN", "Resources.resw"), "vi-VN");
 
                 DebugLog.Info("ResourceExtensions",
                     $"[ResourceExt] Loaded {_resources.Count} language(s): {string.Join(", ", _resources.Keys)}");
@@ -128,15 +129,19 @@ public static class ResourceExtensions
                 return result;
 
 
-            if (culture != "zh-CN" &&
-                _resources.TryGetValue("zh-CN", out var zhDict) &&
-                zhDict.TryGetValue(resourceKey, out var zhResult))
-                return zhResult;
+            bool preferChinese = culture == null || culture.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+            string firstFallback = preferChinese ? "zh-CN" : "en-US";
+            string secondFallback = preferChinese ? "en-US" : "zh-CN";
 
-            if (culture != "en-US" &&
-                _resources.TryGetValue("en-US", out var enDict) &&
-                enDict.TryGetValue(resourceKey, out var enResult))
-                return enResult;
+            if (culture != firstFallback &&
+                _resources.TryGetValue(firstFallback, out var firstDict) &&
+                firstDict.TryGetValue(resourceKey, out var firstResult))
+                return firstResult;
+
+            if (culture != secondFallback &&
+                _resources.TryGetValue(secondFallback, out var secondDict) &&
+                secondDict.TryGetValue(resourceKey, out var secondResult))
+                return secondResult;
 
             foreach (var kv in _resources)
             {

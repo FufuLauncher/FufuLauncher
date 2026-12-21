@@ -121,7 +121,8 @@ public sealed partial class AchievementWindow
         {
             try
             {
-                string keyword = WebUtility.UrlEncode(item.Title);
+                string searchTitle = !string.IsNullOrWhiteSpace(item.SourceTitle) ? item.SourceTitle : item.Title;
+                string keyword = WebUtility.UrlEncode(searchTitle);
                 string url = $"{ApiEndpoints.MiyousheSearchUrl}{keyword}";
 
                 Process.Start(new ProcessStartInfo

@@ -612,6 +612,7 @@ internal sealed partial class CutscenePlayerWindow : Window
             "zh-CN" => ["chs", "zh-hans", "zh"],
             "ja-JP" => ["jp", "ja", "jpn"],
             "ko-KR" => ["kr", "ko", "kor"],
+            "vi-VN" => ["vi", "vie", "vn"],
             _ => ["en", "eng"]
         };
 
@@ -638,9 +639,10 @@ internal sealed partial class CutscenePlayerWindow : Window
             "en" or "eng" or "en-us" => "Cutscene_VoiceEnglish".GetLocalized(),
             "ja" or "jp" or "jpn" => "Cutscene_VoiceJapanese".GetLocalized(),
             "ko" or "kr" or "kor" => "Cutscene_VoiceKorean".GetLocalized(),
+            "vi" or "vie" or "vn" => "Tiếng Việt",
             _ => null
         };
-        return mapped ?? track.Name ?? track.Language ?? $"字幕 {track.Index + 1}";
+        return mapped ?? track.Name ?? track.Language ?? string.Format("Cutscene_SubtitleTrack_Format".GetLocalized(), track.Index + 1);
     }
 
     private static string FormatTime(TimeSpan time) =>

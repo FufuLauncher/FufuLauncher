@@ -327,10 +327,16 @@
   <data name="LanguageShortEnglish" xml:space="preserve">
     <value>EN</value>
   </data>
+  <data name="LanguageShortVietnamese" xml:space="preserve">
+    <value>VI</value>
+  </data>
   <data name="SwitchToEnglish" xml:space="preserve">
     <value>切换为英文</value>
   </data>
   <data name="SwitchToChinese" xml:space="preserve">
     <value>切换为中文</value>
+  </data>
+  <data name="SwitchToVietnamese" xml:space="preserve">
+    <value>切换为越南语</value>
   </data>
 </root>

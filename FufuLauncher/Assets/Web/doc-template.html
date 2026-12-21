@@ -596,7 +596,7 @@
         __BODY__
     </main>
     <nav class="toc hide" id="toc">
-        <div class="tt">本页目录</div>
+        <div class="tt">__TOC_TITLE__</div>
     </nav>
 </div>
 <div id="lb"><span class="x">&#215;</span><img alt="">
@@ -737,14 +737,14 @@
             var b = document.createElement("button");
             b.className = "copybtn";
             b.type = "button";
-            b.textContent = "复制";
+            b.textContent = __COPY_LABEL__;
             b.addEventListener("click", function () {
                 var t = text.replace(/\u00a0/g, " ");
 
                 function done(ok) {
-                    b.textContent = ok ? "已复制" : "复制失败";
+                    b.textContent = ok ? __COPIED_LABEL__ : __COPY_FAILED_LABEL__;
                     setTimeout(function () {
-                        b.textContent = "复制";
+                        b.textContent = __COPY_LABEL__;
                     }, 1400);
                 }
 

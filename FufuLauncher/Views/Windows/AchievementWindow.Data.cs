@@ -33,12 +33,12 @@ public sealed partial class AchievementWindow
             {
                 var cat = new AchievementCategory
                 {
-                    Name = catEntity.Name,
+                    Name = GameLocalizationOverlay.TranslateAchievementCategory(catEntity.Name),
                     IconUrl = catEntity.IconUrl,
                     Achievements = new ObservableCollection<AchievementItem>()
                 };
                 rawCategories.Add(cat);
-                categoryMap[cat.Name] = cat;
+                categoryMap[catEntity.Name] = cat;
             }
 
             _itemUids.Clear();
@@ -57,6 +57,24 @@ public sealed partial class AchievementWindow
                 if (item != null && categoryMap.TryGetValue(catName, out var cat))
                 {
                     item.Id = ach.Id;
+                    if (GameLocalizationOverlay.GetAchievementText(ach.Id) is { } localizedText)
+                    {
+                        if (!string.IsNullOrEmpty(localizedText.Title))
+                        {
+                            var originalTitle = item.Title;
+                            item.SourceTitle ??= originalTitle;
+                            item.Title = localizedText.Title;
+                            if (string.IsNullOrEmpty(item.SeriesMasterTitle) ||
+                                string.Equals(item.SeriesMasterTitle, originalTitle, StringComparison.Ordinal))
+                            {
+                                item.SeriesMasterTitle = localizedText.Title;
+                            }
+                        }
+                        if (!string.IsNullOrEmpty(localizedText.Description))
+                        {
+                            item.Description = localizedText.Description;
+                        }
+                    }
                     item.IsCompleted = isCompleted;
                     item.CurrentProgress = currentProgress;
                     item.MaxProgress = maxProgress;
@@ -94,6 +112,7 @@ public sealed partial class AchievementWindow
                             Title = !string.IsNullOrEmpty(firstChild.SeriesMasterTitle)
                                 ? firstChild.SeriesMasterTitle
                                 : firstChild.Title,
+                            SourceTitle = firstChild.SourceTitle,
                             Description = firstChild.Description,
                             Version = firstChild.Version,
                             ItemIconUrl = firstChild.ItemIconUrl,

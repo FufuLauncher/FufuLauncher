@@ -7142,8 +7142,8 @@ Click the button below to open your browser and download manually.</value>
     <value>Trust package not deployed: place the certificate and manifest files under Assets\Trust, or click "Update now" to sync from the official endpoint.</value>
   </data>
   <data name="ModTrust_StatusFormat" xml:space="preserve">
-    <value>Status: {0}</value>
-    <value>Sync endpoint: {1}</value>
+    <value>Status: {0}
+Sync endpoint: {1}</value>
   </data>
   <data name="ModTrust_InstalledUser" xml:space="preserve">
     <value>installed (current user)</value>
@@ -7206,11 +7206,11 @@ Click the button below to open your browser and download manually.</value>
     <value>Code signature verification failed</value>
   </data>
   <data name="ModTrust_BlockedMsg" xml:space="preserve">
-    <value>This file failed signature verification and was blocked:</value>
-    <value></value>
-    <value>{0}</value>
-    <value></value>
-    <value>See Settings -&gt; Security -&gt; Code signing trust for details.</value>
+    <value>This file failed signature verification and was blocked:
+
+{0}
+
+See Settings -&gt; Security -&gt; Code signing trust for details.</value>
   </data>
   <data name="ModTrust_WarnTitle" xml:space="preserve">
     <value>Code signing notice</value>
@@ -14154,5 +14154,273 @@ Continue to the project page?</value>
   </data>
   <data name="Mcp_ClientCopyFailed" xml:space="preserve">
     <value>Failed to copy configuration snippet to clipboard.</value>
+  </data>
+
+  <data name="LangVi" xml:space="preserve">
+    <value>Tiếng Việt</value>
+  </data>
+  <data name="Help_TocTitle" xml:space="preserve">
+    <value>On this page</value>
+  </data>
+  <data name="Help_CopyCode" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Help_CopiedCode" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="Help_CopyFailed" xml:space="preserve">
+    <value>Copy failed</value>
+  </data>
+  <data name="Cutscene_SubtitleTrack_Format" xml:space="preserve">
+    <value>Subtitle {0}</value>
+  </data>
+  <data name="HDR_Info_ColorSpace" xml:space="preserve">
+    <value>Color space</value>
+  </data>
+  <data name="HDR_Info_MaxLuminance" xml:space="preserve">
+    <value>Peak brightness</value>
+  </data>
+  <data name="HDR_Info_FullFrameLuminance" xml:space="preserve">
+    <value>Max full-frame brightness</value>
+  </data>
+  <data name="HDR_Info_SdrWhiteLevel" xml:space="preserve">
+    <value>SDR white level</value>
+  </data>
+  <data name="DataCenterPdf_ReportTitle" xml:space="preserve">
+    <value>DATA CENTER</value>
+  </data>
+  <data name="DataCenterPdf_ReportSubtitle" xml:space="preserve">
+    <value>COMPREHENSIVE ANALYSIS REPORT</value>
+  </data>
+  <data name="DataCenterPdf_CoverDesc" xml:space="preserve">
+    <value>This report brings together character training, endgame performance, banner history and rerun timing into one professional, printable snapshot.</value>
+  </data>
+  <data name="DataCenterPdf_MetadataTitle" xml:space="preserve">
+    <value>REPORT METADATA</value>
+  </data>
+  <data name="DataCenterPdf_ExportedFmt" xml:space="preserve">
+    <value>Exported: {0}  ·  FufuLauncher {1}</value>
+  </data>
+  <data name="DataCenterPdf_SnapshotFmt" xml:space="preserve">
+    <value>Data snapshot: {0}</value>
+  </data>
+  <data name="DataCenterPdf_AttributionFmt" xml:space="preserve">
+    <value>Attribution: {0}</value>
+  </data>
+  <data name="DataCenterPdf_Contents" xml:space="preserve">
+    <value>Contents</value>
+  </data>
+  <data name="DataCenterPdf_TocLine" xml:space="preserve">
+    <value>01  Executive overview    02  Character intelligence    03  Spiral Abyss    04  Stygian Onslaught    05  Banners &amp; reruns    06  Methodology</value>
+  </data>
+  <data name="DataCenterPdf_FooterCover" xml:space="preserve">
+    <value>FufuLauncher · Data Center Analysis</value>
+  </data>
+  <data name="DataCenterPdf_OverviewTitle" xml:space="preserve">
+    <value>Executive overview</value>
+  </data>
+  <data name="DataCenterPdf_OverviewSub" xml:space="preserve">
+    <value>A concise view of the current environment and highest-impact decisions.</value>
+  </data>
+  <data name="DataCenterPdf_Takeaways" xml:space="preserve">
+    <value>Analyst takeaways</value>
+  </data>
+  <data name="DataCenterPdf_TopTier" xml:space="preserve">
+    <value>Top tier this period</value>
+  </data>
+  <data name="DataCenterPdf_ValuePicks" xml:space="preserve">
+    <value>Worth pulling for</value>
+  </data>
+  <data name="DataCenterPdf_Rising" xml:space="preserve">
+    <value>Rising usage</value>
+  </data>
+  <data name="DataCenterPdf_Falling" xml:space="preserve">
+    <value>Falling usage</value>
+  </data>
+  <data name="DataCenterPdf_CharactersTitle" xml:space="preserve">
+    <value>Character intelligence</value>
+  </data>
+  <data name="DataCenterPdf_CharactersSubFmt" xml:space="preserve">
+    <value>{0} tracked characters · latest-period meta score combines Abyss, Stygian, ownership and field share.</value>
+  </data>
+  <data name="DataCenterPdf_Highlights" xml:space="preserve">
+    <value>High-impact profiles</value>
+  </data>
+  <data name="DataCenterPdf_MetaStatsFmt" xml:space="preserve">
+    <value>Meta {0}  |  Abyss {1}  |  Stygian {2}</value>
+  </data>
+  <data name="DataCenterPdf_BuildFmt" xml:space="preserve">
+    <value>Build: {0}</value>
+  </data>
+  <data name="DataCenterPdf_PeriodSubFmt" xml:space="preserve">
+    <value>Selected period: {0} · {1}</value>
+  </data>
+  <data name="DataCenterPdf_RetryDist" xml:space="preserve">
+    <value>Retry count distribution</value>
+  </data>
+  <data name="DataCenterPdf_TierLandscape" xml:space="preserve">
+    <value>Tier landscape</value>
+  </data>
+  <data name="DataCenterPdf_UsageMovement" xml:space="preserve">
+    <value>Usage movement</value>
+  </data>
+  <data name="DataCenterPdf_CharacterRankings" xml:space="preserve">
+    <value>Character rankings</value>
+  </data>
+  <data name="DataCenterPdf_PopularTeams" xml:space="preserve">
+    <value>Popular team compositions</value>
+  </data>
+  <data name="DataCenterPdf_WishesTitle" xml:space="preserve">
+    <value>Banner &amp; rerun intelligence</value>
+  </data>
+  <data name="DataCenterPdf_WishesSub" xml:space="preserve">
+    <value>Live availability, historical banner appearances and interval-based rerun forecasts.</value>
+  </data>
+  <data name="DataCenterPdf_ActiveNow" xml:space="preserve">
+    <value>Available now / upcoming</value>
+  </data>
+  <data name="DataCenterPdf_MostReruns" xml:space="preserve">
+    <value>Most reruns</value>
+  </data>
+  <data name="DataCenterPdf_Frequent4Star" xml:space="preserve">
+    <value>Frequent 4-star features</value>
+  </data>
+  <data name="DataCenterPdf_RerunWatch" xml:space="preserve">
+    <value>Rerun watch</value>
+  </data>
+  <data name="DataCenterPdf_CharBannerHist" xml:space="preserve">
+    <value>Character banner history</value>
+  </data>
+  <data name="DataCenterPdf_WeaponBannerHist" xml:space="preserve">
+    <value>Weapon banner history</value>
+  </data>
+  <data name="DataCenterPdf_MethodTitle" xml:space="preserve">
+    <value>Methodology &amp; source notes</value>
+  </data>
+  <data name="DataCenterPdf_MethodSub" xml:space="preserve">
+    <value>How to read this report responsibly.</value>
+  </data>
+  <data name="DataCenterPdf_PreparedBy" xml:space="preserve">
+    <value>Prepared by FufuLauncher · Data Center</value>
+  </data>
+  <data name="DataCenterPdf_PageFmt" xml:space="preserve">
+    <value>Page </value>
+  </data>
+  <data name="DataCenterPdf_EntriesFmt" xml:space="preserve">
+    <value>{0} entries</value>
+  </data>
+  <data name="DataCenterPdf_RosterTitle" xml:space="preserve">
+    <value>Complete character roster</value>
+  </data>
+  <data name="DataCenterPdf_ColCharacter" xml:space="preserve">
+    <value>Character</value>
+  </data>
+  <data name="DataCenterPdf_ColUse" xml:space="preserve">
+    <value>Use</value>
+  </data>
+  <data name="DataCenterPdf_ColOwn" xml:space="preserve">
+    <value>Own</value>
+  </data>
+  <data name="DataCenterPdf_ColTier" xml:space="preserve">
+    <value>Tier</value>
+  </data>
+  <data name="DataCenterPdf_ColTime" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="DataCenterPdf_ColMeta" xml:space="preserve">
+    <value>Meta</value>
+  </data>
+  <data name="DataCenterPdf_ColAbyss" xml:space="preserve">
+    <value>Abyss</value>
+  </data>
+  <data name="DataCenterPdf_ColRecWeapon" xml:space="preserve">
+    <value>Recommended weapon</value>
+  </data>
+  <data name="DataCenterPdf_ColTeam" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="DataCenterPdf_ColBuildable" xml:space="preserve">
+    <value>Buildable</value>
+  </data>
+  <data name="DataCenterPdf_ColAttendance" xml:space="preserve">
+    <value>Attendance</value>
+  </data>
+  <data name="DataCenterPdf_ColItem" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="DataCenterPdf_ColDaysWaiting" xml:space="preserve">
+    <value>Days waiting</value>
+  </data>
+  <data name="DataCenterPdf_ColAverage" xml:space="preserve">
+    <value>Average</value>
+  </data>
+  <data name="DataCenterPdf_ColStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="DataCenterPdf_ColForecast" xml:space="preserve">
+    <value>Forecast</value>
+  </data>
+  <data name="DataCenterPdf_ColVersion" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="DataCenterPdf_ColSchedule" xml:space="preserve">
+    <value>Schedule</value>
+  </data>
+  <data name="DataCenterPdf_ColStar5" xml:space="preserve">
+    <value>5-star features</value>
+  </data>
+  <data name="DataCenterPdf_ColStar4" xml:space="preserve">
+    <value>4-star features</value>
+  </data>
+  <data name="DataCenterPdf_NoMovers" xml:space="preserve">
+    <value>No comparable movement data available.</value>
+  </data>
+  <data name="DataCenterPdf_MethodSourceLabel" xml:space="preserve">
+    <value>Data source</value>
+  </data>
+  <data name="DataCenterPdf_MethodTimeLabel" xml:space="preserve">
+    <value>Snapshot time</value>
+  </data>
+  <data name="DataCenterPdf_MethodCoverageLabel" xml:space="preserve">
+    <value>Coverage</value>
+  </data>
+  <data name="DataCenterPdf_MethodCoverageBody" xml:space="preserve">
+    <value>Character training averages, Spiral Abyss and Stygian performance, wish history and rerun intervals were combined where available.</value>
+  </data>
+  <data name="DataCenterPdf_MethodMetaLabel" xml:space="preserve">
+    <value>Meta score</value>
+  </data>
+  <data name="DataCenterPdf_MethodMetaBody" xml:space="preserve">
+    <value>The character meta score weighs Abyss pick rate (40%), Stygian pick rate (25%), ownership-adjusted field share (20%), and ownership (15%). It is a descriptive popularity/performance signal, not a guarantee of individual account results.</value>
+  </data>
+  <data name="DataCenterPdf_MethodPeriodLabel" xml:space="preserve">
+    <value>Period handling</value>
+  </data>
+  <data name="DataCenterPdf_MethodPeriodBody" xml:space="preserve">
+    <value>Character scores use the latest available endgame data. Abyss and Stygian chapters use the periods selected in the Data Center at export time.</value>
+  </data>
+  <data name="DataCenterPdf_MethodImagesLabel" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="DataCenterPdf_MethodImagesBody" xml:space="preserve">
+    <value>Avatar and banner artwork are included when the public source was reachable during report creation. An unavailable image does not change the numerical analysis.</value>
+  </data>
+  <data name="DataCenterPdf_MethodDisclaimerLabel" xml:space="preserve">
+    <value>Disclaimer</value>
+  </data>
+  <data name="DataCenterPdf_MethodDisclaimerBody" xml:space="preserve">
+    <value>These are community-provided aggregate statistics. Game balance, banners and datasets can change without notice; treat advice as analytical context rather than official information.</value>
+  </data>
+  <data name="Video_SpeedOverlay_Format" xml:space="preserve">
+    <value>{0} Fast Forward</value>
+  </data>
+  <data name="Community_OpBadge" xml:space="preserve">
+    <value>  · OP</value>
+  </data>
+  <data name="GameRole_Server_Celestia" xml:space="preserve">
+    <value>Celestia</value>
+  </data>
+  <data name="GameRole_Server_Irminsul" xml:space="preserve">
+    <value>Irminsul</value>
   </data>
 </root>

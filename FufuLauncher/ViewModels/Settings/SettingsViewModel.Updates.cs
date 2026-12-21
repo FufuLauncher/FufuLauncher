@@ -56,6 +56,10 @@ public partial class SettingsViewModel
             {
                 var arguments = $"--use-third-party-cdn={IsUseThirdPartyCDNEnabled.ToString().ToLower()}" +
                                 $" --installed-version={AppVersionHelper.FullVersion}";
+                if (ResourceExtensions.CurrentCulture?.StartsWith("vi", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    arguments += " --lang=vi-VN";
+                }
                 if (isPreview)
                 {
                     arguments += " --preview";

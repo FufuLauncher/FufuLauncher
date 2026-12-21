@@ -5,3 +5,8 @@ internal static class LocalizationStub
 {
     public static string GetLocalized(this string key) => key;
 }
+
+internal static class ResourceExtensions
+{
+    public static string? CurrentCulture => null;
+}

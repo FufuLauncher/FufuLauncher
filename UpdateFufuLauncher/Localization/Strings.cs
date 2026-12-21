@@ -15,9 +15,11 @@ public sealed class Strings : INotifyPropertyChanged
 {
     private const string ChineseLanguage = "zh-CN";
     private const string EnglishLanguage = "en-US";
+    private const string VietnameseLanguage = "vi-VN";
 
     private Dictionary<string, string> _resources;
     private string _currentLanguage;
+    private readonly bool _vietnameseEnabled;
 
     public static Strings Instance { get; } = new();
 
@@ -27,11 +29,14 @@ public sealed class Strings : INotifyPropertyChanged
 
     public static string CurrentLanguage => Instance._currentLanguage;
 
+    internal static bool IsVietnameseMode => Instance._vietnameseEnabled;
+
     public string this[string key] => GetValue(key);
 
     private Strings()
     {
         _currentLanguage = DetectLanguage();
+        _vietnameseEnabled = string.Equals(_currentLanguage, VietnameseLanguage, StringComparison.OrdinalIgnoreCase);
         _resources = LoadResources(_currentLanguage);
     }
 
@@ -40,8 +45,22 @@ public sealed class Strings : INotifyPropertyChanged
     public static string Format(string key, params object?[] args) =>
         string.Format(CultureInfo.CurrentCulture, Instance.GetValue(key), args);
 
-    public static void ToggleLanguage() =>
-        Instance.SetLanguage(Instance._currentLanguage == ChineseLanguage ? EnglishLanguage : ChineseLanguage);
+    public static void ToggleLanguage()
+    {
+        if (!Instance._vietnameseEnabled)
+        {
+            Instance.SetLanguage(Instance._currentLanguage == ChineseLanguage ? EnglishLanguage : ChineseLanguage);
+            return;
+        }
+
+        string next = Instance._currentLanguage switch
+        {
+            ChineseLanguage => EnglishLanguage,
+            EnglishLanguage => VietnameseLanguage,
+            _ => ChineseLanguage,
+        };
+        Instance.SetLanguage(next);
+    }
 
     private string GetValue(string key) =>
         _resources.TryGetValue(key, out string? value) ? value : key;
@@ -60,10 +79,35 @@ public sealed class Strings : INotifyPropertyChanged
         LanguageChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private static string DetectLanguage()
+    private static string DetectLanguage() =>
+        DetectLanguage(Environment.GetCommandLineArgs(), CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+
+    internal static string DetectLanguage(string[] args, string systemTwoLetterIsoLanguage)
     {
-        string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        return string.Equals(language, "zh", StringComparison.OrdinalIgnoreCase) ? ChineseLanguage : EnglishLanguage;
+        for (int i = 0; i < args.Length; i++)
+        {
+            string arg = args[i];
+            string? raw = null;
+            if (arg.StartsWith("--lang=", StringComparison.OrdinalIgnoreCase))
+            {
+                raw = arg["--lang=".Length..];
+            }
+            else if (string.Equals(arg, "--lang", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+            {
+                raw = args[++i];
+            }
+
+            if (raw != null && raw.Trim().StartsWith("vi", StringComparison.OrdinalIgnoreCase))
+            {
+                return VietnameseLanguage;
+            }
+        }
+
+        if (string.Equals(systemTwoLetterIsoLanguage, "vi", StringComparison.OrdinalIgnoreCase))
+            return VietnameseLanguage;
+        return string.Equals(systemTwoLetterIsoLanguage, "zh", StringComparison.OrdinalIgnoreCase)
+            ? ChineseLanguage
+            : EnglishLanguage;
     }
 
     private static Dictionary<string, string> LoadResources(string language)

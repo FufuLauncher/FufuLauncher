@@ -43,7 +43,7 @@ public class GenshinApiClient
         string url;
         if (isOs)
         {
-            url = $"{ApiEndpoints.TravelersDiaryMonthInfoOsUrl}?month={month}&region={region}&uid={uid}&lang=zh-cn";
+            url = $"{ApiEndpoints.TravelersDiaryMonthInfoOsUrl}?month={month}&region={region}&uid={uid}&lang={HoyolabLanguageHelper.GetLanguageCode()}";
         }
         else
         {

@@ -184,11 +184,11 @@ public class HoyolabRoleResolverService : IHoyolabRoleResolverService
         string origin = ApiEndpoints.ActHoyolabBase)
     {
         request.Headers.TryAddWithoutValidation("Accept", "application/json, text/plain, */*");
-        request.Headers.TryAddWithoutValidation("Accept-Language", "zh-CN,en-US;q=0.8");
+        request.Headers.TryAddWithoutValidation("Accept-Language", HoyolabLanguageHelper.GetAcceptLanguage());
         request.Headers.TryAddWithoutValidation("Cookie", cookie);
         request.Headers.TryAddWithoutValidation("x-rpc-app_version", "3.13.0");
         request.Headers.TryAddWithoutValidation("x-rpc-client_type", "5");
-        request.Headers.TryAddWithoutValidation("x-rpc-language", "zh-cn");
+        request.Headers.TryAddWithoutValidation("x-rpc-language", HoyolabLanguageHelper.GetLanguageCode());
         request.Headers.TryAddWithoutValidation("x-rpc-device_id", Guid.NewGuid().ToString("N"));
         request.Headers.TryAddWithoutValidation("x-rpc-game_biz", GameBiz);
         request.Headers.TryAddWithoutValidation("X-Requested-With", "com.mihoyo.hoyolab");

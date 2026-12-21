@@ -327,10 +327,16 @@ For safety, the installation was stopped and the file was deleted automatically.
   <data name="LanguageShortEnglish" xml:space="preserve">
     <value>EN</value>
   </data>
+  <data name="LanguageShortVietnamese" xml:space="preserve">
+    <value>VI</value>
+  </data>
   <data name="SwitchToEnglish" xml:space="preserve">
     <value>Switch to English</value>
   </data>
   <data name="SwitchToChinese" xml:space="preserve">
     <value>Switch to Chinese</value>
+  </data>
+  <data name="SwitchToVietnamese" xml:space="preserve">
+    <value>Switch to Vietnamese</value>
   </data>
 </root>

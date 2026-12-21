@@ -246,6 +246,13 @@ public partial class AchievementItem : ObservableObject
         set;
     }
 
+    [JsonIgnore]
+    public string? SourceTitle
+    {
+        get;
+        set;
+    }
+
     [JsonPropertyName("stage_index")]
     public int StageIndex
     {
