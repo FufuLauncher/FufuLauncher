@@ -35,7 +35,11 @@ public sealed partial class HelpPage : Page
         this.InitializeComponent();
         this.Loaded += HelpPage_Loaded;
         ViewModel.PropertyChanged += ViewModel_PropertyChanged;
-        ViewModel.SidebarTitlesUpdated += () => DispatcherQueue.TryEnqueue(() => BuildTree(SearchBox?.Text));
+        ViewModel.SidebarTitlesUpdated += () => DispatcherQueue.TryEnqueue(() =>
+        {
+            BuildTree(SearchBox.Text);
+            UpdateSearchSummary();
+        });
         ActualThemeChanged += (_, _) => RequestRender();
     }
 
@@ -235,12 +239,16 @@ public sealed partial class HelpPage : Page
         }
 
         ViewModel.UpdateSearchHits(trimmed);
+        UpdateSearchSummary();
+        global::Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase.ShowAttachedFlyout(SearchBox);
+    }
+
+    private void UpdateSearchSummary()
+    {
         var n = ViewModel.SearchHits.Count;
         SearchFlyoutSummary.Text = n > 0
             ? string.Format("HelpPage_SearchResults".GetLocalized(), n)
             : "HelpPage_NoResults".GetLocalized();
-
-        global::Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase.ShowAttachedFlyout(SearchBox);
     }
 
     private void HideSearchFlyout()

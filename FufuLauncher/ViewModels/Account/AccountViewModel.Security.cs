@@ -8,7 +8,6 @@ using CommunityToolkit.Mvvm.Messaging;
 using FufuLauncher.Constants;
 using FufuLauncher.Helpers;
 using FufuLauncher.Messages;
-using FufuLauncher.Models.MiHoYo.Identity;
 using FufuLauncher.Services;
 using FufuLauncher.Views;
 using Windows.ApplicationModel.DataTransfer;
@@ -82,67 +81,20 @@ public partial class AccountViewModel
 
     private async Task RefreshCookieAsync()
     {
-        try
+        var activeId = _accountManager.ActiveAccountId;
+        RunOnUIThread(() => StatusMessage = "Account_RefreshingCookie".GetLocalized());
+        var status = await _accountManager.RefreshActiveCookiesAsync();
+        RunOnUIThread(() =>
         {
-            var account = _accountManager.GetActiveAccountEntry();
-            var activeId = account?.Id;
-            if (activeId == null)
-            {
-                RunOnUIThread(() =>
-                {
-                    StatusMessage = "Account_NoLoginInfo".GetLocalized();
-                    WeakReferenceMessenger.Default.Send(new NotificationMessage("Home_RefreshFailed".GetLocalized(),
-                        "Home_NoActiveAccount".GetLocalized(), NotificationType.Error));
-                });
-                return;
-            }
-
-            var serverType = ServerTypeExtensions.ParseServerType(account!.ServerType);
-            var cookies = await _accountManager.LoadCookiesAsync(activeId);
-            if (cookies == null || cookies.Count == 0)
-            {
-                RunOnUIThread(() =>
-                {
-                    StatusMessage = "Account_NoValidCookie".GetLocalized();
-                    WeakReferenceMessenger.Default.Send(new NotificationMessage("Home_RefreshFailed".GetLocalized(),
-                        "Home_CannotLoadCredentials".GetLocalized(), NotificationType.Error));
-                });
-                return;
-            }
-
-            RunOnUIThread(() => StatusMessage = "Account_RefreshingCookie".GetLocalized());
-
-            using var tokenService = new TokenRefreshService();
-            var refreshResult = await tokenService.RefreshAccountCookiesWithStatusAsync(
-                activeId,
-                () => _accountManager.LoadCookiesAsync(activeId),
-                (expected, updated) => _accountManager.UpdateCookiesAsync(activeId, expected, updated),
-                serverType,
-                isManual: true);
-
-            RunOnUIThread(() => StatusMessage = (refreshResult.Saved
-                ? "Account_CookieRefreshSuccess"
-                : "Account_CookieRefreshFailed").GetLocalized());
-        }
-        catch (Exception ex)
-        {
-            RunOnUIThread(() =>
-            {
-                StatusMessage = string.Format("Account_CookieRefreshFailed_Format".GetLocalized(), ex.Message);
-                WeakReferenceMessenger.Default.Send(new NotificationMessage("Home_RefreshFailed".GetLocalized(),
-                    ex.Message, NotificationType.Error));
-            });
-        }
+            if (_accountManager.ActiveAccountId == activeId)
+                StatusMessage = status;
+        });
     }
 
     private async Task OpenSecurityCenterAsync() =>
         await OpenSecurityWindowInternalAsync(
             isOversea => isOversea ? ApiEndpoints.AccountSecurityOsUrl : ApiEndpoints.AccountSecurityUrl,
             "Account_OpeningSecurityCenter".GetLocalized());
-
-    private static bool IsAccountOversea(Models.AccountEntry? account) =>
-        account != null && (string.Equals(account.ServerType, "os", StringComparison.OrdinalIgnoreCase) ||
-                            account.Id.StartsWith("os_", StringComparison.OrdinalIgnoreCase));
 
     private async Task OpenSecurityWindowInternalAsync(Func<bool, string> resolveUrl, string loadingMsg)
     {
@@ -153,7 +105,7 @@ public partial class AccountViewModel
             if (active == null) return;
 
             string activeId = active.Id;
-            bool isOversea = IsAccountOversea(active);
+            bool isOversea = active.ServerType == "os";
             string url = resolveUrl(isOversea);
 
             var cookies = await _accountManager.LoadCookiesAsync(activeId);
@@ -164,6 +116,7 @@ public partial class AccountViewModel
 
             RunOnUIThread(() =>
             {
+                if (_accountManager.ActiveAccountId != activeId) return;
                 var window = new SecurityWebWindow(cookieString, url, isOversea);
                 window.Activate();
                 StatusMessage = "Common_Opened".GetLocalized();

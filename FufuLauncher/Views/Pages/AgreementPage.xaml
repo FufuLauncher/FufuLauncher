@@ -74,7 +74,8 @@
                     <Grid>
                         <ScrollViewer x:Name="AgreementScrollViewer" Padding="16,12" VerticalScrollBarVisibility="Auto"
                                       ViewChanged="OnAgreementScrollChanged">
-                            <TextBlock Text="{x:Bind ViewModel.AgreementText, Mode=OneWay}"
+                            <TextBlock x:Name="AgreementBody"
+                                       Text="{x:Bind ViewModel.Agreement.Text, Mode=OneWay}"
                                        TextWrapping="Wrap"
                                        FontSize="12.5"
                                        LineHeight="20"
@@ -117,7 +118,7 @@
                 </Border>
 
                 <CheckBox Grid.Row="1"
-                          IsChecked="{x:Bind ViewModel.IsAgreementChecked, Mode=TwoWay}"
+                          IsChecked="{x:Bind ViewModel.Agreement.IsChecked, Mode=TwoWay}"
                           IsEnabled="{x:Bind ViewModel.CanAcceptAgreement, Mode=OneWay}"
                           Margin="0,8,0,0"
                           Content="{helpers:Loc Key=AgreementPage_AgreeCheck}" />
@@ -428,9 +429,19 @@
               Background="{ThemeResource LayerFillColorDefaultBrush}"
               Visibility="{x:Bind ViewModel.AgreementVisibility, Mode=OneWay}">
 
-            <Button Content="{helpers:Loc Key=AgreementPage_Next}"
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <HyperlinkButton Content="{helpers:Loc Key=AgreementPage_TranslationSource}"
+                             HorizontalAlignment="Left"
+                             Visibility="{x:Bind ViewModel.Agreement.HasTranslation, Mode=OneWay}"
+                             Click="OnShowOriginalClick" />
+
+            <Button Grid.Column="1" Content="{helpers:Loc Key=AgreementPage_Next}"
                     Click="OnAgreementNextClick"
-                    IsEnabled="{x:Bind ViewModel.IsAgreementChecked, Mode=OneWay}"
+                    IsEnabled="{x:Bind ViewModel.Agreement.IsChecked, Mode=OneWay}"
                     HorizontalAlignment="Right"
                     CornerRadius="4"
                     Padding="24,8" />

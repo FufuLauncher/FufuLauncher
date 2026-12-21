@@ -11,6 +11,16 @@ public static class LanguagePreferenceResolver
 {
     public const string FallbackCulture = "zh-CN";
 
+    public static bool IsVietnamese(string? culture) =>
+        string.Equals(culture, "vi-VN", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(culture, "vi", StringComparison.OrdinalIgnoreCase);
+
+    internal static string AnnouncementFont(string? culture) =>
+        IsVietnamese(culture) ? "zh-cn-l.ttf" : "zh-cn.ttf";
+
+    internal static (string First, string Second) ResourceFallbacks(string? culture) =>
+        IsVietnamese(culture) ? ("en-US", "zh-CN") : ("zh-CN", "en-US");
+
     private static readonly IReadOnlyDictionary<AppLanguage, string> ExplicitCultures =
         new Dictionary<AppLanguage, string>
         {

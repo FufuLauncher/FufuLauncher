@@ -6,6 +6,7 @@ Licensed under the MIT License.
 using System.Text.Json;
 using FufuLauncher.Constants;
 using FufuLauncher.Constants.MiHoYo;
+using FufuLauncher.Helpers;
 using FufuLauncher.Services.MiHoYo.Networking;
 using FufuLauncher.Services.MiHoYo.Transport;
 
@@ -77,7 +78,8 @@ public sealed class OverseaGameRecordClient
             request,
             cookieStr,
             _deviceId,
-            includeDs: true);
+            includeDs: true,
+            language: HoyolabLanguageHelper.GetLanguageCode());
 
         using HttpResponseMessage response = await _httpClient.SendAsync(request, token).ConfigureAwait(false);
         return await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);

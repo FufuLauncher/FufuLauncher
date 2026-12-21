@@ -17,6 +17,8 @@ public sealed partial class OverseaOAuthWindow : Window
     private readonly OverseaThirdPartyKind _kind;
     private readonly TaskCompletionSource<ThirdPartyToken?> _resultTcs = new();
     private ThirdPartyToken? _result;
+    private readonly AccountWebViewSession _session = new();
+    private bool _closed;
 
     public OverseaOAuthWindow(OverseaThirdPartyKind kind)
     {
@@ -54,7 +56,10 @@ public sealed partial class OverseaOAuthWindow : Window
     {
         try
         {
-            await OAuthWebView.EnsureCoreWebView2Async();
+            var (environment, options) = await _session.CreateAsync();
+            if (_closed) return;
+            await OAuthWebView.EnsureCoreWebView2Async(environment, options);
+            if (_closed) return;
             var settings = OAuthWebView.CoreWebView2.Settings;
             settings.AreDevToolsEnabled = false;
             settings.IsStatusBarEnabled = false;
@@ -62,14 +67,6 @@ public sealed partial class OverseaOAuthWindow : Window
             settings.IsPasswordAutosaveEnabled = false;
             settings.IsGeneralAutofillEnabled = false;
 
-            var cookieManager = OAuthWebView.CoreWebView2.CookieManager;
-            var cookies = await cookieManager.GetCookiesAsync(ApiEndpoints.HoyoverseAccountBase);
-            foreach (var cookie in cookies)
-            {
-                cookieManager.DeleteCookie(cookie);
-            }
-
-            OAuthWebView.CoreWebView2.NavigationStarting -= OnNavigationStarting;
             OAuthWebView.CoreWebView2.NavigationStarting += OnNavigationStarting;
 
             string languageCode =
@@ -78,6 +75,7 @@ public sealed partial class OverseaOAuthWindow : Window
         }
         catch (Exception ex)
         {
+            if (_closed) return;
             DebugLog.Info("OverseaOAuthWindow", $"[OverseaOAuthWindow] OAuth initialization failed: {ex.Message}");
             _resultTcs.TrySetResult(null);
             DispatcherQueue.TryEnqueue(Close);
@@ -133,15 +131,16 @@ public sealed partial class OverseaOAuthWindow : Window
 
     private void OverseaOAuthWindow_Closed(object sender, WindowEventArgs args)
     {
+        _closed = true;
         _resultTcs.TrySetResult(_result);
         try
         {
             if (OAuthWebView.CoreWebView2 is not null)
             {
                 OAuthWebView.CoreWebView2.NavigationStarting -= OnNavigationStarting;
-                OAuthWebView.CoreWebView2.Stop();
-                OAuthWebView.Close();
+                _session.DeleteProfile(OAuthWebView.CoreWebView2);
             }
+            OAuthWebView.Close();
         }
         catch (Exception ex)
         {

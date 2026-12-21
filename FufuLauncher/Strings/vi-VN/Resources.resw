@@ -3308,6 +3308,9 @@ Bạn phải khởi động lại trò chơi để áp dụng thay đổi!</valu
   <data name="AgreementPage_AgreeCheck" xml:space="preserve">
     <value>Tôi đã đọc và đồng ý với Thỏa thuận người dùng</value>
   </data>
+  <data name="AgreementPage_TranslationSource" xml:space="preserve">
+    <value>Bản dịch tự động · Xem bản gốc</value>
+  </data>
   <data name="AgreementPage_ScrollHint" xml:space="preserve">
     <value>Vui lòng cuộn để đọc toàn bộ thỏa thuận trước khi đồng ý</value>
   </data>

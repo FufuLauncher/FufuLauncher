@@ -37,7 +37,7 @@ public sealed partial class GameSettingsPage : Page
     #region 字段与构造函数
 
     private GameConfigData? _currentConfig;
-    private readonly string _accountsFilePath;
+    private readonly GameAccountStore _accountStore;
     private readonly ILocalSettingsService _localSettingsService;
     private Storyboard? _redeemExpandStoryboard;
     private bool _redeemCodesExpanded;
@@ -52,7 +52,7 @@ public sealed partial class GameSettingsPage : Page
         InitializeComponent();
         _localSettingsService = App.GetService<ILocalSettingsService>();
 
-        _accountsFilePath = Helpers.AppPaths.GameAccountsFile;
+        _accountStore = new GameAccountStore(AppPaths.GameAccountsFile);
 
         Loaded += GameSettingsPage_Loaded;
     }

@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using FufuLauncher.Helpers;
+using FufuLauncher.Services.MiHoYo.Networking;
 using FufuLauncher.ViewModels;
 using Xunit;
 
@@ -58,6 +59,47 @@ public sealed class LocalizationTests
     }
 
     [Fact]
+    public void OnlyVietnameseChangesAnnouncementFontAndResourceFallbacks()
+    {
+        foreach (var language in Enum.GetValues<AppLanguage>())
+        {
+            var culture = LanguagePreferenceResolver.Resolve(language, []);
+            bool vi = language == AppLanguage.vi;
+            Assert.Equal(vi ? "zh-cn-l.ttf" : "zh-cn.ttf", LanguagePreferenceResolver.AnnouncementFont(culture));
+            Assert.Equal(vi ? ("en-US", "zh-CN") : ("zh-CN", "en-US"),
+                LanguagePreferenceResolver.ResourceFallbacks(culture));
+        }
+    }
+
+    [Fact]
+    public void OnlyLocalizedHoyolabRequestsOptIntoVietnamese()
+    {
+        try
+        {
+            foreach (var language in Enum.GetValues<AppLanguage>())
+            {
+                ResourceExtensions.CurrentCulture = LanguagePreferenceResolver.Resolve(language, []);
+                bool vi = language == AppLanguage.vi;
+                using var request = new HttpRequestMessage();
+                MiHoYoHeaderFactory.ApplyHoyolabWebHeaders(request, "", "device", includeDs: false,
+                    language: HoyolabLanguageHelper.GetLanguageCode());
+                Assert.Equal(vi ? "vi-vn" : "zh-cn", Assert.Single(request.Headers.GetValues("x-rpc-language")));
+                Assert.Equal(vi ? "vi-vn,en-US;q=0.8,en;q=0.7" : "zh-CN,en-US;q=0.8",
+                    HoyolabLanguageHelper.GetAcceptLanguage());
+
+                using var unlocalized = new HttpRequestMessage();
+                MiHoYoHeaderFactory.ApplyHoyolabWebHeaders(unlocalized, "", "device", includeDs: false);
+                Assert.Equal("zh-cn", Assert.Single(unlocalized.Headers.GetValues("x-rpc-language")));
+                Assert.False(unlocalized.Headers.Contains("Accept-Language"));
+            }
+        }
+        finally
+        {
+            ResourceExtensions.CurrentCulture = null;
+        }
+    }
+
+    [Fact]
     public void LauncherVietnameseReswMatchesEnUsKeysPlaceholdersAndNfc()
     {
         var en = LoadResw(Path.Combine(RepoRoot, "FufuLauncher", "Strings", "en-US", "Resources.resw"));
@@ -100,19 +142,45 @@ public sealed class LocalizationTests
     }
 
     [Fact]
-    public void VietnameseGameOverlaysExistAndAreValidJson()
+    public void VietnameseAchievementsCoverEveryBundledCategoryAndStage()
     {
-        string locDir = Path.Combine(RepoRoot, "FufuLauncher", "Assets", "Localization");
-        string achPath = Path.Combine(locDir, "achievements.vi-VN.json");
-        string entPath = Path.Combine(locDir, "game-entities.vi-VN.json");
+        var path = Path.Combine(RepoRoot, "FufuLauncher", "Assets", "achievements.json");
+        using var catalog = JsonDocument.Parse(File.ReadAllText(path));
+        ResourceExtensions.CurrentCulture = "vi-VN";
+        try
+        {
+            foreach (var category in catalog.RootElement.EnumerateArray())
+            {
+                var source = category.GetProperty("title").GetString()!;
+                var name = GameLocalizationOverlay.TranslateAchievementCategory(source);
+                Assert.NotEqual(source, name);
+                Assert.False(string.IsNullOrWhiteSpace(name));
+                foreach (var item in category.GetProperty("achievements").EnumerateArray())
+                {
+                    int id = item.GetProperty("id").GetInt32();
+                    var localized = GameLocalizationOverlay.GetAchievementText(id);
+                    Assert.True(localized != null, $"Missing Vietnamese achievement {id} in {source}");
+                    Assert.False(string.IsNullOrWhiteSpace(localized.Title), $"Missing title for {id}");
+                    Assert.False(string.IsNullOrWhiteSpace(localized.Description), $"Missing description for {id}");
+                    Assert.DoesNotContain("{param", localized.Description);
+                    Assert.True(localized.Title.IsNormalized() && localized.Description.IsNormalized(), $"Non-NFC text for {id}");
+                }
+            }
 
-        Assert.True(File.Exists(achPath));
-        Assert.True(File.Exists(entPath));
+            Assert.Contains("45 ", GameLocalizationOverlay.GetAchievementText(80490)!.Description);
+            Assert.Contains("90 ", GameLocalizationOverlay.GetAchievementText(80491)!.Description);
+            Assert.Contains("180 ", GameLocalizationOverlay.GetAchievementText(80492)!.Description);
+        }
+        finally
+        {
+            ResourceExtensions.CurrentCulture = null;
+        }
+    }
 
-        using var achDoc = JsonDocument.Parse(File.ReadAllText(achPath));
-        Assert.True(achDoc.RootElement.GetProperty("categories").EnumerateObject().Count() >= 60);
-        Assert.True(achDoc.RootElement.GetProperty("items").EnumerateObject().Count() >= 1500);
-
+    [Fact]
+    public void VietnameseGameEntitiesExistAndAreValidJson()
+    {
+        string entPath = Path.Combine(RepoRoot, "FufuLauncher", "Assets", "Localization", "game-entities.vi-VN.json");
         using var entDoc = JsonDocument.Parse(File.ReadAllText(entPath));
         Assert.True(entDoc.RootElement.GetProperty("byId").EnumerateObject().Count() >= 300);
         Assert.True(entDoc.RootElement.GetProperty("byCnName").EnumerateObject().Count() >= 300);

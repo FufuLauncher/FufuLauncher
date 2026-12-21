@@ -23,7 +23,7 @@ public class GameAccountData
         set;
     } = string.Empty;
 
-    public DateTime LastUsed
+    public DateTime? LastUsed
     {
         get;
         set;
@@ -39,7 +39,15 @@ public class GameAccountData
     {
         get;
         set;
-    } = "cn";
+    } = string.Empty;
+
+    [System.Text.Json.Serialization.JsonExtensionData]
+    public Dictionary<string, System.Text.Json.JsonElement>? AdditionalFields { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string DisplayName => string.IsNullOrWhiteSpace(Remark) ? Name : Remark;
+
+    internal bool MigrationPending { get; set; }
 }
 
 public class RedeemCodeItem

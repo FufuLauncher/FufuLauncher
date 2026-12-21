@@ -3308,6 +3308,9 @@ Go to the Microsoft website to download and install it?</value>
   <data name="AgreementPage_AgreeCheck" xml:space="preserve">
     <value>I have read and agree to the User Agreement</value>
   </data>
+  <data name="AgreementPage_TranslationSource" xml:space="preserve">
+    <value>Machine translation · View original</value>
+  </data>
   <data name="AgreementPage_ScrollHint" xml:space="preserve">
     <value>Please scroll to read the full agreement before agreeing</value>
   </data>

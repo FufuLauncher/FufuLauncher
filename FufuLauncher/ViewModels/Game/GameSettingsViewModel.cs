@@ -5,8 +5,6 @@ Licensed under the MIT License.
 
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Text;
-using System.Text.Json;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -16,9 +14,9 @@ using FufuLauncher.Contracts.Services;
 using FufuLauncher.Helpers;
 using FufuLauncher.Messages;
 using FufuLauncher.Services;
+using FufuLauncher.Services.GameServer;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.Win32;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
 
@@ -26,6 +24,15 @@ namespace FufuLauncher.ViewModels
 {
     public class GameAccount
     {
+        public string ServerType { get; set; } = "cn";
+        internal bool MigrationPending { get; set; }
+
+        internal GameAccountData ToStored() => new()
+        {
+            Id = InnerId, Name = Name, SdkData = MihoyoSDK, LastUsed = LastUsed,
+            ServerType = ServerType, MigrationPending = MigrationPending
+        };
+
         public Guid InnerId
         {
             get;
@@ -83,8 +90,6 @@ namespace FufuLauncher.ViewModels
         private readonly IGameConfigService _gameConfigService;
         private readonly ILocalSettingsService _localSettingsService;
         private const string GamePathKey = "GameInstallationPath";
-        private const string RegistryKey = @"HKEY_CURRENT_USER\Software\miHoYo\原神";
-        private const string RegistryValueName = "MIHOYOSDK_ADL_PROD_CN_h3123967166";
 
         [ObservableProperty] private GameConfig? currentGameConfig;
 
@@ -98,7 +103,7 @@ namespace FufuLauncher.ViewModels
 
         private string? _lastLoadedPath;
         private readonly DispatcherQueue _dispatcherQueue;
-        private readonly string _accountsFilePath;
+        private readonly GameAccountStore _accountStore;
 
         public ICommand SelectGamePathCommand
         {
@@ -132,7 +137,7 @@ namespace FufuLauncher.ViewModels
             _localSettingsService = localSettingsService;
             _dispatcherQueue = App.MainWindow.DispatcherQueue;
 
-            _accountsFilePath = Helpers.AppPaths.GameAccountsFile;
+            _accountStore = new GameAccountStore(Helpers.AppPaths.GameAccountsFile);
 
             SelectGamePathCommand = new AsyncRelayCommand(SelectGamePathAsync);
             LoadAccountsCommand = new AsyncRelayCommand(LoadAccountsAsync);
@@ -260,22 +265,22 @@ namespace FufuLauncher.ViewModels
         {
             try
             {
-                CanAccessRegistry = await TestRegistryAccessAsync();
-                if (!CanAccessRegistry)
-                {
-                    DebugLog.Info("GameSettingsViewModel", "Cannot access registry");
-                    return;
-                }
-
-                var accounts = await ReadAccountsFromFileAsync();
+                var accounts = await _accountStore.LoadAsync();
                 Accounts.Clear();
                 foreach (var account in accounts.OrderByDescending(a => a.LastUsed))
                 {
-                    Accounts.Add(account);
+                    Accounts.Add(new GameAccount
+                    {
+                        InnerId = account.Id,
+                        Name = account.DisplayName,
+                        MihoyoSDK = account.SdkData,
+                        LastUsed = account.LastUsed,
+                        ServerType = account.ServerType,
+                        MigrationPending = account.MigrationPending
+                    });
                 }
 
-                var current = await GetCurrentAccountFromRegistryAsync();
-                SelectedAccount = current;
+                SelectedAccount = await GetCurrentAccountFromRegistryAsync();
             }
             catch (Exception ex)
             {
@@ -297,13 +302,6 @@ namespace FufuLauncher.ViewModels
                     return;
                 }
 
-                var accounts = await ReadAccountsFromFileAsync();
-                if (accounts.Any(a => a.Mid == current.Mid))
-                {
-                    DebugLog.Info("GameSettingsViewModel", "Account already exists");
-                    return;
-                }
-
                 var newAccount = GameAccount.Create(
                     string.Format("Blank_DefaultAccountName_Format".GetLocalized(), DateTime.Now.ToString("MMdd_HHmm"),
                         current.Mid ?? "Unknown"),
@@ -312,8 +310,8 @@ namespace FufuLauncher.ViewModels
                     current.MacAddress
                 );
 
-                accounts.Add(newAccount);
-                await WriteAccountsToFileAsync(accounts);
+                newAccount.ServerType = current.ServerType;
+                await _accountStore.AddAsync(newAccount.ToStored());
 
                 Accounts.Add(newAccount);
                 DebugLog.Info("GameSettingsViewModel", $"Account added: {newAccount.Name}");
@@ -328,14 +326,14 @@ namespace FufuLauncher.ViewModels
             }
         }
 
-        private async Task SwitchAccountAsync(GameAccount account)
+        private async Task SwitchAccountAsync(GameAccount? account)
         {
             if (account == null) return;
 
             try
             {
                 IsLoading = true;
-                await SetCurrentAccountToRegistryAsync(account);
+                GameAccountRegistry.Write(account.ServerType, account.MihoyoSDK);
                 SelectedAccount = account;
                 await LoadAccountsAsync();
 
@@ -351,15 +349,13 @@ namespace FufuLauncher.ViewModels
             }
         }
 
-        private async Task DeleteAccountAsync(GameAccount account)
+        private async Task DeleteAccountAsync(GameAccount? account)
         {
             if (account == null) return;
 
             try
             {
-                var accounts = await ReadAccountsFromFileAsync();
-                accounts.RemoveAll(a => a.InnerId == account.InnerId);
-                await WriteAccountsToFileAsync(accounts);
+                await _accountStore.DeleteAsync(account.ToStored());
 
                 Accounts.Remove(account);
                 DebugLog.Info("GameSettingsViewModel", $"Account deleted: {account.Name}");
@@ -370,107 +366,20 @@ namespace FufuLauncher.ViewModels
             }
         }
 
-        #endregion
-
-        #region 注册表和文件操作
-
-        private async Task<bool> TestRegistryAccessAsync()
-        {
-            return await Task.Run(() =>
-            {
-                try
-                {
-                    using var key = Registry.CurrentUser.OpenSubKey(RegistryKey.Replace("HKEY_CURRENT_USER\\", ""));
-                    return key != null;
-                }
-                catch
-                {
-                    return false;
-                }
-            });
-        }
-
         private async Task<GameAccount?> GetCurrentAccountFromRegistryAsync()
         {
-            return await Task.Run(() =>
+            var setting = await _localSettingsService.ReadSettingAsync("ServerType");
+            var scheme = string.IsNullOrEmpty(_lastLoadedPath) ? null
+                : App.GetService<GameServerConfigurationService>().TryDetectCurrentScheme(_lastLoadedPath);
+            var (sdk, server) = GameAccountRegistry.Read(setting?.ToString(), scheme?.IsOversea);
+            CanAccessRegistry = !string.IsNullOrEmpty(server);
+            return sdk == null ? null : new GameAccount
             {
-                try
-                {
-                    var value = Registry.GetValue(RegistryKey, RegistryValueName, null);
-                    if (value is not byte[] bytes || bytes.Length == 0)
-                        return null;
-
-                    int nullIndex = Array.IndexOf(bytes, (byte)0);
-                    int length = nullIndex >= 0 ? nullIndex : bytes.Length;
-                    var sdkString = Encoding.UTF8.GetString(bytes, 0, length);
-
-                    return new GameAccount
-                    {
-                        MihoyoSDK = sdkString,
-                        Mid = "Blank_CurrentAccount".GetLocalized(),
-                        Name = "Blank_CurrentLoggedInAccount".GetLocalized()
-                    };
-                }
-                catch
-                {
-                    return null;
-                }
-            });
-        }
-
-        private async Task SetCurrentAccountToRegistryAsync(GameAccount account)
-        {
-            await Task.Run(() =>
-            {
-                using var key = Registry.CurrentUser.CreateSubKey(RegistryKey.Replace("HKEY_CURRENT_USER\\", ""));
-                if (key == null)
-                    throw new InvalidOperationException("Blank_CannotReadRegistry".GetLocalized());
-
-                var sdkBytes = Encoding.UTF8.GetBytes(account.MihoyoSDK);
-                var target = new byte[sdkBytes.Length + 1];
-                Array.Copy(sdkBytes, target, sdkBytes.Length);
-                target[sdkBytes.Length] = 0;
-
-                key.SetValue(RegistryValueName, target, RegistryValueKind.Binary);
-            });
-        }
-
-        private async Task<List<GameAccount>> ReadAccountsFromFileAsync()
-        {
-            return await Task.Run(() =>
-            {
-                if (!File.Exists(_accountsFilePath))
-                    return new List<GameAccount>();
-
-                try
-                {
-                    var json = File.ReadAllText(_accountsFilePath, Encoding.UTF8);
-                    return JsonSerializer.Deserialize<List<GameAccount>>(json) ?? new List<GameAccount>();
-                }
-                catch (JsonException ex)
-                {
-                    DebugLog.Info("GameSettingsViewModel",
-                        $"[BlankViewModel] Failed to parse game account file: {ex.Message}");
-                    return new List<GameAccount>();
-                }
-            });
-        }
-
-        private async Task WriteAccountsToFileAsync(List<GameAccount> accounts)
-        {
-            await Task.Run(() =>
-            {
-                var directory = Path.GetDirectoryName(_accountsFilePath);
-                if (!string.IsNullOrEmpty(directory))
-                    Directory.CreateDirectory(directory);
-
-                var json = JsonSerializer.Serialize(accounts, new JsonSerializerOptions
-                {
-                    WriteIndented = true,
-                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-                });
-                File.WriteAllText(_accountsFilePath, json, Encoding.UTF8);
-            });
+                ServerType = server,
+                MihoyoSDK = sdk,
+                Mid = "Blank_CurrentAccount".GetLocalized(),
+                Name = "Blank_CurrentLoggedInAccount".GetLocalized()
+            };
         }
 
         #endregion

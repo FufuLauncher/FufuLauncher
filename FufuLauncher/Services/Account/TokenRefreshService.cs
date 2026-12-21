@@ -39,7 +39,8 @@ public class TokenRefreshService : IDisposable
         var result = await RefreshAccountCookiesWithStatusAsync(
             accountId, loadCookiesAsync, updateCookiesAsync, serverType, isManual, forceRefresh)
             .ConfigureAwait(false);
-        return result.Cookies;
+        // Background callers may retry with the winning concurrent update.
+        return isManual && !result.Saved ? null : result.Cookies;
     }
 
     public async Task<AccountCookieRefreshResult> RefreshAccountCookiesWithStatusAsync(
@@ -70,11 +71,23 @@ public class TokenRefreshService : IDisposable
 
             if (await updateCookiesAsync(currentCookies, refreshed).ConfigureAwait(false))
             {
+                DebugLog.Info("TokenRefreshService", "Refreshed cookies saved");
+                if (isManual)
+                    WeakReferenceMessenger.Default.Send(new NotificationMessage(
+                        "Token_RefreshTitle".GetLocalized(),
+                        "Token_ManualRefreshDone".GetLocalized(), NotificationType.Success, 3000));
                 return new AccountCookieRefreshResult(refreshed, Saved: true);
             }
 
             var latest = await loadCookiesAsync().ConfigureAwait(false);
+            if (isManual) SendErrorNotification("Account_CookieRefreshFailed".GetLocalized());
             return new AccountCookieRefreshResult(latest is { Count: > 0 } ? latest : null, Saved: false);
+        }
+        catch (Exception ex) when (isManual)
+        {
+            DebugLog.Info("TokenRefreshService", $"Manual cookie refresh failed: {ex.Message}");
+            SendErrorNotification(string.Format("Token_RefreshException".GetLocalized(), ex.Message));
+            return new AccountCookieRefreshResult(null, Saved: false);
         }
         finally
         {
@@ -104,6 +117,7 @@ public class TokenRefreshService : IDisposable
         {
             if (serverType is not (AccountServerType.Cn or AccountServerType.Os))
             {
+                if (isManual) SendErrorNotification("Token_InvalidCookie".GetLocalized());
                 return null;
             }
             DebugLog.Info("TokenRefreshService", $"Refreshing cookies for server {serverType.ToWire()}");
@@ -191,11 +205,6 @@ public class TokenRefreshService : IDisposable
             refreshedCookies["stuid"] = uid;
             refreshedCookies["mid"] = mid;
 
-            DebugLog.Info("TokenRefreshService", "Cookie refresh succeeded");
-            if (isManual)
-                WeakReferenceMessenger.Default.Send(new NotificationMessage(
-                    "Token_RefreshTitle".GetLocalized(),
-                    "Token_ManualRefreshDone".GetLocalized(), NotificationType.Success, 3000));
             return refreshedCookies;
         }
         catch (Exception ex)

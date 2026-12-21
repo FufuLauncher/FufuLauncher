@@ -621,7 +621,7 @@
                                                                    HorizontalAlignment="Left" />
 
                                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
                                                                    FontSize="13"
                                                                    DoubleTapped="AccountName_DoubleTapped"
                                                                    ToolTipService.ToolTip="{helpers:Loc Key=DoubleClickToEditTooltip}" />

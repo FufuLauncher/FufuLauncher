@@ -3466,6 +3466,9 @@
   <data name="AgreementPage_AgreeCheck" xml:space="preserve">
     <value>我已阅读并同意用户协议 (I have read and agree)</value>
   </data>
+  <data name="AgreementPage_TranslationSource" xml:space="preserve">
+    <value>机器翻译 · 查看原文</value>
+  </data>
   <data name="AgreementPage_ScrollHint" xml:space="preserve">
     <value>请滚动阅读完整协议后勾选同意</value>
   </data>

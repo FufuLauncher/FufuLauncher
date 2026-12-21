@@ -19,6 +19,6 @@
                        FontSize="12" />
         </Border>
 
-        <WebView2 x:Name="SecurityWebView" Grid.Row="1" Source="about:blank" />
+        <WebView2 x:Name="SecurityWebView" Grid.Row="1" />
     </Grid>
 </Window>

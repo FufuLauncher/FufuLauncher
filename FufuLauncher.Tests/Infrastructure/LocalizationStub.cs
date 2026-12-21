@@ -8,5 +8,10 @@ internal static class LocalizationStub
 
 internal static class ResourceExtensions
 {
-    public static string? CurrentCulture => null;
+    private static readonly AsyncLocal<string?> Culture = new();
+    public static string? CurrentCulture
+    {
+        get => Culture.Value;
+        set => Culture.Value = value;
+    }
 }

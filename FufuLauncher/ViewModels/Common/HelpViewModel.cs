@@ -37,6 +37,7 @@ public partial class HelpViewModel : ObservableObject
     } = new();
 
     public event Action? SidebarTitlesUpdated;
+    private DocItem? _currentDocument;
 
     public ObservableCollection<DocSearchHit> SearchHits
     {
@@ -199,7 +200,7 @@ public partial class HelpViewModel : ObservableObject
             }
 
             _ = Task.Run(PreloadAllDocumentsAsync);
-            if (NeedsTranslation())
+            if (LanguagePreferenceResolver.IsVietnamese(ResourceExtensions.CurrentCulture))
             {
                 _ = TranslateSidebarTitlesAsync();
             }
@@ -252,6 +253,11 @@ public partial class HelpViewModel : ObservableObject
 
         if (updated)
         {
+            if (_currentDocument != null)
+            {
+                CurrentTitle = _currentDocument.Title;
+                CurrentCategory = _currentDocument.Category;
+            }
             SidebarTitlesUpdated?.Invoke();
         }
     }
@@ -283,6 +289,7 @@ public partial class HelpViewModel : ObservableObject
 
     public async Task LoadDocumentAsync(DocItem item)
     {
+        _currentDocument = item;
         CancelTranslation();
         IsTranslated = false;
         _translatedContent = string.Empty;

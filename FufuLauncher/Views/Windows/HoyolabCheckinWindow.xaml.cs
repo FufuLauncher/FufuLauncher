@@ -7,6 +7,7 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Web.WebView2.Core;
+using FufuLauncher.Helpers;
 
 namespace FufuLauncher.Views
 {
@@ -64,7 +65,7 @@ namespace FufuLauncher.Views
             }
 
             CheckinWebView.CoreWebView2.Navigate(
-                ApiEndpoints.HoyolabSigninSeaUrl);
+                ApiEndpoints.HoyolabSigninSeaUrl.Replace("lang=zh-cn", $"lang={HoyolabLanguageHelper.GetLanguageCode()}"));
             CheckinWebView.NavigationCompleted += OnNavigationCompleted;
         }
 
@@ -78,6 +79,7 @@ namespace FufuLauncher.Views
             await Task.Delay(5000);
 
             string js = @"(async function() { 
+                const isVietnamese = new URLSearchParams(location.search).get('lang') === 'vi-vn';
                 const divs = document.querySelectorAll('div');
                 for (const el of divs) {
                     const dot = el.querySelector('span');
@@ -85,7 +87,7 @@ namespace FufuLauncher.Views
                         let p = dot.parentElement;
                         while (p && p !== document.body) {
                             const txt = (p.textContent || '').trim();
-                            if (p.querySelector('img') && (txt.includes('第') || /\b(Day|Ngày|Dia|Tag|Jour|День|Hari)\b/i.test(txt))) {
+                            if (p.querySelector('img') && (txt.includes('第') || (isVietnamese && /\bNgày\b/i.test(txt)))) {
                                 p.click();
                                 return 'SUCCESS';
                             }

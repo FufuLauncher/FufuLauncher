@@ -25,6 +25,7 @@ namespace FufuLauncher.Views
         private const int CompleteBadgeHoldMilliseconds = 1000;
 
         private readonly OnboardingMotion _motion = new();
+        private bool _measuringAgreement;
         private bool _hasEntered;
         private bool _isTransitioning;
         private bool _isFinishing;
@@ -39,6 +40,7 @@ namespace FufuLauncher.Views
         {
             ViewModel = App.GetService<AgreementViewModel>();
             InitializeComponent();
+            AgreementBody.RegisterPropertyChangedCallback(TextBlock.TextProperty, OnAgreementTextChanged);
         }
 
         private OnboardingStep CurrentStep => ViewModel.IsCompleteMode
@@ -107,26 +109,47 @@ namespace FufuLauncher.Views
 
             _motion.Prepare(GetAllMotionItems());
             _ = EnterStepAsync(CurrentStep);
-            _ = LoadAgreementAsync();
+            _ = ViewModel.InitializeAgreementTextAsync();
             _ = ViewModel.InitTelemetryChoiceAsync();
         }
 
         private async void OnReloadAgreementClick(object sender, RoutedEventArgs e)
         {
-            await LoadAgreementAsync();
+            await ViewModel.InitializeAgreementTextAsync();
         }
 
-        private async Task LoadAgreementAsync()
+        private void OnAgreementTextChanged(DependencyObject sender, DependencyProperty property)
         {
-            await ViewModel.InitializeAgreementTextAsync();
-
-            if (string.IsNullOrEmpty(ViewModel.AgreementText)) return;
-
-            AgreementScrollViewer.UpdateLayout();
-            if (AgreementScrollViewer.ScrollableHeight <= 0)
+            if (_measuringAgreement) return;
+            _measuringAgreement = true;
+            DispatcherQueue.TryEnqueue(() =>
             {
-                ViewModel.MarkAgreementReadAutomatically();
-            }
+                AgreementScrollViewer.ChangeView(null, 0, null, disableAnimation: true);
+                AgreementScrollViewer.UpdateLayout();
+                ViewModel.Agreement.OnLayout(AgreementScrollViewer.ScrollableHeight);
+                _measuringAgreement = false;
+            });
+        }
+
+        private async void OnShowOriginalClick(object sender, RoutedEventArgs e)
+        {
+            var dialog = new ContentDialog
+            {
+                XamlRoot = XamlRoot,
+                Title = "AgreementPage_Title".GetLocalized(),
+                Content = new ScrollViewer
+                {
+                    MaxHeight = XamlRoot.Size.Height * 0.55,
+                    Content = new TextBlock
+                    {
+                        Text = ViewModel.Agreement.OriginalText,
+                        TextWrapping = TextWrapping.Wrap,
+                        IsTextSelectionEnabled = true
+                    }
+                },
+                CloseButtonText = "CloseBtn".GetLocalized()
+            };
+            await dialog.ShowAsync();
         }
 
         private async Task EnterStepAsync(OnboardingStep step)
@@ -196,7 +219,7 @@ namespace FufuLauncher.Views
 
         private async void OnAgreementNextClick(object sender, RoutedEventArgs e)
         {
-            if (!ViewModel.IsAgreementChecked) return;
+            if (!ViewModel.Agreement.IsChecked) return;
 
             await AdvanceAsync(ViewModel.EnterIconCheckStep);
         }
@@ -215,28 +238,9 @@ namespace FufuLauncher.Views
 
         private void OnAgreementScrollChanged(object sender, ScrollViewerViewChangedEventArgs e)
         {
+            if (_measuringAgreement) return;
             var sv = (ScrollViewer)sender;
-            if (sv.ScrollableHeight <= 0)
-            {
-                if (!ViewModel.HasReadAgreement)
-                {
-                    ViewModel.MarkAgreementReadAutomatically();
-                }
-
-                return;
-            }
-
-            if (sv.VerticalOffset >= sv.ScrollableHeight - 10)
-            {
-                if (sv.VerticalOffset > 0)
-                {
-                    ViewModel.MarkAgreementReadByUser();
-                }
-                else if (!ViewModel.HasReadAgreement)
-                {
-                    ViewModel.MarkAgreementReadAutomatically();
-                }
-            }
+            ViewModel.Agreement.OnScroll(sv.VerticalOffset, sv.ScrollableHeight);
         }
 
         private async void OnTrustInstallClick(object sender, RoutedEventArgs e)

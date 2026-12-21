@@ -129,9 +129,7 @@ public static class ResourceExtensions
                 return result;
 
 
-            bool preferChinese = culture == null || culture.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
-            string firstFallback = preferChinese ? "zh-CN" : "en-US";
-            string secondFallback = preferChinese ? "en-US" : "zh-CN";
+            var (firstFallback, secondFallback) = LanguagePreferenceResolver.ResourceFallbacks(culture);
 
             if (culture != firstFallback &&
                 _resources.TryGetValue(firstFallback, out var firstDict) &&

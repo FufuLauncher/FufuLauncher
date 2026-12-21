@@ -21,18 +21,7 @@ namespace FufuLauncher.ViewModels
     {
         private readonly ILocalSettingsService _localSettingsService;
         private CancellationTokenSource? _agreementTranslationCts;
-        private bool _hasUserReadAgreement;
-
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(AgreementVisibility))]
-        [NotifyPropertyChangedFor(nameof(IconCheckVisibility))]
-        [NotifyPropertyChangedFor(nameof(DataDirVisibility))]
-        private bool _isAgreementChecked;
-
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(HintVisibility))]
-        [NotifyPropertyChangedFor(nameof(CanAcceptAgreement))]
-        private bool _hasReadAgreement;
+        public AgreementDocument Agreement { get; } = new();
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(AgreementVisibility))]
@@ -90,11 +79,9 @@ namespace FufuLauncher.ViewModels
         public Visibility CompleteVisibility => IsCompleteMode ? Visibility.Visible : Visibility.Collapsed;
 
         public Visibility HintVisibility =>
-            (HasReadAgreement || HasAgreementLoadFailed || IsAgreementLoading)
+            (Agreement.HasRead || HasAgreementLoadFailed || IsAgreementLoading)
                 ? Visibility.Collapsed
                 : Visibility.Visible;
-
-        [ObservableProperty] private string _agreementText = string.Empty;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(LoadingVisibility))]
@@ -116,7 +103,7 @@ namespace FufuLauncher.ViewModels
         public Visibility SkipHintVisibility =>
             HasAgreementLoadFailed ? Visibility.Visible : Visibility.Collapsed;
 
-        public bool CanAcceptAgreement => HasReadAgreement || HasAgreementLoadFailed;
+        public bool CanAcceptAgreement => Agreement.HasRead || HasAgreementLoadFailed;
 
         private static bool IsSimplifiedChinese
         {
@@ -132,24 +119,11 @@ namespace FufuLauncher.ViewModels
             }
         }
 
-        public void MarkAgreementReadAutomatically()
-        {
-            HasReadAgreement = true;
-        }
-
-        public void MarkAgreementReadByUser()
-        {
-            _hasUserReadAgreement = true;
-            HasReadAgreement = true;
-        }
-
         public async Task InitializeAgreementTextAsync()
         {
-            if (!string.IsNullOrEmpty(AgreementText)) return;
+            if (IsAgreementLoading || Agreement.Text.Length > 0) return;
 
-            _hasUserReadAgreement = false;
-            var wasLoadFailed = HasAgreementLoadFailed;
-
+            Agreement.IsChecked = false;
             IsAgreementLoading = true;
             HasAgreementLoadFailed = false;
 
@@ -160,17 +134,10 @@ namespace FufuLauncher.ViewModels
 
                 if (IsUsableAgreement(remoteText))
                 {
-                    if (wasLoadFailed)
-                    {
-                        IsAgreementChecked = false;
-                    }
-
-                    AgreementText = remoteText;
+                    Agreement.ShowOriginal(remoteText);
 
                     var culture = ResourceExtensions.CurrentCulture;
-                    if (!IsSimplifiedChinese &&
-                        !string.IsNullOrWhiteSpace(culture) &&
-                        culture.StartsWith("vi", StringComparison.OrdinalIgnoreCase) &&
+                    if (LanguagePreferenceResolver.IsVietnamese(culture) &&
                         TranslationService.TryGetTargetLanguage(culture, out var targetLang))
                     {
                         _ = TranslateAgreementInBackgroundAsync(remoteText, targetLang);
@@ -202,14 +169,9 @@ namespace FufuLauncher.ViewModels
             {
                 var (translated, allSucceeded) = await TranslationService.Instance.TryTranslateParagraphAsync(
                     remoteText, $"en|{targetLang}", translationCts.Token);
-                if (!translationCts.IsCancellationRequested &&
-                    allSucceeded &&
-                    !string.IsNullOrWhiteSpace(translated) &&
-                    !_hasUserReadAgreement &&
-                    !IsAgreementChecked &&
-                    string.Equals(AgreementText, remoteText, StringComparison.Ordinal))
+                if (!translationCts.IsCancellationRequested && allSucceeded)
                 {
-                    AgreementText = translated;
+                    Agreement.TryShowTranslation(remoteText, translated);
                 }
             }
             catch
@@ -273,6 +235,12 @@ namespace FufuLauncher.ViewModels
         public AgreementViewModel(ILocalSettingsService localSettingsService)
         {
             _localSettingsService = localSettingsService;
+            Agreement.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName != nameof(AgreementDocument.HasRead)) return;
+                OnPropertyChanged(nameof(HintVisibility));
+                OnPropertyChanged(nameof(CanAcceptAgreement));
+            };
 
             TroubleshootIconsCommand = new AsyncRelayCommand(OnIconsMissingAsync);
             BrowseDataPathCommand = new AsyncRelayCommand(PickDataPathAsync);

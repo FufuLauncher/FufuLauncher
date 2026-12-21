@@ -94,14 +94,14 @@ namespace FufuLauncher.Views
         {
             try
             {
-                // Use zh-cn-l.ttf (SDK_SC_Web) which has full Vietnamese + CJK coverage instead of subset zh-cn.ttf.
-                string fontPath = Path.Combine(AppContext.BaseDirectory, "Assets", "zh-cn-l.ttf");
+                string fontName = LanguagePreferenceResolver.AnnouncementFont(ResourceExtensions.CurrentCulture);
+                string fontPath = Path.Combine(AppContext.BaseDirectory, "Assets", fontName);
 
                 try
                 {
                     if (!File.Exists(fontPath))
                     {
-                        fontPath = Path.Combine(Package.Current.InstalledLocation.Path, "Assets", "zh-cn-l.ttf");
+                        fontPath = Path.Combine(Package.Current.InstalledLocation.Path, "Assets", fontName);
                     }
                 }
                 catch

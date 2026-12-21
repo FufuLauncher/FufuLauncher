@@ -4,12 +4,9 @@ Licensed under the MIT License.
 */
 
 using System.Diagnostics;
-using CommunityToolkit.Mvvm.Messaging;
 using FufuLauncher.Contracts.Services;
 using FufuLauncher.Helpers;
-using FufuLauncher.Messages;
 using FufuLauncher.Models;
-using FufuLauncher.Models.MiHoYo.Identity;
 using FufuLauncher.Services;
 using FufuLauncher.Services.Background;
 using Microsoft.UI.Xaml;
@@ -60,39 +57,7 @@ public sealed partial class MainPage
 
     private async void RefreshTokenButton_Click(object sender, RoutedEventArgs e)
     {
-        try
-        {
-            var accountManager = App.GetService<AccountManager>();
-            var account = accountManager.GetActiveAccountEntry();
-            var activeId = account?.Id;
-            if (activeId == null)
-            {
-                WeakReferenceMessenger.Default.Send(new NotificationMessage("Home_RefreshFailed".GetLocalized(),
-                    "Home_NoActiveAccount".GetLocalized(), NotificationType.Error));
-                return;
-            }
-
-            var serverType = ServerTypeExtensions.ParseServerType(account!.ServerType);
-            var cookies = await accountManager.LoadCookiesAsync(activeId);
-            if (cookies == null || cookies.Count == 0)
-            {
-                WeakReferenceMessenger.Default.Send(new NotificationMessage("Home_RefreshFailed".GetLocalized(),
-                    "Home_CannotLoadCredentials".GetLocalized(), NotificationType.Error));
-                return;
-            }
-
-            using var tokenService = new TokenRefreshService();
-            await tokenService.RefreshAccountCookiesAsync(
-                activeId,
-                () => accountManager.LoadCookiesAsync(activeId),
-                (expected, updated) => accountManager.UpdateCookiesAsync(activeId, expected, updated),
-                serverType,
-                isManual: true);
-        }
-        catch (Exception ex)
-        {
-            DebugLog.Info("MainPage.QuickActions", $"Manual refresh failed: {ex.Message}");
-        }
+        await App.GetService<AccountManager>().RefreshActiveCookiesAsync();
     }
 
     private double GetIconOpacity(bool isEnabled)

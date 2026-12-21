@@ -4,6 +4,7 @@ Licensed under the MIT License.
 */
 
 using Windows.Graphics;
+using FufuLauncher.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 
@@ -11,15 +12,11 @@ namespace FufuLauncher.Views;
 
 public sealed partial class SecurityWebWindow : Window
 {
-    private readonly string _cookieString;
-    private readonly string _targetUrl;
-    private readonly bool _isOversea;
+    private readonly AccountWebViewSession _session = new();
+    private bool _closed;
 
     public SecurityWebWindow(string cookieString, string targetUrl, bool isOversea = false)
     {
-        _cookieString = cookieString;
-        _targetUrl = targetUrl;
-        _isOversea = isOversea;
         InitializeComponent();
 
         ExtendsContentIntoTitleBar = true;
@@ -27,18 +24,42 @@ public sealed partial class SecurityWebWindow : Window
         SystemBackdrop = new MicaBackdrop();
         AppWindow.Resize(new SizeInt32(1280, 720));
 
-        InitializeWebViewAsync();
+        Closed += (_, _) =>
+        {
+            _closed = true;
+            _session.DeleteProfile(SecurityWebView.CoreWebView2);
+            SecurityWebView.Close();
+        };
+        InitializeWebViewAsync(cookieString, targetUrl, isOversea);
     }
 
-    private async void InitializeWebViewAsync()
+    private async void InitializeWebViewAsync(string cookieString, string targetUrl, bool isOversea)
     {
-        await SecurityWebView.EnsureCoreWebView2Async();
+        try
+        {
+            var (environment, options) = await _session.CreateAsync();
+            if (_closed) return;
+            await SecurityWebView.EnsureCoreWebView2Async(environment, options);
+            if (_closed) return;
 
+            SetCookies(cookieString, isOversea);
+            SecurityWebView.Source = new Uri(targetUrl);
+        }
+        catch (Exception ex)
+        {
+            if (_closed) return;
+            DebugLog.Info("SecurityWebWindow", $"WebView initialization failed: {ex.GetType().Name}");
+            Close();
+        }
+    }
+
+    private void SetCookies(string cookieString, bool isOversea)
+    {
         var cookieManager = SecurityWebView.CoreWebView2.CookieManager;
-        var domains = _isOversea
+        var domains = isOversea
             ? ApiEndpoints.OverseaCookieDomains
             : [ApiEndpoints.MihoyoCookieDomain];
-        var cookies = _cookieString.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var cookies = cookieString.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         foreach (var domain in domains)
         {
             foreach (var cookieKV in cookies)
@@ -51,7 +72,5 @@ public sealed partial class SecurityWebWindow : Window
                 }
             }
         }
-
-        SecurityWebView.Source = new Uri(_targetUrl);
     }
 }

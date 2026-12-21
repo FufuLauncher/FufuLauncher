@@ -19,10 +19,14 @@ public class AccountEntry
         set;
     }
 
+    private string? _serverType;
+
     public string ServerType
     {
-        get;
-        set;
+        get => string.IsNullOrWhiteSpace(_serverType)
+            ? (Id?.StartsWith("os_", StringComparison.OrdinalIgnoreCase) == true ? "os" : "cn")
+            : _serverType;
+        set => _serverType = value?.Trim().ToLowerInvariant();
     }
 
     public string CookieFilePath

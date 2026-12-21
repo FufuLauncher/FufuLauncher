@@ -60,7 +60,8 @@ public class UserInfoService : IUserInfoService
             request,
             cookie,
             Guid.NewGuid().ToString("D"),
-            includeDs: true);
+            includeDs: true,
+            language: HoyolabLanguageHelper.GetLanguageCode());
     }
 
     private string GenerateDS()

@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using CommunityToolkit.Mvvm.Messaging;
+using FufuLauncher.Messages;
 using FufuLauncher.Models.MiHoYo.Identity;
 using FufuLauncher.Services;
 using FufuLauncher.Services.MiHoYo.Passport;
@@ -239,9 +241,12 @@ public sealed class TokenRefreshServiceTests
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task RefreshAccountCookiesWithStatusDistinguishesCommittedSaveFromConcurrentReload(bool commitAccepted)
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    [InlineData(null, true)]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    public async Task RefreshReportsSuccessOnlyAfterCommitAndKeepsConcurrentReload(bool? commitAccepted, bool manual)
     {
         using var cnClient = Client((_, _) => Task.FromResult(Json("""{"retcode":-100}""")));
         using var osClient = Client((request, _) =>
@@ -255,21 +260,40 @@ public sealed class TokenRefreshServiceTests
         var concurrentReplacement = new Dictionary<string, string>(initial) { ["cookie_token_v2"] = "v2_concurrent" };
         int loadCount = 0;
 
-        var result = await service.RefreshAccountCookiesWithStatusAsync(
-            "os_test_status",
-            () =>
-            {
-                loadCount++;
-                return Task.FromResult<Dictionary<string, string>?>(loadCount == 1 ? initial : concurrentReplacement);
-            },
-            (_, _) => Task.FromResult(commitAccepted),
-            ServerType.Os,
-            isManual: true,
-            forceRefresh: true);
+        var messages = new List<NotificationMessage>();
+        WeakReferenceMessenger.Default.Register<NotificationMessage>(messages, (_, message) => messages.Add(message));
+        try
+        {
+            bool notifiedBeforeCommit = false;
+            var result = await service.RefreshAccountCookiesWithStatusAsync(
+                "os_test_status",
+                () => Task.FromResult<Dictionary<string, string>?>(++loadCount == 1 ? initial : concurrentReplacement),
+                (_, _) =>
+                {
+                    notifiedBeforeCommit = messages.Any(m => m.Type == NotificationType.Success);
+                    return Task.FromResult(commitAccepted ?? throw new IOException("storage failure"));
+                },
+                ServerType.Os, isManual: manual, forceRefresh: true);
 
-        Assert.Equal(commitAccepted, result.Saved);
-        Assert.NotNull(result.Cookies);
-        Assert.Equal(commitAccepted ? "v2_new_cookie" : "v2_concurrent", result.Cookies["cookie_token_v2"]);
+            Assert.False(notifiedBeforeCommit);
+            Assert.Equal(commitAccepted == true, result.Saved);
+            if (commitAccepted == null)
+                Assert.Null(result.Cookies);
+            else
+                Assert.Equal(commitAccepted.Value ? "v2_new_cookie" : "v2_concurrent", result.Cookies!["cookie_token_v2"]);
+
+            if (!manual)
+            {
+                Assert.Empty(messages);
+                return;
+            }
+            var terminal = Assert.Single(messages, m => m.Type != NotificationType.Warning);
+            Assert.Equal(commitAccepted == true ? NotificationType.Success : NotificationType.Error, terminal.Type);
+        }
+        finally
+        {
+            WeakReferenceMessenger.Default.UnregisterAll(messages);
+        }
     }
 
     private static TokenRefreshService Service(HttpClient cnClient, PassportClient cnPassport, HttpClient osClient) =>

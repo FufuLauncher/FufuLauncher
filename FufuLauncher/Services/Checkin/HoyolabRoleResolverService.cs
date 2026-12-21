@@ -204,8 +204,10 @@ public class HoyolabRoleResolverService : IHoyolabRoleResolverService
             cookie,
             Guid.NewGuid().ToString("D"),
             includeDs: true,
+            language: HoyolabLanguageHelper.GetLanguageCode(),
             referer: referer,
             origin: origin);
+        request.Headers.TryAddWithoutValidation("Accept-Language", HoyolabLanguageHelper.GetAcceptLanguage());
         request.Headers.TryAddWithoutValidation("x-rpc-game_biz", GameBiz);
     }
 

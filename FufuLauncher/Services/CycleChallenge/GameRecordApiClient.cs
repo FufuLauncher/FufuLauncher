@@ -572,7 +572,8 @@ public sealed class GameRecordApiClient
             request,
             cookie,
             _osDeviceId,
-            includeDs: true);
+            includeDs: true,
+            language: HoyolabLanguageHelper.GetLanguageCode());
 
         if (!string.IsNullOrEmpty(challenge))
         {

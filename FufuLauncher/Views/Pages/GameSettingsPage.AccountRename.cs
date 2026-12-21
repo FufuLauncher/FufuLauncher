@@ -72,35 +72,19 @@ public sealed partial class GameSettingsPage
     {
         if (_currentEditBox == null || _currentAccount == null) return;
 
-        string newRemark = _currentEditBox.Text.Trim();
-
-        if (string.IsNullOrEmpty(newRemark) || newRemark == _currentAccount.Name)
-        {
-            _currentAccount.Remark = null;
-        }
-        else
-        {
-            _currentAccount.Remark = newRemark;
-        }
-
+        var account = _currentAccount;
+        var text = _currentEditBox.Text.Trim();
+        var remark = string.IsNullOrEmpty(text) || text == account.Name ? null : text;
         CleanupEditUI();
 
         try
         {
-            var snapshot = await LoadAccountsSnapshotAsync();
-
-            var accountToUpdate = snapshot.Accounts.FirstOrDefault(a => a.SdkData == _currentAccount.SdkData);
-            if (accountToUpdate != null)
-            {
-                accountToUpdate.Remark = _currentAccount.Remark;
-                await SaveAccountsToFileAsync(snapshot, accountToUpdate.ServerType);
-            }
-
+            await _accountStore.UpdateAsync(account, row => row.Remark = remark);
             await LoadAccountsAsync();
         }
         catch (Exception ex)
         {
-            DebugLog.Info("GameSettingsPage.AccountRename", $"Failed to save note: {ex.Message}");
+            await ShowError(string.Format("Err_SaveFailed_Format".GetLocalized(), ex.Message));
         }
     }
 
