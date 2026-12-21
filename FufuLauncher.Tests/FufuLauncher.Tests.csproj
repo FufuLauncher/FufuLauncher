@@ -34,6 +34,9 @@
         <Compile Include="..\FufuLauncher\Messages\NotificationMessage.cs" Link="NotificationMessage.cs" />
         <Compile Include="..\FufuLauncher\Models\Checkin\MiyousheCheckinGame.cs" Link="MiyousheCheckinGame.cs" />
         <Compile Include="..\FufuLauncher\Models\Game\ServerType.cs" Link="GameServerType.cs" />
+        <Compile Include="..\FufuLauncher\Helpers\SqlitePaths.cs" Link="SqlitePaths.cs" />
+        <Compile Include="..\FufuLauncher\Data\Repositories\TravelersDiaryRepository.cs" Link="TravelersDiaryRepository.cs" />
+        <Compile Include="..\FufuLauncher\Models\Genshin\TravelersDiaryMonth.cs" Link="TravelersDiaryMonth.cs" />
         <Compile Include="..\FufuLauncher\Models\Genshin\TravelersDiarySummary.cs" Link="TravelersDiarySummary.cs" />
         <Compile Include="..\FufuLauncher\Models\Genshin\TravelersDiaryDetail.cs" Link="TravelersDiaryDetail.cs" />
         <Compile Include="..\FufuLauncher\Models\MihoyoBBS\ApiResponse.cs" Link="ApiResponse.cs" />
@@ -65,6 +68,7 @@
         <Compile Include="..\FufuLauncher\Services\GameServer\GameDirectoryLock.cs" Link="GameDirectoryLock.cs" />
         <Compile Include="..\FufuLauncher\Services\Mcp\McpAgentConfigService.cs" Link="McpAgentConfigService.cs" />
         <Compile Include="..\FufuLauncher\ViewModels\Home\HomePredownloadOffer.cs" Link="HomePredownloadOffer.cs" />
+        <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.28" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
         <PackageReference Include="YamlDotNet" Version="18.1.0" />
