@@ -5,260 +5,370 @@
     xmlns:windowex="using:WinUIEx"
     xmlns:helpers="using:FufuLauncher.Helpers"
     xmlns:views="using:FufuLauncher.Views"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    mc:Ignorable="d"
+    xmlns:viewmodels="using:FufuLauncher.ViewModels"
     Title="{helpers:Loc Key=GenshinData_Title}"
-    Width="1100"
-    Height="720"
     MinWidth="900"
     MinHeight="600">
+
+    <windowex:WindowEx.SystemBackdrop>
+        <MicaBackdrop />
+    </windowex:WindowEx.SystemBackdrop>
 
     <Grid x:Name="RootGrid" Loaded="RootGrid_Loaded">
         <Grid.Resources>
             <helpers:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
             <helpers:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
-            <helpers:InverseBoolConverter x:Key="InverseBoolConverter" />
 
-            <Style x:Key="DashboardCardStyle" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource LayerFillColorDefaultBrush}" />
-                <Setter Property="BorderBrush" Value="{ThemeResource SurfaceStrokeColorDefaultBrush}" />
+            <Style x:Key="DiaryCardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="Padding" Value="20" />
-                <Setter Property="Margin" Value="0,0,0,12" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="Padding" Value="16,14" />
             </Style>
+            <Style x:Key="DiaryHeadingStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource AppGlobalFont}" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="DiaryCaptionStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource AppGlobalFont}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <DataTemplate x:Key="EntryTemplate" x:DataType="viewmodels:DiaryEntryViewModel">
+                <Grid Padding="0,5" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{x:Bind Time}" Style="{StaticResource DiaryCaptionStyle}" />
+                    <TextBlock Grid.Column="1" Text="{x:Bind Action}" TextWrapping="Wrap" FontSize="13" />
+                    <TextBlock Grid.Column="2" Text="{x:Bind Amount}" FontSize="13" FontWeight="SemiBold" />
+                </Grid>
+            </DataTemplate>
         </Grid.Resources>
 
-        <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid x:Name="AppTitleBar" Height="32" VerticalAlignment="Top">
+            <StackPanel Margin="16,0,0,0" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                <FontIcon FontSize="16" Glyph="&#xE8F1;" Opacity="0.9" />
+                <TextBlock VerticalAlignment="Center" FontSize="12" Opacity="0.9"
+                           Text="{helpers:Loc Key=GenshinData_TravelJournal}" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" Padding="20,16" RowSpacing="12">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <Grid Grid.Row="0" Margin="0,0,0,24" RowSpacing="10">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+            <Grid ColumnSpacing="16">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <FontIcon Glyph="&#xE8B9;" FontSize="24"
-                              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                    <TextBlock Text="{helpers:Loc Key=GenshinData_TravelJournal}" FontSize="24" FontWeight="Bold"
-                               VerticalAlignment="Center" />
-
-                    <Border Margin="12,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding StatusMessage}" Opacity="0.6" FontSize="12" />
-                    </Border>
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock FontSize="26" FontWeight="SemiBold" Text="{helpers:Loc Key=GenshinData_TravelJournal}"
+                               TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource DiaryCaptionStyle}" Text="{helpers:Loc Key=GenshinData_Subtitle}" />
                 </StackPanel>
-                <views:GameRoleSelector Grid.Row="1" Grid.ColumnSpan="3" HorizontalAlignment="Left" MinWidth="140"
-                                        Scope="{Binding RoleSelection}" />
+                <Border Grid.Column="1" Style="{StaticResource DiaryCardStyle}" Padding="12,6" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <FontIcon Glyph="&#xE77B;" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock MaxWidth="180" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   Text="{Binding AccountText}" ToolTipService.ToolTip="{Binding AccountText}" />
+                        <views:GameRoleSelector MinWidth="160" MaxWidth="270" Scope="{Binding RoleSelection}" />
+                    </StackPanel>
+                </Border>
+                <Button Grid.Column="2" VerticalAlignment="Center" Command="{Binding LoadDataCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon FontSize="14" Glyph="&#xE72C;" />
+                        <TextBlock Text="{helpers:Loc Key=DataPage_Refresh}" />
+                    </StackPanel>
+                </Button>
             </Grid>
 
-            <Grid Grid.Row="1" ColumnSpacing="20"
-                  Visibility="{Binding TravelersDiary, Converter={StaticResource NullToVisibilityConverter}}">
+            <Grid Grid.Row="1" ColumnSpacing="8"
+                  Visibility="{Binding HasStatus, Converter={StaticResource BoolToVisibilityConverter}}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="340" />
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
+                <ProgressRing Width="16" Height="16" IsActive="{Binding IsLoading}"
+                              Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}" />
+                <TextBlock Grid.Column="1" Style="{StaticResource DiaryCaptionStyle}" Text="{Binding StatusMessage}" />
+            </Grid>
 
-                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
-                        <Border Style="{StaticResource DashboardCardStyle}"
-                                Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Ellipse Width="48" Height="48" Fill="{ThemeResource AccentFillColorDefaultBrush}" />
-                                <FontIcon Glyph="&#xE77B;" FontSize="24" Foreground="White" HorizontalAlignment="Left"
-                                          Margin="12,0,0,0" />
+            <Grid Grid.Row="2" ColumnSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="252" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid RowSpacing="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-                                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Nickname}" FontSize="18" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding Uid}" FontSize="12" Opacity="0.6" />
-                                    <TextBlock FontSize="10" Opacity="0.4" Margin="0,4,0,0">
-                                        <Run Text="{helpers:Loc Key=GenshinData_DataUpdated}" />
-                                        <Run Text="{Binding FormattedDate}" />
-                                    </TextBlock>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
+                    <Border Style="{StaticResource DiaryCardStyle}"
+                            Visibility="{Binding CurrentSummary, Converter={StaticResource NullToVisibilityConverter}}">
+                        <Grid ColumnSpacing="10" RowSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="{helpers:Loc Key=GenshinData_TodayEarnings}" Style="{StaticResource DiaryHeadingStyle}" />
+                            <TextBlock Grid.Column="1" Text="{helpers:Loc Key=GenshinData_Yesterday}" Style="{StaticResource DiaryHeadingStyle}" />
+                            <StackPanel Grid.Row="1" Spacing="2">
+                                <TextBlock Text="{helpers:Loc Key=GenshinData_Primogems}" Style="{StaticResource DiaryCaptionStyle}" />
+                                <TextBlock Text="{Binding CurrentSummary.DayData.CurrentPrimogems}" FontSize="20" FontWeight="SemiBold"
+                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+                                <TextBlock Text="{helpers:Loc Key=GenshinData_Primogems}" Style="{StaticResource DiaryCaptionStyle}" />
+                                <TextBlock Text="{Binding CurrentSummary.DayData.LastPrimogems}" FontSize="20" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Spacing="2">
+                                <TextBlock Text="{helpers:Loc Key=GenshinData_Mora}" Style="{StaticResource DiaryCaptionStyle}" />
+                                <TextBlock Text="{Binding CurrentSummary.DayData.CurrentMora}" FontSize="16" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="1" Spacing="2">
+                                <TextBlock Text="{helpers:Loc Key=GenshinData_Mora}" Style="{StaticResource DiaryCaptionStyle}" />
+                                <TextBlock Text="{Binding CurrentSummary.DayData.LastMora}" FontSize="16" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
 
-                        <Border Style="{StaticResource DashboardCardStyle}">
-                            <StackPanel Spacing="12">
-                                <TextBlock Text="{helpers:Loc Key=GenshinData_TodayEarnings}" FontSize="14"
-                                           Opacity="0.7" />
-                                <Grid>
+                    <Border Grid.Row="1" Style="{StaticResource DiaryCardStyle}" Padding="0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal" Margin="16,14,16,10" Spacing="8">
+                                <FontIcon Glyph="&#xE81C;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock Text="{helpers:Loc Key=GenshinData_History}" Style="{StaticResource DiaryHeadingStyle}" />
+                            </StackPanel>
+                            <ListView Grid.Row="1" Margin="6,0,6,6" ItemsSource="{Binding Months}"
+                                      SelectedItem="{Binding SelectedMonth, Mode=TwoWay}" SelectionMode="Single">
+                                <ListView.ItemContainerStyle>
+                                    <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="Margin" Value="0,2" />
+                                        <Setter Property="Padding" Value="12,10" />
+                                        <Setter Property="CornerRadius" Value="8" />
+                                    </Style>
+                                </ListView.ItemContainerStyle>
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="viewmodels:DiaryMonthOption">
+                                        <Grid ColumnSpacing="6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Spacing="3">
+                                                <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" />
+                                                <TextBlock Style="{StaticResource DiaryCaptionStyle}" Text="{helpers:Loc Key=GenshinData_Local}"
+                                                           Visibility="{Binding IsLocal, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource DiaryCaptionStyle}"
+                                                       Visibility="{Binding HasSummary, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                <Run Text="{x:Bind Primogems}" />
+                                                <Run Text="{helpers:Loc Key=GenshinData_Primogems}" />
+                                            </TextBlock>
+                                            <FontIcon Grid.Column="1" Glyph="&#xE896;" FontSize="14"
+                                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                      Visibility="{Binding HasSummary, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=inverse}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <Grid Grid.Column="1">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12"
+                                Visibility="{Binding Report, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=inverse}">
+                        <FontIcon Glyph="&#xE8F1;" FontSize="32" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                        <TextBlock Text="{helpers:Loc Key=GenshinData_TravelJournal}" Style="{StaticResource DiaryHeadingStyle}" />
+                    </StackPanel>
+                    <ScrollViewer x:Name="ReportScrollViewer" HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto"
+                                  Visibility="{Binding Report, Converter={StaticResource NullToVisibilityConverter}}">
+                        <StackPanel Spacing="12" Margin="0,0,6,0">
+                            <Border Style="{StaticResource DiaryCardStyle}">
+                                <Grid RowSpacing="14" ColumnSpacing="16">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-
-                                    <StackPanel Grid.Column="0">
-                                        <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,4">
-                                            <FontIcon Glyph="&#xE735;" FontFamily="Segoe MDL2 Assets"
-                                                      Foreground="#FF6B6B" FontSize="12" />
-                                            <TextBlock Text="{helpers:Loc Key=GenshinData_Primogems}" FontSize="12"
-                                                       Opacity="0.6" />
-                                        </StackPanel>
-                                        <TextBlock Text="{Binding TravelersDiary.DayData.CurrentPrimogems}"
-                                                   FontSize="28" FontWeight="Bold" />
-                                    </StackPanel>
-
-                                    <Rectangle Grid.Column="1" Width="1"
-                                               Fill="{ThemeResource DividerStrokeColorDefaultBrush}" Margin="10,4" />
-
-                                    <StackPanel Grid.Column="2">
-                                        <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,4">
-                                            <FontIcon Glyph="&#xE825;" FontFamily="Segoe MDL2 Assets"
-                                                      Foreground="#FFD700" FontSize="12" />
-                                            <TextBlock Text="{helpers:Loc Key=GenshinData_Mora}" FontSize="12"
-                                                       Opacity="0.6" />
-                                        </StackPanel>
-                                        <TextBlock Text="{Binding TravelersDiary.DayData.CurrentMora}"
-                                                   FontSize="20" FontWeight="SemiBold" VerticalAlignment="Bottom" />
-                                    </StackPanel>
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Style="{StaticResource DashboardCardStyle}">
-                            <StackPanel Spacing="16">
-                                <Grid>
-                                    <TextBlock Text="{helpers:Loc Key=GenshinData_MonthTotal}" FontSize="14"
-                                               Opacity="0.7" VerticalAlignment="Center" />
-                                    <Border Background="#1A4ECDC4" CornerRadius="4" HorizontalAlignment="Right"
-                                            Padding="8,2">
-                                        <TextBlock FontSize="12" Foreground="#00B894" FontWeight="Bold">
-                                            <Run Text="Lv." />
-                                            <Run Text="{Binding TravelersDiary.MonthData.CurrentPrimogemsLevel}" />
-                                        </TextBlock>
-                                    </Border>
-                                </Grid>
-
-                                <StackPanel>
-                                    <TextBlock Text="{helpers:Loc Key=GenshinData_PrimogemsEarned}" FontSize="12"
-                                               Opacity="0.5" />
-                                    <TextBlock Text="{Binding FormattedMonthPrimogems}"
-                                               FontSize="36" FontWeight="Bold"
-                                               Foreground="{ThemeResource SystemAccentColor}" />
-
-                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-                                        <TextBlock FontSize="12" Foreground="#00B894">
-                                            <Run Text="{helpers:Loc Key=GenshinData_Mom}" />
-                                            <Run Text="{Binding TravelersDiary.MonthData.PrimogemsRate}" />
-                                            <Run Text="%" />
-                                        </TextBlock>
-                                        <TextBlock FontSize="12" Opacity="0.4">
-                                            <Run Text="{helpers:Loc Key=GenshinData_LastMonth}" />
-                                            <Run Text="{Binding TravelersDiary.MonthData.LastPrimogems}" />
-                                            <Run Text=")" />
-                                        </TextBlock>
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <MenuFlyoutSeparator />
-
-                                <StackPanel>
-                                    <TextBlock Text="{helpers:Loc Key=GenshinData_MoraEarned}" FontSize="12"
-                                               Opacity="0.5" />
-                                    <TextBlock Text="{Binding FormattedMonthMora}"
-                                               FontSize="24" FontWeight="SemiBold" />
-                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-                                        <TextBlock FontSize="12" Foreground="#00B894">
-                                            <Run Text="{helpers:Loc Key=GenshinData_Mom}" />
-                                            <Run Text="{Binding TravelersDiary.MonthData.MoraRate}" />
-                                            <Run Text="%" />
-                                        </TextBlock>
-                                    </StackPanel>
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
-
-                        <TextBlock Text="{helpers:Loc Key=GenshinData_DataNote}"
-                                   FontSize="11" Opacity="0.4" LineHeight="16" Margin="4,0,0,0" />
-                    </StackPanel>
-                </ScrollViewer>
-
-                <Border Grid.Column="1" Style="{StaticResource DashboardCardStyle}" Padding="0">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <Grid Grid.Row="0" Padding="24,20,24,10"
-                              Background="{ThemeResource LayerOnAcrylicFillColorDefaultBrush}" CornerRadius="8,8,0,0">
-                            <TextBlock Text="{helpers:Loc Key=GenshinData_MonthlySourceAnalysis}" FontSize="16"
-                                       FontWeight="SemiBold" />
-                        </Grid>
-
-                        <ListView Grid.Row="1" ItemsSource="{Binding IncomeSources}"
-                                  SelectionMode="None" Padding="12">
-                            <ListView.ItemContainerStyle>
-                                <Style TargetType="ListViewItem">
-                                    <Setter Property="FontFamily" Value="{StaticResource AppGlobalFont}" />
-                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                    <Setter Property="Padding" Value="12,8" />
-                                </Style>
-                            </ListView.ItemContainerStyle>
-                            <ListView.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.ColumnSpan="2" ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="120" />
                                             <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="80" />
-                                            <ColumnDefinition Width="60" />
+                                            <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-
-                                        <Ellipse Width="8" Height="8" Fill="{Binding Color}" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1" Text="{Binding Action}" Margin="16,0,0,0"
-                                                   VerticalAlignment="Center" FontSize="14" />
-
-                                        <Grid Grid.Column="2" VerticalAlignment="Center" Margin="0,0,24,0" Height="6">
-                                            <ProgressBar Value="{Binding Percent}" Maximum="100"
-                                                         Foreground="{Binding Color}"
-                                                         Background="{ThemeResource SystemControlBackgroundBaseLowBrush}"
-                                                         ShowError="False" />
-                                        </Grid>
-
-                                        <TextBlock Grid.Column="3" Text="{Binding Num}" FontWeight="SemiBold"
-                                                   VerticalAlignment="Center" HorizontalAlignment="Right" />
-
-                                        <TextBlock Grid.Column="4" Text="{Binding FormattedPercent}"
-                                                   Opacity="0.6" VerticalAlignment="Center" HorizontalAlignment="Right"
-                                                   FontSize="12" />
+                                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                                            <TextBlock Style="{StaticResource DiaryHeadingStyle}">
+                                                <Run Text="{Binding SelectedMonth.Title}" />
+                                                <Run Text="{helpers:Loc Key=GenshinData_MonthTotal}" />
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource DiaryCaptionStyle}">
+                                                <Run Text="{helpers:Loc Key=GenshinData_DataUpdated}" />
+                                                <Run Text="{Binding Report.Summary.Date}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Command="{Binding GetDetailsCommand}"
+                                                Style="{StaticResource AccentButtonStyle}"
+                                                Visibility="{Binding SelectedMonth.IsAvailable, Converter={StaticResource BoolToVisibilityConverter}}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <FontIcon FontSize="14" Glyph="&#xE896;" />
+                                                <TextBlock Text="{helpers:Loc Key=GenshinData_GetDetails}" />
+                                            </StackPanel>
+                                        </Button>
                                     </Grid>
-                                </DataTemplate>
-                            </ListView.ItemTemplate>
-                        </ListView>
+                                    <StackPanel Grid.Row="1" Spacing="3">
+                                        <TextBlock Text="{helpers:Loc Key=GenshinData_PrimogemsEarned}" Style="{StaticResource DiaryCaptionStyle}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <TextBlock Text="{Binding Report.Primogems}" FontWeight="SemiBold" FontSize="28"
+                                                       Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                            <Border VerticalAlignment="Center" Padding="7,3" CornerRadius="6"
+                                                    Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                                <TextBlock FontSize="12" FontWeight="SemiBold">
+                                                    <Run Text="Lv." /><Run Text="{Binding Report.Summary.MonthData.CurrentPrimogemsLevel}" />
+                                                </TextBlock>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Report.PrimogemsChange}" Style="{StaticResource DiaryCaptionStyle}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="3">
+                                        <TextBlock Text="{helpers:Loc Key=GenshinData_MoraEarned}" Style="{StaticResource DiaryCaptionStyle}" />
+                                        <TextBlock Text="{Binding Report.Mora}" FontWeight="SemiBold" FontSize="28" />
+                                        <TextBlock Text="{Binding Report.MoraChange}" Style="{StaticResource DiaryCaptionStyle}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
 
-                        <Grid Grid.Row="2" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-                              BorderThickness="0,1,0,0" Padding="24,16">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                                <TextBlock Text="{helpers:Loc Key=GenshinData_Total}" Opacity="0.6"
-                                           VerticalAlignment="Center" />
-                                <TextBlock Text="{Binding TravelersDiary.MonthData.CurrentPrimogems}"
-                                           FontSize="20" FontWeight="Bold"
-                                           Foreground="{ThemeResource SystemAccentColor}" />
-                                <TextBlock Text="{helpers:Loc Key=GenshinData_Primogems}" Opacity="0.6"
-                                           VerticalAlignment="Bottom" Margin="0,0,0,3" />
-                            </StackPanel>
-                        </Grid>
-                    </Grid>
-                </Border>
+                            <Border Style="{StaticResource DiaryCardStyle}">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="{helpers:Loc Key=GenshinData_MonthlySourceAnalysis}" Style="{StaticResource DiaryHeadingStyle}" />
+                                    <TextBlock Text="{helpers:Loc Key=GenshinData_NoIncomeSources}" Style="{StaticResource DiaryCaptionStyle}"
+                                               Visibility="{Binding Report.HasSources, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=inverse}" />
+                                    <ItemsControl ItemsSource="{Binding Report.Sources}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Padding="0,5" ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="8" />
+                                                        <ColumnDefinition Width="2*" />
+                                                        <ColumnDefinition Width="3*" />
+                                                        <ColumnDefinition Width="72" />
+                                                        <ColumnDefinition Width="48" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Ellipse Width="8" Height="8" Fill="{Binding Color}" />
+                                                    <TextBlock Grid.Column="1" FontSize="13" Text="{Binding Action}" TextWrapping="Wrap" />
+                                                    <ProgressBar Grid.Column="2" Maximum="100" Value="{Binding Percent}"
+                                                                 VerticalAlignment="Center" Foreground="{Binding Color}" />
+                                                    <TextBlock Grid.Column="3" HorizontalAlignment="Right" FontSize="13"
+                                                               FontWeight="SemiBold" Text="{Binding Amount}" />
+                                                    <TextBlock Grid.Column="4" HorizontalAlignment="Right" Text="{Binding Share}"
+                                                               Style="{StaticResource DiaryCaptionStyle}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource DiaryCardStyle}">
+                                <StackPanel Spacing="10">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{helpers:Loc Key=GenshinData_Daily}" Style="{StaticResource DiaryHeadingStyle}" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                                                    Visibility="{Binding Report.HasDetails, Converter={StaticResource BoolToVisibilityConverter}}">
+                                            <Ellipse Width="8" Height="8" Fill="#5795D9" />
+                                            <TextBlock Text="{helpers:Loc Key=GenshinData_Primogems}" Style="{StaticResource DiaryCaptionStyle}" />
+                                            <Ellipse Width="8" Height="8" Fill="#DAAF45" Margin="8,0,0,0" />
+                                            <TextBlock Text="{helpers:Loc Key=GenshinData_Mora}" Style="{StaticResource DiaryCaptionStyle}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Style="{StaticResource DiaryCaptionStyle}" Text="{helpers:Loc Key=GenshinData_MissingDetails}"
+                                               Visibility="{Binding Report.HasDetails, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=inverse}" />
+                                    <TextBlock Style="{StaticResource DiaryCaptionStyle}" Text="{helpers:Loc Key=GenshinData_NoEntries}"
+                                               Visibility="{Binding Report.NoEntries, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                    <ItemsControl ItemsSource="{Binding Report.Days}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="viewmodels:DiaryDayViewModel">
+                                                <Expander IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}" Margin="0,2" HorizontalAlignment="Stretch"
+                                                          HorizontalContentAlignment="Stretch" IsEnabled="{x:Bind HasIncome}">
+                                                    <Expander.Header>
+                                                        <Grid ColumnSpacing="10">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="50" />
+                                                                <ColumnDefinition Width="56" />
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="90" />
+                                                                <ColumnDefinition Width="*" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Text="{x:Bind Date}" Style="{StaticResource DiaryCaptionStyle}" />
+                                                            <TextBlock Grid.Column="1" Text="{x:Bind Primogems}" FontSize="13" TextAlignment="Right" />
+                                                            <ProgressBar Grid.Column="2" Maximum="1" Foreground="#5795D9" VerticalAlignment="Center"
+                                                                         Value="{x:Bind PrimogemsProgress}" />
+                                                            <TextBlock Grid.Column="3" Text="{x:Bind Mora}" FontSize="13" TextAlignment="Right" />
+                                                            <ProgressBar Grid.Column="4" Maximum="1" Foreground="#DAAF45" VerticalAlignment="Center"
+                                                                         Value="{x:Bind MoraProgress}" />
+                                                        </Grid>
+                                                    </Expander.Header>
+                                                    <Grid x:Name="DayDetails" x:Load="{x:Bind IsExpanded, Mode=OneWay}" ColumnSpacing="24">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel Spacing="6">
+                                                            <TextBlock Text="{helpers:Loc Key=GenshinData_PrimogemDetails}" Style="{StaticResource DiaryCaptionStyle}" />
+                                                            <ItemsControl ItemsSource="{x:Bind PrimogemEntries}" ItemTemplate="{StaticResource EntryTemplate}" />
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="1" Spacing="6">
+                                                            <TextBlock Text="{helpers:Loc Key=GenshinData_MoraDetails}" Style="{StaticResource DiaryCaptionStyle}" />
+                                                            <ItemsControl ItemsSource="{x:Bind MoraEntries}" ItemTemplate="{StaticResource EntryTemplate}" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Expander>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Style="{StaticResource DiaryCaptionStyle}" Text="{helpers:Loc Key=GenshinData_DataNote}" Margin="4,0" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
             </Grid>
         </Grid>
     </Grid>

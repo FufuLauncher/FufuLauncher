@@ -3,6 +3,8 @@ Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
 
+using FufuLauncher.Contracts.Services;
+using FufuLauncher.Helpers;
 using FufuLauncher.ViewModels;
 using Microsoft.UI.Xaml;
 
@@ -10,51 +12,23 @@ namespace FufuLauncher.Views;
 
 public sealed partial class GenshinDataWindow : WindowEx
 {
-    public GenshinViewModel ViewModel
-    {
-        get;
-    }
-
-    private bool _isFirstActivation = true;
+    public GenshinViewModel ViewModel { get; } = App.GetService<GenshinViewModel>();
 
     public GenshinDataWindow()
     {
         InitializeComponent();
-        ViewModel = App.GetService<GenshinViewModel>();
-
         RootGrid.DataContext = ViewModel;
-
+        RootGrid.RequestedTheme = App.GetService<IThemeSelectorService>().Theme;
         ExtendsContentIntoTitleBar = true;
-        AppWindow.Resize(new Windows.Graphics.SizeInt32(1100, 720));
-        this.CenterOnScreen();
-
-        this.Activated += GenshinDataWindow_Activated;
+        SetTitleBar(AppTitleBar);
+        WindowManagerHelper.ResizeWithDpi(AppWindow, this, 1120, 760);
+        WindowManagerHelper.CenterWindowOnScreen(AppWindow, 1120, 760);
         Closed += (_, _) => ViewModel.Dispose();
-    }
-
-    private async void GenshinDataWindow_Activated(object sender, WindowActivatedEventArgs args)
-    {
-        if (_isFirstActivation && args.WindowActivationState != WindowActivationState.Deactivated)
-        {
-            _isFirstActivation = false;
-            await TryLoadDataAsync();
-        }
     }
 
     private async void RootGrid_Loaded(object sender, RoutedEventArgs e)
     {
-        if (_isFirstActivation)
-        {
-            _isFirstActivation = false;
-            await TryLoadDataAsync();
-        }
-    }
-
-    private async Task TryLoadDataAsync()
-    {
-        if (ViewModel.LoadDataCommand.CanExecute(null))
-        {
-            await ViewModel.LoadDataCommand.ExecuteAsync(null);
-        }
+        RootGrid.Loaded -= RootGrid_Loaded;
+        await ViewModel.LoadDataCommand.ExecuteAsync(null);
     }
 }
