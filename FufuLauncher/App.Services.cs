@@ -142,6 +142,7 @@ public partial class App
                     builder.AddDebug();
                     builder.SetMinimumLevel(LogLevel.Information);
                 });
+                services.AddSingleton(_ => new TravelersDiaryRepository(Path.Combine(AppPaths.DataDir, "travelers_diary.db")));
                 services.AddSingleton<GenshinApiClient>();
                 services.AddSingleton<IGenshinService, GenshinService>();
                 services.AddTransient<GenshinViewModel>();
