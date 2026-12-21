@@ -36,8 +36,13 @@ public sealed partial class GenshinViewModel : ObservableObject, IDisposable
 
     [ObservableProperty] private string _accountText = "";
     [ObservableProperty] private TravelersDiarySummary? _currentSummary;
-    [ObservableProperty] private DiaryReportViewModel? _report;
-    [ObservableProperty] private IReadOnlyList<DiaryMonthOption> _months = [];
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasStatus))]
+    private DiaryReportViewModel? _report;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMonths))]
+    private IReadOnlyList<DiaryMonthOption> _months = [];
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(GetDetailsCommand))]
@@ -52,7 +57,8 @@ public sealed partial class GenshinViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(HasStatus))]
     private string _statusMessage = "GenshinData_WaitingForData".GetLocalized();
 
-    public bool HasStatus => !string.IsNullOrEmpty(StatusMessage);
+    public bool HasStatus => Report != null && !string.IsNullOrEmpty(StatusMessage);
+    public bool HasMonths => Months.Count > 0;
     private bool CanRefresh => !IsLoading;
     private bool CanGetDetails => !IsLoading && SelectedMonth is { IsAvailable: true };
 
@@ -83,17 +89,22 @@ public sealed partial class GenshinViewModel : ObservableObject, IDisposable
         WeakReferenceMessenger.Default.Register<AccountChangedMessage>(this, (_, _) => ReloadRole(reset: true));
     }
 
+    private void ClearRole()
+    {
+        AccountText = "";
+        CurrentSummary = null;
+        Report = null;
+        _summaries.Clear();
+        UpdateMonths(null);
+    }
+
     private void ReloadRole(bool reset = false)
     {
         _dispatcher.TryEnqueue(async () =>
         {
             if (_disposed) return;
             if (reset) RoleSelection.Reset();
-            AccountText = "";
-            CurrentSummary = null;
-            Report = null;
-            _summaries.Clear();
-            UpdateMonths(null);
+            ClearRole();
             await LoadDataAsync();
         });
     }
@@ -146,6 +157,7 @@ public sealed partial class GenshinViewModel : ObservableObject, IDisposable
             token.ThrowIfCancellationRequested();
             if (selected == null)
             {
+                ClearRole();
                 StatusMessage = "GenshinData_LoginRequired".GetLocalized();
                 return;
             }
@@ -190,7 +202,8 @@ public sealed partial class GenshinViewModel : ObservableObject, IDisposable
                 Report = report;
             }
 
-            StatusMessage = _storageFailed ? "GenshinData_StorageFailed".GetLocalized() : "";
+            StatusMessage = _storageFailed ? "GenshinData_StorageFailed".GetLocalized()
+                : Report == null ? "GenshinData_NoEntries".GetLocalized() : "";
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -282,8 +295,10 @@ public sealed partial class GenshinViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        if (_disposed) return;
         _disposed = true;
         _request?.Cancel();
         WeakReferenceMessenger.Default.UnregisterAll(this);
+        ClearRole();
     }
 }

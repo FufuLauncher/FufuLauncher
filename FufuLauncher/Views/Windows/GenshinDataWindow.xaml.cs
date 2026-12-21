@@ -23,7 +23,11 @@ public sealed partial class GenshinDataWindow : WindowEx
         SetTitleBar(AppTitleBar);
         WindowManagerHelper.ResizeWithDpi(AppWindow, this, 1120, 760);
         WindowManagerHelper.CenterWindowOnScreen(AppWindow, 1120, 760);
-        Closed += (_, _) => ViewModel.Dispose();
+        Closed += (_, _) =>
+        {
+            RootGrid.DataContext = null;
+            ViewModel.Dispose();
+        };
     }
 
     private async void RootGrid_Loaded(object sender, RoutedEventArgs e)

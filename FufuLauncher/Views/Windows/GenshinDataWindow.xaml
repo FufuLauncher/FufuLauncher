@@ -114,10 +114,11 @@
 
             <Grid Grid.Row="2" ColumnSpacing="14">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="252" />
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Grid RowSpacing="12">
+                <Grid Width="252" RowSpacing="12"
+                      Visibility="{Binding HasMonths, Converter={StaticResource BoolToVisibilityConverter}}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
@@ -206,10 +207,13 @@
                 </Grid>
 
                 <Grid Grid.Column="1">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12"
+                    <StackPanel MaxWidth="480" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12"
                                 Visibility="{Binding Report, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=inverse}">
-                        <FontIcon Glyph="&#xE8F1;" FontSize="32" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                        <TextBlock Text="{helpers:Loc Key=GenshinData_TravelJournal}" Style="{StaticResource DiaryHeadingStyle}" />
+                        <ProgressRing Width="32" Height="32" IsActive="{Binding IsLoading}"
+                                      Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        <FontIcon Glyph="&#xE8F1;" FontSize="32" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                  Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=inverse}" />
+                        <TextBlock Text="{Binding StatusMessage}" TextAlignment="Center" Style="{StaticResource DiaryHeadingStyle}" />
                     </StackPanel>
                     <ScrollViewer x:Name="ReportScrollViewer" HorizontalScrollBarVisibility="Disabled"
                                   VerticalScrollBarVisibility="Auto"
