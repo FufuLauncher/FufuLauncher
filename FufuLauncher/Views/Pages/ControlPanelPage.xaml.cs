@@ -52,6 +52,12 @@ public sealed partial class ControlPanelPage : Page
         window.Activate();
     }
 
+    private void OnOpenTravelersDiaryClick(object sender, RoutedEventArgs e)
+    {
+        var window = App.GetService<GenshinDataWindow>();
+        window.Activate();
+    }
+
     private void OnOpenCycleChallengeClick(object sender, RoutedEventArgs e)
     {
         var window = new CycleChallengeWindow();
