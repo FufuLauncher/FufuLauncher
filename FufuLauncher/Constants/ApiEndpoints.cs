@@ -42,6 +42,11 @@ namespace FufuLauncher.Constants
         public const string TravelersDiaryMonthInfoOsUrl =
             "https://sg-hk4e-api.hoyolab.com/event/ysledgeros/month_info";
 
+        public const string TravelersDiaryMonthDetailUrl = "https://hk4e-api.mihoyo.com/event/ys_ledger/monthDetail";
+
+        public const string TravelersDiaryMonthDetailOsUrl =
+            "https://sg-hk4e-api.hoyolab.com/event/ysledgeros/month_detail";
+
         public const string BackgroundCnApi =
             "https://hyp-api.mihoyo.com/hyp/hyp-connect/api/getAllGameBasicInfo?launcher_id=jGHBHlcOq1&language=zh-cn&game_id=1Z8W5NHUQb";
 

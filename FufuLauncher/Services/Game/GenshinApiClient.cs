@@ -46,6 +46,18 @@ public class GenshinApiClient
         return SendAsync<TravelersDiarySummary>(url, uid, cookie, region, cancellationToken);
     }
 
+    internal const int DiaryPageSize = 100;
+
+    public Task<TravelersDiaryDetail> GetTravelersDiaryDetailAsync(TravelersDiarySummary summary, string cookie,
+        DiaryCurrency currency, int page, CancellationToken cancellationToken = default)
+    {
+        var month = summary.DataMonth;
+        var url = summary.Region.StartsWith("os_", StringComparison.Ordinal)
+            ? $"{ApiEndpoints.TravelersDiaryMonthDetailOsUrl}?month={month}&current_page={page}&type={(int)currency}"
+            : $"{ApiEndpoints.TravelersDiaryMonthDetailUrl}?page={page}&month={month}&limit={DiaryPageSize}&type={(int)currency}";
+        return SendAsync<TravelersDiaryDetail>(url, summary.Uid.ToString(), cookie, summary.Region, cancellationToken);
+    }
+
     private HttpRequestMessage CreateRequest(string url, string uid, string cookie, string region)
     {
         if (region.StartsWith("os_", StringComparison.Ordinal))

@@ -35,4 +35,27 @@ public class GenshinService(GenshinApiClient client) : IGenshinService
 
         return summary;
     }
+
+    public async Task<TravelersDiaryDetail> GetTravelersDiaryDetailAsync(TravelersDiarySummary summary,
+        string cookie, DiaryCurrency currency, int page, CancellationToken cancellationToken = default)
+    {
+        var detail = await client.GetTravelersDiaryDetailAsync(summary, cookie, currency, page, cancellationToken);
+        if (detail.Uid != summary.Uid || detail.Region != summary.Region || detail.AccountId != summary.AccountId)
+            throw new InvalidOperationException("GenshinData_DiaryRoleMismatch".GetLocalized());
+
+        var matchesMonth = detail.Month == summary.DataMonth && detail.DataMonth == summary.Month ||
+                           summary.Region.StartsWith("os_", StringComparison.Ordinal) &&
+                           detail.Month == summary.Month && detail.DataMonth == summary.DataMonth;
+        if (!matchesMonth || detail.Date != summary.Date)
+            throw new InvalidOperationException("GenshinData_DiaryMonthMismatch".GetLocalized());
+
+        var period = summary.Period;
+        if (detail.Page != page || detail.List == null || detail.List.Count > GenshinApiClient.DiaryPageSize ||
+            detail.List.Any(entry => entry == null || entry.Num <= 0 ||
+                !DateTime.TryParseExact(entry.Time, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out var time) || time.Year != period.Year || time.Month != period.Month))
+            throw new InvalidOperationException("GenshinData_Incomplete".GetLocalized());
+
+        return detail;
+    }
 }
