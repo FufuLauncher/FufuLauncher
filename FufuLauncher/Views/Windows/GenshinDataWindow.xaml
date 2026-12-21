@@ -110,7 +110,7 @@
                                             <TextBlock Text="{helpers:Loc Key=GenshinData_Primogems}" FontSize="12"
                                                        Opacity="0.6" />
                                         </StackPanel>
-                                        <TextBlock Text="{Binding TravelersDiary.Data.DayData.CurrentPrimogems}"
+                                        <TextBlock Text="{Binding TravelersDiary.DayData.CurrentPrimogems}"
                                                    FontSize="28" FontWeight="Bold" />
                                     </StackPanel>
 
@@ -124,7 +124,7 @@
                                             <TextBlock Text="{helpers:Loc Key=GenshinData_Mora}" FontSize="12"
                                                        Opacity="0.6" />
                                         </StackPanel>
-                                        <TextBlock Text="{Binding TravelersDiary.Data.DayData.CurrentMora}"
+                                        <TextBlock Text="{Binding TravelersDiary.DayData.CurrentMora}"
                                                    FontSize="20" FontWeight="SemiBold" VerticalAlignment="Bottom" />
                                     </StackPanel>
                                 </Grid>
@@ -140,7 +140,7 @@
                                             Padding="8,2">
                                         <TextBlock FontSize="12" Foreground="#00B894" FontWeight="Bold">
                                             <Run Text="Lv." />
-                                            <Run Text="{Binding TravelersDiary.Data.MonthData.CurrentPrimogemsLevel}" />
+                                            <Run Text="{Binding TravelersDiary.MonthData.CurrentPrimogemsLevel}" />
                                         </TextBlock>
                                     </Border>
                                 </Grid>
@@ -155,12 +155,12 @@
                                     <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
                                         <TextBlock FontSize="12" Foreground="#00B894">
                                             <Run Text="{helpers:Loc Key=GenshinData_Mom}" />
-                                            <Run Text="{Binding TravelersDiary.Data.MonthData.PrimogemsRate}" />
+                                            <Run Text="{Binding TravelersDiary.MonthData.PrimogemsRate}" />
                                             <Run Text="%" />
                                         </TextBlock>
                                         <TextBlock FontSize="12" Opacity="0.4">
                                             <Run Text="{helpers:Loc Key=GenshinData_LastMonth}" />
-                                            <Run Text="{Binding TravelersDiary.Data.MonthData.LastPrimogems}" />
+                                            <Run Text="{Binding TravelersDiary.MonthData.LastPrimogems}" />
                                             <Run Text=")" />
                                         </TextBlock>
                                     </StackPanel>
@@ -176,7 +176,7 @@
                                     <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
                                         <TextBlock FontSize="12" Foreground="#00B894">
                                             <Run Text="{helpers:Loc Key=GenshinData_Mom}" />
-                                            <Run Text="{Binding TravelersDiary.Data.MonthData.MoraRate}" />
+                                            <Run Text="{Binding TravelersDiary.MonthData.MoraRate}" />
                                             <Run Text="%" />
                                         </TextBlock>
                                     </StackPanel>
@@ -250,7 +250,7 @@
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
                                 <TextBlock Text="{helpers:Loc Key=GenshinData_Total}" Opacity="0.6"
                                            VerticalAlignment="Center" />
-                                <TextBlock Text="{Binding TravelersDiary.Data.MonthData.CurrentPrimogems}"
+                                <TextBlock Text="{Binding TravelersDiary.MonthData.CurrentPrimogems}"
                                            FontSize="20" FontWeight="Bold"
                                            Foreground="{ThemeResource SystemAccentColor}" />
                                 <TextBlock Text="{helpers:Loc Key=GenshinData_Primogems}" Opacity="0.6"

@@ -3,35 +3,12 @@ Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
 
+using System.Globalization;
 using System.Text.Json.Serialization;
 
 namespace FufuLauncher.Models.Genshin;
 
-public class TravelersDiarySummary
-{
-    [JsonPropertyName("retcode")]
-    public int Retcode
-    {
-        get;
-        set;
-    }
-
-    [JsonPropertyName("message")]
-    public string Message
-    {
-        get;
-        set;
-    } = "";
-
-    [JsonPropertyName("data")]
-    public TravelersDiaryData Data
-    {
-        get;
-        set;
-    } = new();
-}
-
-public class TravelersDiaryData
+public abstract class TravelersDiaryData
 {
     [JsonPropertyName("uid")]
     public long Uid
@@ -48,7 +25,7 @@ public class TravelersDiaryData
     } = "";
 
     [JsonPropertyName("account_id")]
-    public int AccountId
+    public long AccountId
     {
         get;
         set;
@@ -75,12 +52,31 @@ public class TravelersDiaryData
         set;
     }
 
+    [JsonPropertyName("data_month")]
+    public int DataMonth
+    {
+        get;
+        set;
+    }
+
     [JsonPropertyName("optional_month")]
     public List<int> OptionalMonth
     {
         get;
         set;
     } = new();
+}
+
+public sealed class TravelersDiarySummary : TravelersDiaryData
+{
+    [JsonIgnore]
+    public DateOnly Period => GetPeriod(DataMonth);
+
+    public DateOnly GetPeriod(int month)
+    {
+        var date = DateOnly.ParseExact(Date, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return new DateOnly(month > date.Month ? date.Year - 1 : date.Year, month, 1);
+    }
 
     [JsonPropertyName("day_data")]
     public DayData DayData
@@ -89,6 +85,7 @@ public class TravelersDiaryData
         set;
     } = new();
 
+    [JsonRequired]
     [JsonPropertyName("month_data")]
     public MonthData MonthData
     {
@@ -100,28 +97,28 @@ public class TravelersDiaryData
 public class DayData
 {
     [JsonPropertyName("current_primogems")]
-    public int CurrentPrimogems
+    public long CurrentPrimogems
     {
         get;
         set;
     }
 
     [JsonPropertyName("current_mora")]
-    public int CurrentMora
+    public long CurrentMora
     {
         get;
         set;
     }
 
     [JsonPropertyName("last_primogems")]
-    public int LastPrimogems
+    public long LastPrimogems
     {
         get;
         set;
     }
 
     [JsonPropertyName("last_mora")]
-    public int LastMora
+    public long LastMora
     {
         get;
         set;
@@ -131,28 +128,28 @@ public class DayData
 public class MonthData
 {
     [JsonPropertyName("current_primogems")]
-    public int CurrentPrimogems
+    public long CurrentPrimogems
     {
         get;
         set;
     }
 
     [JsonPropertyName("current_mora")]
-    public int CurrentMora
+    public long CurrentMora
     {
         get;
         set;
     }
 
     [JsonPropertyName("last_primogems")]
-    public int LastPrimogems
+    public long LastPrimogems
     {
         get;
         set;
     }
 
     [JsonPropertyName("last_mora")]
-    public int LastMora
+    public long LastMora
     {
         get;
         set;
@@ -170,6 +167,12 @@ public class MonthData
     {
         get;
         set;
+    }
+
+    [JsonPropertyName("primogem_rate")]
+    public int PrimogemRate
+    {
+        set => PrimogemsRate = value;
     }
 
     [JsonPropertyName("mora_rate")]
@@ -204,7 +207,7 @@ public class IncomeSource
     } = "";
 
     [JsonPropertyName("num")]
-    public int Num
+    public long Num
     {
         get;
         set;

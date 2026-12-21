@@ -15,7 +15,7 @@ using FufuLauncher.Contracts.Services;
 using FufuLauncher.Models;
 using FufuLauncher.Models.Genshin;
 using FufuLauncher.Services;
-using MihoyoBBS;
+using FufuLauncher.Services.MiHoYo.Transport;
 
 namespace FufuLauncher.ViewModels;
 
@@ -72,9 +72,9 @@ public class GenshinViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
-    public string FormattedDate => _travelersDiary?.Data?.Date ?? "--";
-    public string FormattedMonthPrimogems => _travelersDiary?.Data?.MonthData?.CurrentPrimogems.ToString("N0") ?? "0";
-    public string FormattedMonthMora => _travelersDiary?.Data?.MonthData?.CurrentMora.ToString("N0") ?? "0";
+    public string FormattedDate => _travelersDiary?.Date ?? "--";
+    public string FormattedMonthPrimogems => _travelersDiary?.MonthData?.CurrentPrimogems.ToString("N0") ?? "0";
+    public string FormattedMonthMora => _travelersDiary?.MonthData?.CurrentMora.ToString("N0") ?? "0";
 
     private bool _isLoading;
 
@@ -104,10 +104,10 @@ public class GenshinViewModel : INotifyPropertyChanged, IDisposable
     {
         get
         {
-            if (TravelersDiary?.Data?.MonthData?.GroupBy == null)
+            if (TravelersDiary?.MonthData?.GroupBy == null)
                 return new List<IncomeSourceViewModel>();
 
-            return TravelersDiary.Data.MonthData.GroupBy
+            return TravelersDiary.MonthData.GroupBy
                 .Where(s => s.Num > 0)
                 .OrderByDescending(s => s.Num)
                 .Select(s => new IncomeSourceViewModel
@@ -191,22 +191,17 @@ public class GenshinViewModel : INotifyPropertyChanged, IDisposable
                 return;
             }
 
-            string cookie = string.Join("; ", selected.Cookies.Select(kv => $"{kv.Key}={kv.Value}"));
             var role = selected.Role;
+            var cookie = BbsRequestBuilder.BuildCookieString(selected.Cookies, role.region.StartsWith("os_", StringComparison.Ordinal)
+                ? BbsRequestBuilder.CookieMode.Cookie : BbsRequestBuilder.CookieMode.CnWeb);
 
             Uid = role.game_uid;
             Nickname = role.nickname;
 
             StatusMessage = "GenshinData_AnalyzingDiary".GetLocalized();
             var diary = await _genshinService.GetTravelersDiarySummaryAsync(
-                Uid, cookie, role.region, DateTime.Now.Month);
+                Uid, cookie, role.region);
             if (version != _loadVersion || _disposed || !_roles.IsCurrent(selected, RoleSelection)) return;
-            if (diary.Retcode != 0)
-                throw new InvalidOperationException(
-                    string.Format("GenshinData_DiaryRequestFailed_Format".GetLocalized(), diary.Retcode,
-                        diary.Message));
-            if (diary.Data.Uid.ToString() != role.game_uid || diary.Data.Region != role.region)
-                throw new InvalidOperationException("GenshinData_DiaryRoleMismatch".GetLocalized());
             TravelersDiary = diary;
 
             StatusMessage = "";
@@ -247,7 +242,7 @@ public class IncomeSourceViewModel
         set;
     } = "";
 
-    public int Num
+    public long Num
     {
         get;
         set;
