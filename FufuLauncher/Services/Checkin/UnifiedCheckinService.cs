@@ -204,6 +204,15 @@ public class UnifiedCheckinService : IUnifiedCheckinService
                         if (isOs)
                         {
                             var rolesResult = await _hoyolabRoleResolverService.ResolveRolesAsync(account.Cookie);
+                            if (!rolesResult.HasRoles && MiyousheCheckinGame.IsLoginExpired(rolesResult.RetCode))
+                            {
+                                var refreshedCookie = await RefreshCheckinCookieAsync(account);
+                                if (!string.IsNullOrEmpty(refreshedCookie))
+                                {
+                                    rolesResult = await _hoyolabRoleResolverService.ResolveRolesAsync(refreshedCookie);
+                                }
+                            }
+
                             if (!rolesResult.HasRoles)
                             {
                                 signResult = rolesResult.Message;
@@ -215,6 +224,32 @@ public class UnifiedCheckinService : IUnifiedCheckinService
                                 await os.InitializeAsync(account.Cookie,
                                     rolesResult.Roles.Select(ToOsAccountItem).ToList());
                                 var osSignResult = await os.SignAccountWithResultAsync(account.Cookie, disabledUids);
+                                if (osSignResult.LoginExpired)
+                                {
+                                    int priorNewlySigned = osSignResult.NewlySignedCount;
+                                    var priorFailedUids = new HashSet<string>(osSignResult.FailedUids, StringComparer.Ordinal);
+                                    var refreshedCookie = await RefreshCheckinCookieAsync(account);
+                                    if (!string.IsNullOrEmpty(refreshedCookie))
+                                    {
+                                        await os.InitializeAsync(refreshedCookie,
+                                            rolesResult.Roles.Select(ToOsAccountItem).ToList());
+                                        osSignResult = await os.SignAccountWithResultAsync(refreshedCookie, disabledUids);
+                                        osSignResult.NewlySignedCount += priorNewlySigned;
+
+                                        var missingFailedUids = priorFailedUids
+                                            .Where(uid => !osSignResult.SucceededUids.Contains(uid) &&
+                                                          !osSignResult.FailedUids.Contains(uid))
+                                            .ToList();
+                                        if (missingFailedUids.Count > 0)
+                                        {
+                                            osSignResult.FailCount += missingFailedUids.Count;
+                                            osSignResult.Success = false;
+                                            osSignResult.Message +=
+                                                $"\nUID {string.Join(", ", missingFailedUids)}: " +
+                                                "Checkin_GetInfoFailed".GetLocalized();
+                                        }
+                                    }
+                                }
                                 signResult = osSignResult.Message;
                                 success = osSignResult.Success;
                                 newlySigned = osSignResult.NewlySignedCount > 0;
@@ -369,64 +404,74 @@ public class UnifiedCheckinService : IUnifiedCheckinService
             result.CloudGameResult.Executed = true;
             try
             {
-                bool hasAnyCredential = activeAccounts.Any(a => !string.IsNullOrEmpty(a.CloudComboToken));
-                if (!hasAnyCredential)
+                var cnAccounts = activeAccounts.Where(a => !a.ConfigPath.StartsWith("os_")).ToList();
+                if (cnAccounts.Count == 0)
                 {
-                    result.CloudGameResult.Success = false;
-                    result.CloudGameResult.FailCount++;
-                    result.CloudGameResult.Message = "Checkin_NoCloudCredential".GetLocalized();
-                    AddAccountFailure(result, credentials, "Checkin_CloudGameCheckin",
-                        "Checkin_NotConfiguredCredential".GetLocalized());
+                    result.CloudGameResult.SkippedCount += activeAccounts.Count;
+                    result.CloudGameResult.Success = true;
+                    result.CloudGameResult.Message = "Checkin_OSAccountSkipped".GetLocalized();
                 }
                 else
                 {
-                    foreach (var account in activeAccounts)
+                    bool hasAnyCredential = cnAccounts.Any(a => !string.IsNullOrEmpty(a.CloudComboToken));
+                    if (!hasAnyCredential)
                     {
-                        if (account.ConfigPath.StartsWith("os_"))
-                        {
-                            result.CloudGameResult.SkippedCount++;
-                            continue;
-                        }
-
-                        if (string.IsNullOrEmpty(account.CloudComboToken))
-                        {
-                            result.CloudGameResult.SkippedCount++;
-                            var cd = result.AccountResults.FirstOrDefault(a => a.Nickname == account.Nickname);
-                            if (cd != null)
-                                cd.Items.Add(("Checkin_CloudGameCheckin".GetLocalized(), null,
-                                    "Checkin_NotConfiguredCredential".GetLocalized()));
-                            continue;
-                        }
-
-                        Report($"[{account.Nickname}] {"Checkin_CloudGameCheckinProgress".GetLocalized()}");
-                        var cloudResult =
-                            await _cloudGameCheckinService.ExecuteCheckinAsync(account.Uid, account.CloudComboToken);
-                        result.CloudGameResult.SuccessCount += cloudResult.SuccessCount;
-                        result.CloudGameResult.FailCount += cloudResult.FailCount;
-                        result.CloudGameResult.SkippedCount += cloudResult.SkippedCount;
-                        result.CloudGameResult.Details.AddRange(cloudResult.Details);
-
-                        bool success = cloudResult.Success;
-                        if (!success && cloudResult.FailCount == 0) result.CloudGameResult.FailCount++;
-                        string itemMessage = success ? "Status_Completed".GetLocalized() : cloudResult.Message;
-                        var cdd = result.AccountResults.FirstOrDefault(a => a.Nickname == account.Nickname);
-                        if (cdd != null)
-                            cdd.Items.Add(("Checkin_CloudGameCheckin".GetLocalized(), success, itemMessage));
-                        else
-                            result.AccountResults.Add(new AccountCheckinDetail
-                            {
-                                Nickname = account.Nickname,
-                                Items =
-                                {
-                                    ("Checkin_CloudGameCheckin".GetLocalized(), success, itemMessage)
-                                }
-                            });
+                        result.CloudGameResult.Success = false;
+                        result.CloudGameResult.FailCount++;
+                        result.CloudGameResult.Message = "Checkin_NoCloudCredential".GetLocalized();
+                        AddAccountFailure(result, credentials, "Checkin_CloudGameCheckin",
+                            "Checkin_NotConfiguredCredential".GetLocalized());
                     }
+                    else
+                    {
+                        foreach (var account in activeAccounts)
+                        {
+                            if (account.ConfigPath.StartsWith("os_"))
+                            {
+                                result.CloudGameResult.SkippedCount++;
+                                continue;
+                            }
 
-                    result.CloudGameResult.Success = result.CloudGameResult.FailCount == 0;
-                    result.CloudGameResult.Message = result.CloudGameResult.Success
-                        ? "Checkin_AllDone".GetLocalized()
-                        : string.Format("Checkin_CountFailed".GetLocalized(), result.CloudGameResult.FailCount);
+                            if (string.IsNullOrEmpty(account.CloudComboToken))
+                            {
+                                result.CloudGameResult.SkippedCount++;
+                                var cd = result.AccountResults.FirstOrDefault(a => a.Nickname == account.Nickname);
+                                if (cd != null)
+                                    cd.Items.Add(("Checkin_CloudGameCheckin".GetLocalized(), null,
+                                        "Checkin_NotConfiguredCredential".GetLocalized()));
+                                continue;
+                            }
+
+                            Report($"[{account.Nickname}] {"Checkin_CloudGameCheckinProgress".GetLocalized()}");
+                            var cloudResult =
+                                await _cloudGameCheckinService.ExecuteCheckinAsync(account.Uid, account.CloudComboToken);
+                            result.CloudGameResult.SuccessCount += cloudResult.SuccessCount;
+                            result.CloudGameResult.FailCount += cloudResult.FailCount;
+                            result.CloudGameResult.SkippedCount += cloudResult.SkippedCount;
+                            result.CloudGameResult.Details.AddRange(cloudResult.Details);
+
+                            bool success = cloudResult.Success;
+                            if (!success && cloudResult.FailCount == 0) result.CloudGameResult.FailCount++;
+                            string itemMessage = success ? "Status_Completed".GetLocalized() : cloudResult.Message;
+                            var cdd = result.AccountResults.FirstOrDefault(a => a.Nickname == account.Nickname);
+                            if (cdd != null)
+                                cdd.Items.Add(("Checkin_CloudGameCheckin".GetLocalized(), success, itemMessage));
+                            else
+                                result.AccountResults.Add(new AccountCheckinDetail
+                                {
+                                    Nickname = account.Nickname,
+                                    Items =
+                                    {
+                                        ("Checkin_CloudGameCheckin".GetLocalized(), success, itemMessage)
+                                    }
+                                });
+                        }
+
+                        result.CloudGameResult.Success = result.CloudGameResult.FailCount == 0;
+                        result.CloudGameResult.Message = result.CloudGameResult.Success
+                            ? "Checkin_AllDone".GetLocalized()
+                            : string.Format("Checkin_CountFailed".GetLocalized(), result.CloudGameResult.FailCount);
+                    }
                 }
             }
             catch (Exception ex)
@@ -461,17 +506,18 @@ public class UnifiedCheckinService : IUnifiedCheckinService
 
     private async Task<string?> RefreshCheckinCookieAsync(AccountCredentials account)
     {
-        var cookies = await _accountManager.LoadCookiesAsync(account.ConfigPath);
-        if (cookies == null || cookies.Count == 0) return null;
         using var refreshService = new TokenRefreshService();
 
-        var refreshed = await refreshService.RefreshCookieAsync(cookies, AccountServerType.Cn, forceRefresh: true);
-        if (refreshed == null) return null;
-        if (!await _accountManager.UpdateCookiesAsync(account.ConfigPath, cookies, refreshed))
-        {
-            refreshed = await _accountManager.LoadCookiesAsync(account.ConfigPath);
-            if (refreshed == null || refreshed.Count == 0) return null;
-        }
+        var serverType = account.ConfigPath.StartsWith("os_", StringComparison.OrdinalIgnoreCase)
+            ? AccountServerType.Os
+            : AccountServerType.Cn;
+        var refreshed = await refreshService.RefreshAccountCookiesAsync(
+            account.ConfigPath,
+            () => _accountManager.LoadCookiesAsync(account.ConfigPath),
+            (expected, updated) => _accountManager.UpdateCookiesAsync(account.ConfigPath, expected, updated),
+            serverType,
+            forceRefresh: true);
+        if (refreshed == null || refreshed.Count == 0) return null;
         account.Cookie = string.Join("; ", refreshed.Select(kv => $"{kv.Key}={kv.Value}"));
         return account.Cookie;
     }

@@ -11,6 +11,8 @@ using System.Text.RegularExpressions;
 using FufuLauncher.Contracts.Services;
 using FufuLauncher.Helpers;
 using FufuLauncher.Models;
+using FufuLauncher.Models.MiHoYo;
+using FufuLauncher.Services.MiHoYo.Networking;
 
 namespace FufuLauncher.Services;
 
@@ -63,7 +65,6 @@ public class HoyolabRoleResolverService : IHoyolabRoleResolverService
             var url = $"{ApiEndpoints.HoyolabGameRolesByCookieTokenUrl}?{query}";
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             AddCommonHeaders(request, cookie);
-            request.Headers.TryAddWithoutValidation("DS", GenerateDs(query: query));
 
             var response = await _httpClient.SendAsync(request, cancellationToken);
             var json = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -78,7 +79,7 @@ public class HoyolabRoleResolverService : IHoyolabRoleResolverService
                         r.Region,
                         r.GameUid,
                         r.Nickname ?? "",
-                        0,
+                        r.Level,
                         FriendlyRegionName(r.Region)))
                     .ToList();
 
@@ -104,7 +105,9 @@ public class HoyolabRoleResolverService : IHoyolabRoleResolverService
         {
             var uid = ExtractCookieValue(cookie, "account_id_v2")
                       ?? ExtractCookieValue(cookie, "ltuid_v2")
-                      ?? ExtractCookieValue(cookie, "account_id");
+                      ?? ExtractCookieValue(cookie, "account_id")
+                      ?? ExtractCookieValue(cookie, "ltuid")
+                      ?? ExtractCookieValue(cookie, "stuid");
             if (string.IsNullOrWhiteSpace(uid))
                 return new HoyolabRoleResolveResult(-1, "Account_MissingHoyolabUidCookie".GetLocalized(), "game_record_card",
                     new List<GameRoleInfo>());
@@ -120,7 +123,13 @@ public class HoyolabRoleResolverService : IHoyolabRoleResolverService
             if (result?.retcode == 0 && result.data?.list != null)
             {
                 var roles = result.data.list
-                    .Where(r => !string.IsNullOrWhiteSpace(r.game_role_id))
+                    .Where(r => !string.IsNullOrWhiteSpace(r.game_role_id) &&
+                                (r.game_id == 2 ||
+                                 (r.game_id == 0 &&
+                                  ((!string.IsNullOrWhiteSpace(r.region) && ServerRegion.IsOversea(r.region)) ||
+                                   (r.game_role_id.Length is 9 or 10 &&
+                                    r.game_role_id.All(char.IsAsciiDigit) &&
+                                    ServerRegion.IsOversea(ServerRegion.Resolve(r.game_role_id)))))))
                     .Select(r => new GameRoleInfo(
                         GameBiz,
                         ResolveRegion(r),
@@ -157,6 +166,13 @@ public class HoyolabRoleResolverService : IHoyolabRoleResolverService
 
     private static string ResolveRegion(GameRecordCardInfo role)
     {
+        if (!string.IsNullOrWhiteSpace(role.region) && ServerRegion.IsOversea(role.region))
+            return role.region;
+
+        var fromUid = ServerRegion.Resolve(role.game_role_id);
+        if (!string.IsNullOrWhiteSpace(fromUid) && ServerRegion.IsOversea(fromUid))
+            return fromUid;
+
         var regionName = role.region_name ?? "";
         if (regionName.Contains("America", StringComparison.OrdinalIgnoreCase) ||
             regionName.Contains("美", StringComparison.OrdinalIgnoreCase))
@@ -183,19 +199,14 @@ public class HoyolabRoleResolverService : IHoyolabRoleResolverService
         string referer = ApiEndpoints.ActHoyolabBase + "/",
         string origin = ApiEndpoints.ActHoyolabBase)
     {
-        request.Headers.TryAddWithoutValidation("Accept", "application/json, text/plain, */*");
-        request.Headers.TryAddWithoutValidation("Accept-Language", HoyolabLanguageHelper.GetAcceptLanguage());
-        request.Headers.TryAddWithoutValidation("Cookie", cookie);
-        request.Headers.TryAddWithoutValidation("x-rpc-app_version", "3.13.0");
-        request.Headers.TryAddWithoutValidation("x-rpc-client_type", "5");
-        request.Headers.TryAddWithoutValidation("x-rpc-language", HoyolabLanguageHelper.GetLanguageCode());
-        request.Headers.TryAddWithoutValidation("x-rpc-device_id", Guid.NewGuid().ToString("N"));
+        MiHoYoHeaderFactory.ApplyHoyolabWebHeaders(
+            request,
+            cookie,
+            Guid.NewGuid().ToString("D"),
+            includeDs: true,
+            referer: referer,
+            origin: origin);
         request.Headers.TryAddWithoutValidation("x-rpc-game_biz", GameBiz);
-        request.Headers.TryAddWithoutValidation("X-Requested-With", "com.mihoyo.hoyolab");
-        request.Headers.TryAddWithoutValidation("Referer", referer);
-        request.Headers.TryAddWithoutValidation("Origin", origin);
-        request.Headers.UserAgent.ParseAdd(
-            "Mozilla/5.0 (Linux; Android 13; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/118.0.0.0 Mobile Safari/537.36 miHoYoBBSOversea/3.13.0");
     }
 
     private static string GenerateDs(string body = "", string query = "")

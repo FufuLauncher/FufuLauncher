@@ -152,15 +152,28 @@ public sealed class OverseaPassportClient
             return null;
         }
 
-        return new Dictionary<string, string>
+        var cookies = new Dictionary<string, string>(StringComparer.Ordinal);
+        AddToken(cookieToken, "cookie_token", "account_id", "account_mid_v2");
+        AddToken(ltoken, "ltoken", "ltuid", "ltmid_v2");
+        return cookies;
+
+        void AddToken(string value, string tokenName, string uidName, string midName)
         {
-            ["cookie_token_v2"] = cookieToken,
-            ["account_id_v2"] = aid,
-            ["account_mid_v2"] = mid,
-            ["ltoken_v2"] = ltoken,
-            ["ltuid_v2"] = aid,
-            ["ltmid_v2"] = mid,
-        };
+            if (value.StartsWith("v2_", StringComparison.Ordinal))
+            {
+                cookies[tokenName + "_v2"] = value;
+                cookies[uidName + "_v2"] = aid;
+                if (!string.IsNullOrWhiteSpace(mid))
+                {
+                    cookies[midName] = mid;
+                }
+            }
+            else
+            {
+                cookies[tokenName] = value;
+                cookies[uidName] = aid;
+            }
+        }
     }
 
     private async Task<T?> ExchangeAsync<T>(string url, string stoken, string mid, string aid,
@@ -176,14 +189,19 @@ public sealed class OverseaPassportClient
         {
             return null;
         }
-        return await PassportHttpUtil.DeserializeExchangeAsync<T>(response, token).ConfigureAwait(false);
+        var data = await PassportHttpUtil.DeserializeExchangeAsync<T>(response, token).ConfigureAwait(false);
+        if (data == null)
+        {
+            DebugLog.Info("OverseaPassportClient", $"Token exchange returned empty/error payload for {new Uri(url).AbsolutePath}");
+        }
+        return data;
     }
 
     private HttpRequestMessage CreateMaVerifierRequest(string url, ActionTicketInfoRequest data, string? aigis)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, url);
         request.Content = new StringContent(JsonSerializer.Serialize(data), Encoding.UTF8, "application/json");
-        ApplyOverseaBbsHeaders(request, aigis);
+        ApplyHoyoPlayHeaders(request, aigis, verify: null);
         return request;
     }
 

@@ -11,6 +11,7 @@ using System.Text.Json.Serialization;
 using FufuLauncher.Constants;
 using FufuLauncher.Helpers;
 using FufuLauncher.Models.Genshin;
+using FufuLauncher.Services.MiHoYo.Networking;
 
 namespace FufuLauncher.Services;
 
@@ -52,7 +53,10 @@ public class GenshinApiClient
         }
 
         var request = CreateRequest(HttpMethod.Get, url, cookie, isOs);
-        request.Headers.Add("X-Requested-With", isOs ? "com.mihoyo.hoyolab" : "com.mihoyo.hyperion");
+        if (!isOs)
+        {
+            request.Headers.Add("X-Requested-With", "com.mihoyo.hyperion");
+        }
 
         return await SendAsync<TravelersDiarySummary>(request, cancellationToken);
     }
@@ -60,14 +64,23 @@ public class GenshinApiClient
     private HttpRequestMessage CreateRequest(HttpMethod method, string url, string cookie, bool isOs)
     {
         var request = new HttpRequestMessage(method, url);
+        if (isOs)
+        {
+            MiHoYoHeaderFactory.ApplyHoyolabWebHeaders(
+                request,
+                cookie,
+                _deviceId,
+                includeDs: true);
+            return request;
+        }
+
         request.Headers.Add("Cookie", cookie);
-        request.Headers.Add("x-rpc-app_version", isOs ? OsAppVersion : CnAppVersion);
+        request.Headers.Add("x-rpc-app_version", CnAppVersion);
         request.Headers.Add("x-rpc-client_type", "5");
         request.Headers.Add("x-rpc-device_id", _deviceId);
-        request.Headers.Add("DS", CreateSecret2(url, isOs));
-        request.Headers.Add("Referer",
-            isOs ? ApiEndpoints.ActHoyolabBase + "/" : ApiEndpoints.WebstaticRefererUrl + "/");
-        request.Headers.UserAgent.ParseAdd(isOs ? OsUserAgent : CnUserAgent);
+        request.Headers.Add("DS", CreateSecret2(url, isOs: false));
+        request.Headers.Add("Referer", ApiEndpoints.WebstaticRefererUrl + "/");
+        request.Headers.UserAgent.ParseAdd(CnUserAgent);
         return request;
     }
 
@@ -112,15 +125,13 @@ public class GenshinApiClient
 
     private string CreateSecret2(string url, bool isOs)
     {
-        var salt = isOs ? OsSalt : CnSalt;
-        var t = DateTimeOffset.Now.ToUnixTimeSeconds().ToString();
-        var r = new Random().Next(100000, 200000).ToString();
-        var m = $"salt={salt}&t={t}&r={r}&b=&q=";
+        if (isOs)
+            return MiHoYoHeaderFactory.CalculateOsDs1();
 
-        using var md5 = MD5.Create();
-        var hash = md5.ComputeHash(Encoding.UTF8.GetBytes(m));
-        var check = Convert.ToHexString(hash).ToLower();
-
-        return $"{t},{r},{check}";
+        var query = new Uri(url).Query.TrimStart('?');
+        var sortedQuery = string.Join("&",
+            query.Split('&', StringSplitOptions.RemoveEmptyEntries)
+                .OrderBy(part => part, StringComparer.Ordinal));
+        return MiHoYoHeaderFactory.CalculateDs2(CnSalt, sortedQuery);
     }
 }

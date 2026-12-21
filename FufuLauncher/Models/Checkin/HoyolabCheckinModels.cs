@@ -182,6 +182,13 @@ namespace FufuLauncher.Models
             get;
             set;
         }
+
+        [JsonPropertyName("level")]
+        public int Level
+        {
+            get;
+            set;
+        }
     }
 
     public class OsAccountInfoData
@@ -272,6 +279,9 @@ namespace FufuLauncher.Models
     public class HoyolabSignResult
     {
         internal int NewlySignedCount { get; set; }
+        internal bool LoginExpired { get; set; }
+        internal HashSet<string> FailedUids { get; } = new(StringComparer.Ordinal);
+        internal HashSet<string> SucceededUids { get; } = new(StringComparer.Ordinal);
 
         public bool Success
         {

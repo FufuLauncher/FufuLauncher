@@ -238,6 +238,40 @@ public sealed class TokenRefreshServiceTests
         Assert.Equal(expected, result);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RefreshAccountCookiesWithStatusDistinguishesCommittedSaveFromConcurrentReload(bool commitAccepted)
+    {
+        using var cnClient = Client((_, _) => Task.FromResult(Json("""{"retcode":-100}""")));
+        using var osClient = Client((request, _) =>
+            Task.FromResult(Json(request.RequestUri!.AbsolutePath.EndsWith("getCookieAccountInfoBySToken")
+                ? """{"retcode":0,"data":{"cookie_token":"v2_new_cookie","uid":"123456"}}"""
+                : """{"retcode":0,"data":{"ltoken":"v2_new_ltoken"}}""")));
+        var cnPassport = new PassportClient(cnClient, _ => throw new InvalidOperationException("Not used"));
+        using var service = Service(cnClient, cnPassport, osClient);
+
+        var initial = Cookies();
+        var concurrentReplacement = new Dictionary<string, string>(initial) { ["cookie_token_v2"] = "v2_concurrent" };
+        int loadCount = 0;
+
+        var result = await service.RefreshAccountCookiesWithStatusAsync(
+            "os_test_status",
+            () =>
+            {
+                loadCount++;
+                return Task.FromResult<Dictionary<string, string>?>(loadCount == 1 ? initial : concurrentReplacement);
+            },
+            (_, _) => Task.FromResult(commitAccepted),
+            ServerType.Os,
+            isManual: true,
+            forceRefresh: true);
+
+        Assert.Equal(commitAccepted, result.Saved);
+        Assert.NotNull(result.Cookies);
+        Assert.Equal(commitAccepted ? "v2_new_cookie" : "v2_concurrent", result.Cookies["cookie_token_v2"]);
+    }
+
     private static TokenRefreshService Service(HttpClient cnClient, PassportClient cnPassport, HttpClient osClient) =>
         new(cnClient, cnPassport, new OverseaPassportClient(osClient));
 

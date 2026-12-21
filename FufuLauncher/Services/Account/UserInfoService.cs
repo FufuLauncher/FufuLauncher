@@ -9,6 +9,7 @@ using FufuLauncher.Constants.MiHoYo;
 using FufuLauncher.Contracts.Services;
 using FufuLauncher.Helpers;
 using FufuLauncher.Models.MiHoYo;
+using FufuLauncher.Services.MiHoYo.Networking;
 using Microsoft.Extensions.Logging;
 
 namespace FufuLauncher.Services;
@@ -55,13 +56,11 @@ public class UserInfoService : IUserInfoService
 
     private void ApplyOverseaHeaders(HttpRequestMessage request, string cookie)
     {
-        request.Headers.TryAddWithoutValidation("Cookie", cookie);
-        request.Headers.TryAddWithoutValidation("Accept", "application/json");
-        request.Headers.TryAddWithoutValidation("x-rpc-app_version", HeaderVersions.BbsOs254);
-        request.Headers.TryAddWithoutValidation("x-rpc-client_type", "5");
-        request.Headers.TryAddWithoutValidation("x-rpc-language", HoyolabLanguageHelper.GetLanguageCode());
-        request.Headers.TryAddWithoutValidation("x-rpc-device_id", Guid.NewGuid().ToString("N"));
-        request.Headers.TryAddWithoutValidation("User-Agent", UserAgents.WindowsBbsOversea254);
+        MiHoYoHeaderFactory.ApplyHoyolabWebHeaders(
+            request,
+            cookie,
+            Guid.NewGuid().ToString("D"),
+            includeDs: true);
     }
 
     private string GenerateDS()

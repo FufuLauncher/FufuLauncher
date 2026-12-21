@@ -13,11 +13,13 @@ public sealed partial class SecurityWebWindow : Window
 {
     private readonly string _cookieString;
     private readonly string _targetUrl;
+    private readonly bool _isOversea;
 
-    public SecurityWebWindow(string cookieString, string targetUrl)
+    public SecurityWebWindow(string cookieString, string targetUrl, bool isOversea = false)
     {
         _cookieString = cookieString;
         _targetUrl = targetUrl;
+        _isOversea = isOversea;
         InitializeComponent();
 
         ExtendsContentIntoTitleBar = true;
@@ -33,14 +35,20 @@ public sealed partial class SecurityWebWindow : Window
         await SecurityWebView.EnsureCoreWebView2Async();
 
         var cookieManager = SecurityWebView.CoreWebView2.CookieManager;
+        var domains = _isOversea
+            ? ApiEndpoints.OverseaCookieDomains
+            : [ApiEndpoints.MihoyoCookieDomain];
         var cookies = _cookieString.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        foreach (var cookieKV in cookies)
+        foreach (var domain in domains)
         {
-            var parts = cookieKV.Split('=', 2);
-            if (parts.Length == 2)
+            foreach (var cookieKV in cookies)
             {
-                var cookie = cookieManager.CreateCookie(parts[0], parts[1], ApiEndpoints.MihoyoCookieDomain, "/");
-                cookieManager.AddOrUpdateCookie(cookie);
+                var parts = cookieKV.Split('=', 2);
+                if (parts.Length == 2)
+                {
+                    var cookie = cookieManager.CreateCookie(parts[0], parts[1], domain, "/");
+                    cookieManager.AddOrUpdateCookie(cookie);
+                }
             }
         }
 

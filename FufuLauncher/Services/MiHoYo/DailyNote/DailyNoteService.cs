@@ -65,7 +65,25 @@ public sealed class DailyNoteService
 
             if (ServerRegion.IsOversea(server))
             {
-                return await _overseaGameRecordClient.GetDailyNoteAsync(roleId, server, ctx.Cookies);
+                string osJson = await _overseaGameRecordClient.GetDailyNoteRawAsync(roleId, server, ctx.Cookies);
+                var (osRetcode, osMessage) = ParseResponse(osJson);
+                if (MiyousheCheckinGame.IsLoginExpired(osRetcode))
+                {
+                    var rebuilt = await RefreshCookiesAsync(accountManager, activeId, AccountServerType.Os);
+                    if (rebuilt != null)
+                    {
+                        ctx = rebuilt;
+                        osJson = await _overseaGameRecordClient.GetDailyNoteRawAsync(roleId, server, ctx.Cookies);
+                        (osRetcode, osMessage) = ParseResponse(osJson);
+                    }
+                }
+
+                if (osRetcode != 0)
+                    throw new DailyNoteApiException(
+                        osRetcode,
+                        string.Format("DailyNote_FetchFailed".GetLocalized(), osMessage, osRetcode));
+
+                return DailyNoteParser.Parse(osJson);
             }
 
             string playerQuery = $"role_id={Uri.EscapeDataString(roleId)}&server={Uri.EscapeDataString(server)}";
@@ -131,27 +149,27 @@ public sealed class DailyNoteService
         }
     }
 
-    private async Task<AccountContext?> RefreshCookiesAsync(AccountManager accountManager, string activeId)
+    private async Task<AccountContext?> RefreshCookiesAsync(
+        AccountManager accountManager,
+        string activeId,
+        AccountServerType serverType = AccountServerType.Cn)
     {
         DebugLog.Info("DailyNoteService", "[DailyNoteService] Login expired, refreshing Cookie");
 
-        var currentCookies = await accountManager.LoadCookiesAsync(activeId);
-        if (currentCookies is null || currentCookies.Count == 0)
-        {
-            DebugLog.Info("DailyNoteService", "[DailyNoteService] Failed to load current Cookie");
-            return null;
-        }
-
         using var refreshService = _createTokenRefreshService();
 
-        var refreshed = await refreshService.RefreshCookieAsync(currentCookies, AccountServerType.Cn, forceRefresh: true);
+        var refreshed = await refreshService.RefreshAccountCookiesAsync(
+            activeId,
+            () => accountManager.LoadCookiesAsync(activeId),
+            (expected, updated) => accountManager.UpdateCookiesAsync(activeId, expected, updated),
+            serverType,
+            forceRefresh: true);
         if (refreshed is null || refreshed.Count == 0)
         {
             DebugLog.Info("DailyNoteService", "[DailyNoteService] Cookie refresh failed");
             return null;
         }
 
-        await accountManager.UpdateCookiesAsync(activeId, currentCookies, refreshed);
         return await _identityService.BuildAsync(activeId);
     }
 

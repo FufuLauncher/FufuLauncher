@@ -17,6 +17,7 @@ public sealed class Risk
     } = "";
 
     [JsonPropertyName("verify_str")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? VerifyString
     {
         get;

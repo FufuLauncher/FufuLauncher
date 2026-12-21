@@ -47,7 +47,7 @@ public static class OverseaThirdPartyOAuth
                 break;
             case OverseaThirdPartyKind.Apple:
                 query.Append("&response_mode=fragment");
-                query.Append("&response_id=code id_token");
+                query.Append("&response_type=code id_token");
                 break;
             case OverseaThirdPartyKind.Facebook:
                 query.Append("&scope=email");

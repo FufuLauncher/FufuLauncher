@@ -9,6 +9,7 @@ using System.Text.Json;
 using FufuLauncher.Constants;
 using FufuLauncher.Helpers;
 using FufuLauncher.Models;
+using FufuLauncher.Services.MiHoYo.Networking;
 using MihoyoBBS;
 
 namespace FufuLauncher.Services;
@@ -61,6 +62,7 @@ public class HoyolabCheckinService
     } = new();
 
     private List<OsRewardItem> _checkinRewards;
+    private int _lastInfoRetCode;
 
     public HoyolabCheckinService()
     {
@@ -145,6 +147,7 @@ public class HoyolabCheckinService
             var url = $"{ApiEndpoints.HoyolabGameRolesByCookieTokenUrl}?{query}";
             using var req = new HttpRequestMessage(HttpMethod.Get, url);
             AddHeaders(req);
+            req.Headers.TryAddWithoutValidation("DS", MiHoYoHeaderFactory.CalculateOsDs1());
             var resp = await _httpClient.SendAsync(req);
             var text = await resp.Content.ReadAsStringAsync();
             var result = JsonSerializer.Deserialize<OsApiResponse<OsAccountInfoData>>(text);
@@ -282,6 +285,7 @@ public class HoyolabCheckinService
 
     public async Task<OsIsSignData> IsSignAsync(string region, string uid)
     {
+        _lastInfoRetCode = 0;
         try
         {
             var query = $"act_id={ActId}&lang={HoyolabLanguageHelper.GetLanguageCode()}&region={region}&uid={uid}";
@@ -292,6 +296,8 @@ public class HoyolabCheckinService
             resp.EnsureSuccessStatusCode();
             var text = await resp.Content.ReadAsStringAsync();
             var result = JsonSerializer.Deserialize<OsApiResponse<OsIsSignData>>(text);
+            if (result != null)
+                _lastInfoRetCode = result.RetCode;
             if (result != null && result.RetCode == 0 && result.Data != null)
                 return result.Data;
             LastApiError = result?.Message ?? "Checkin_ParseSignStatusFailed".GetLocalized();
@@ -383,10 +389,15 @@ public class HoyolabCheckinService
             var isData = await IsSignAsync(account.Region, account.GameUid);
             if (isData == null || isData is { FirstBind: false, IsSign: null })
             {
+                if (MiyousheCheckinGame.IsLoginExpired(_lastInfoRetCode))
+                {
+                    signResult.LoginExpired = true;
+                }
                 message += "\n" + account.Nickname + "Checkin_GetInfoFailed".GetLocalized();
                 if (!string.IsNullOrEmpty(LastApiError))
                     message += string.Format("Checkin_Detail".GetLocalized(), LastApiError);
                 signResult.FailCount++;
+                signResult.FailedUids.Add(account.GameUid);
                 continue;
             }
 
@@ -394,6 +405,7 @@ public class HoyolabCheckinService
             {
                 message += "\n" + account.Nickname + "Checkin_FirstBindWarning".GetLocalized();
                 signResult.FailCount++;
+                signResult.FailedUids.Add(account.GameUid);
                 continue;
             }
 
@@ -418,6 +430,7 @@ public class HoyolabCheckinService
                     if (!string.IsNullOrEmpty(LastApiError))
                         message += string.Format("Checkin_Detail".GetLocalized(), LastApiError);
                     signResult.FailCount++;
+                    signResult.FailedUids.Add(account.GameUid);
                     continue;
                 }
 
@@ -425,6 +438,7 @@ public class HoyolabCheckinService
                 {
                     message += "\n" + account.Nickname + "Checkin_SignRateLimited".GetLocalized();
                     signResult.FailCount++;
+                    signResult.FailedUids.Add(account.GameUid);
                     continue;
                 }
 
@@ -435,6 +449,7 @@ public class HoyolabCheckinService
                 {
                     message += "\n" + account.Nickname + "Checkin_ParseResultFailed".GetLocalized();
                     signResult.FailCount++;
+                    signResult.FailedUids.Add(account.GameUid);
                     continue;
                 }
 
@@ -450,14 +465,20 @@ public class HoyolabCheckinService
                 }
                 else
                 {
+                    if (MiyousheCheckinGame.IsLoginExpired(data.RetCode))
+                    {
+                        signResult.LoginExpired = true;
+                    }
                     message += "\n" + account.Nickname +
                                string.Format("Checkin_SignFailedApi".GetLocalized(), data.Message);
                     signResult.FailCount++;
+                    signResult.FailedUids.Add(account.GameUid);
                     continue;
                 }
             }
 
             signResult.SuccessCount++;
+            signResult.SucceededUids.Add(account.GameUid);
             message += "\n" + account.Nickname + string.Format("Checkin_SignedDays".GetLocalized(), signDays);
             LastSignDays = signDays;
 

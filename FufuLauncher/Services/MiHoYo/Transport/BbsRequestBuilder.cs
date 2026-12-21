@@ -124,28 +124,39 @@ public sealed class BbsRequestBuilder : IBbsRequestBuilder
         }
 
         var full = new List<string>();
+        bool preserveV2Mid = mode is CookieMode.CnWeb or CookieMode.Cookie;
+
         var aid = FirstPair(cookies, "account_id", "account_id_v2");
         var ct = FirstPair(cookies, "cookie_token", "cookie_token_v2");
-        if (mode == CookieMode.CnWeb && (aid?.Key != "account_id" || ct?.Key != "cookie_token") &&
+        if (preserveV2Mid && (aid?.Key != "account_id" || ct?.Key != "cookie_token") &&
             FirstPair(cookies, "account_id_v2") is { } v2Aid && FirstPair(cookies, "cookie_token_v2") is { } v2Ct)
             (aid, ct) = (v2Aid, v2Ct);
-        if (aid is { } accountId)
+        if (aid is { } accountId && ct is { } cookieToken)
+        {
             full.Add($"{accountId.Key}={accountId.Value}");
-        if (ct is { } cookieToken)
             full.Add($"{cookieToken.Key}={cookieToken.Value}");
-        if (mode == CookieMode.CnWeb && aid?.Key == "account_id_v2" && ct?.Key == "cookie_token_v2")
-            AddV2Mid("account_mid_v2");
+            if (preserveV2Mid && accountId.Key == "account_id_v2" && cookieToken.Key == "cookie_token_v2")
+                AddV2Mid("account_mid_v2");
+        }
+        else if (aid is { } onlyAid)
+        {
+            full.Add($"{onlyAid.Key}={onlyAid.Value}");
+        }
+        else if (ct is { } onlyCt)
+        {
+            full.Add($"{onlyCt.Key}={onlyCt.Value}");
+        }
 
         var lt = FirstPair(cookies, "ltoken", "ltoken_v2");
         var lu = FirstPair(cookies, "ltuid", "ltuid_v2");
-        if (mode == CookieMode.CnWeb && (lt?.Key != "ltoken" || lu?.Key != "ltuid") &&
+        if (preserveV2Mid && (lt?.Key != "ltoken" || lu?.Key != "ltuid") &&
             FirstPair(cookies, "ltoken_v2") is { } v2Lt && FirstPair(cookies, "ltuid_v2") is { } v2Lu)
             (lt, lu) = (v2Lt, v2Lu);
         if (lt is { } ltp && lu is { } lup)
         {
             full.Add($"{ltp.Key}={ltp.Value}");
             full.Add($"{lup.Key}={lup.Value}");
-            if (mode == CookieMode.CnWeb && ltp.Key == "ltoken_v2" && lup.Key == "ltuid_v2")
+            if (preserveV2Mid && ltp.Key == "ltoken_v2" && lup.Key == "ltuid_v2")
                 AddV2Mid("ltmid_v2");
         }
 

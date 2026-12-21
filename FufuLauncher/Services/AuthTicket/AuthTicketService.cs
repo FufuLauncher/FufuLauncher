@@ -37,8 +37,8 @@ public sealed class AuthTicketService : IAuthTicketService
                 return result;
             }
 
-            cookies.TryGetValue("stoken", out var stoken);
-            cookies.TryGetValue("mid", out var mid);
+            string stoken = GetFirstNonEmpty(cookies, "stoken", "stoken_v2");
+            string mid = GetFirstNonEmpty(cookies, "mid", "account_mid_v2", "ltmid_v2");
 
             string stuid = GetFirstNonEmpty(cookies, "stuid", "account_id", "ltuid_v2", "account_id_v2");
 

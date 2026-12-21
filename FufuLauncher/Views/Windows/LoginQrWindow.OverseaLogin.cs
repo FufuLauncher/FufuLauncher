@@ -101,28 +101,20 @@ public sealed partial class LoginQrWindow
 
         UpdateStatus("LoginQR_FetchingFullCredential".GetLocalized(), true);
 
-        var cookies = new Dictionary<string, string>
+        var passportClient = App.GetService<OverseaPassportClient>();
+        var webCookies = await passportClient.ExchangeWebCookiesAsync(stoken, mid, aid);
+        if (webCookies == null || webCookies.Count == 0)
+        {
+            UpdateStatus("LoginQR_LoginMissingCredential".GetLocalized(), false);
+            return;
+        }
+
+        var cookies = new Dictionary<string, string>(webCookies, StringComparer.Ordinal)
         {
             ["stoken"] = stoken,
             ["mid"] = mid,
             ["stuid"] = aid,
-            ["ltuid_v2"] = aid,
-            ["account_id_v2"] = aid,
         };
-
-        var passportClient = App.GetService<OverseaPassportClient>();
-
-        string ltoken = await passportClient.GetLTokenBySTokenAsync(stoken, mid, aid);
-        if (!string.IsNullOrEmpty(ltoken))
-        {
-            cookies["ltoken_v2"] = ltoken;
-        }
-
-        string cookieToken = await passportClient.GetCookieAccountInfoBySTokenAsync(stoken, mid, aid);
-        if (!string.IsNullOrEmpty(cookieToken))
-        {
-            cookies["cookie_token_v2"] = cookieToken;
-        }
 
         OnLoginSuccess(cookies, "os");
     }

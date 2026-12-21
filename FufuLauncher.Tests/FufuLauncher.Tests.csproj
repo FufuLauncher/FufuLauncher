@@ -14,9 +14,14 @@
         <Compile Include="..\FufuLauncher\Constants\MiHoYo\HeaderVersions.cs" Link="HeaderVersions.cs" />
         <Compile Include="..\FufuLauncher\Models\MiHoYo\Identity\AccountContext.cs" Link="AccountContext.cs" />
         <Compile Include="..\FufuLauncher\Models\MiHoYo\Passport\LoginResult.cs" Link="LoginResult.cs" />
+        <Compile Include="..\FufuLauncher\Models\MiHoYo\Passport\OverseaThirdPartyKind.cs" Link="OverseaThirdPartyKind.cs" />
+        <Compile Include="..\FufuLauncher\Models\MiHoYo\Passport\Risk.cs" Link="Risk.cs" />
         <Compile Include="..\FufuLauncher\Models\MiHoYo\Passport\TokenModels.cs" Link="TokenModels.cs" />
+        <Compile Include="..\FufuLauncher\Contracts\Services\IBbsRequestBuilder.cs" Link="IBbsRequestBuilder.cs" />
         <Compile Include="..\FufuLauncher\Services\MiHoYo\Networking\MiHoYoHeaderFactory.cs" Link="MiHoYoHeaderFactory.cs" />
+        <Compile Include="..\FufuLauncher\Services\MiHoYo\Passport\OverseaThirdPartyOAuth.cs" Link="OverseaThirdPartyOAuth.cs" />
         <Compile Include="..\FufuLauncher\Services\MiHoYo\Passport\PassportTokenExchange.cs" Link="PassportTokenExchange.cs" />
+        <Compile Include="..\FufuLauncher\Services\MiHoYo\Transport\BbsRequestBuilder.cs" Link="BbsRequestBuilder.cs" />
         <Compile Include="..\FufuLauncher\Helpers\AppVersionHelper.cs" Link="AppVersionHelper.cs" />
         <Compile Include="..\FufuLauncher\Helpers\DebugLog.cs" Link="DebugLog.cs" />
         <Compile Include="..\FufuLauncher\Helpers\HoyolabLanguageHelper.cs" Link="HoyolabLanguageHelper.cs" />

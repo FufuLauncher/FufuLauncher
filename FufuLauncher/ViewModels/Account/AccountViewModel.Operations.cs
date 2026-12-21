@@ -29,6 +29,7 @@ public partial class AccountViewModel
 
             if (isCurrentAccount)
             {
+                WeakReferenceMessenger.Default.Send(new AccountChangedMessage());
                 var activeId = _accountManager.ActiveAccountId;
                 if (activeId != null)
                 {
@@ -69,6 +70,7 @@ public partial class AccountViewModel
             var entry = await _accountManager.AddAccountAsync(cookies, serverType,
                 nickname: "Account_AddAccount".GetLocalized());
             await _accountManager.SwitchAccountAsync(entry.Id);
+            WeakReferenceMessenger.Default.Send(new AccountChangedMessage());
 
             await LoadActiveAccountAsync(entry.Id);
             RefreshSavedAccountsList();
@@ -158,6 +160,7 @@ public partial class AccountViewModel
             var entry = await _accountManager.AddAccountAsync(cookies, serverType,
                 nickname: "Account_AddAccount".GetLocalized());
             await _accountManager.SwitchAccountAsync(entry.Id);
+            WeakReferenceMessenger.Default.Send(new AccountChangedMessage());
 
             await LoadActiveAccountAsync(entry.Id);
             RefreshSavedAccountsList();

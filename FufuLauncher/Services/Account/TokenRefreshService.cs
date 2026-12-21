@@ -1,4 +1,4 @@
-﻿/*
+/*
 Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
@@ -17,11 +17,70 @@ using AccountServerType = FufuLauncher.Models.MiHoYo.Identity.ServerType;
 
 namespace FufuLauncher.Services;
 
+public sealed record AccountCookieRefreshResult(Dictionary<string, string>? Cookies, bool Saved);
+
 public class TokenRefreshService : IDisposable
 {
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> AccountRefreshLocks =
+        new(StringComparer.Ordinal);
+
     private readonly HttpClient _httpClient;
     private readonly PassportClient _passportClient;
     private readonly OverseaPassportClient _overseaPassportClient;
+
+    public async Task<Dictionary<string, string>?> RefreshAccountCookiesAsync(
+        string accountId,
+        Func<Task<Dictionary<string, string>?>> loadCookiesAsync,
+        Func<IReadOnlyDictionary<string, string>, Dictionary<string, string>, Task<bool>> updateCookiesAsync,
+        AccountServerType serverType,
+        bool isManual = false,
+        bool forceRefresh = false)
+    {
+        var result = await RefreshAccountCookiesWithStatusAsync(
+            accountId, loadCookiesAsync, updateCookiesAsync, serverType, isManual, forceRefresh)
+            .ConfigureAwait(false);
+        return result.Cookies;
+    }
+
+    public async Task<AccountCookieRefreshResult> RefreshAccountCookiesWithStatusAsync(
+        string accountId,
+        Func<Task<Dictionary<string, string>?>> loadCookiesAsync,
+        Func<IReadOnlyDictionary<string, string>, Dictionary<string, string>, Task<bool>> updateCookiesAsync,
+        AccountServerType serverType,
+        bool isManual = false,
+        bool forceRefresh = false)
+    {
+        var gate = AccountRefreshLocks.GetOrAdd(accountId, static _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            var currentCookies = await loadCookiesAsync().ConfigureAwait(false);
+            if (currentCookies == null || currentCookies.Count == 0)
+            {
+                if (isManual) SendErrorNotification("Token_InvalidCookie".GetLocalized());
+                return new AccountCookieRefreshResult(null, Saved: false);
+            }
+
+            var refreshed = await RefreshCookieAsync(currentCookies, serverType, isManual, forceRefresh)
+                .ConfigureAwait(false);
+            if (refreshed == null || refreshed.Count == 0)
+            {
+                return new AccountCookieRefreshResult(null, Saved: false);
+            }
+
+            if (await updateCookiesAsync(currentCookies, refreshed).ConfigureAwait(false))
+            {
+                return new AccountCookieRefreshResult(refreshed, Saved: true);
+            }
+
+            var latest = await loadCookiesAsync().ConfigureAwait(false);
+            return new AccountCookieRefreshResult(latest is { Count: > 0 } ? latest : null, Saved: false);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
 
     public TokenRefreshService() : this(new HttpClient(new HttpClientHandler { UseCookies = false })
     {
@@ -89,6 +148,18 @@ public class TokenRefreshService : IDisposable
                     }
                 }
             }
+            else if (!isManual && !forceRefresh)
+            {
+                bool? isValid = await CheckOverseaCookieValidAsync(currentCookies);
+                if (isValid != false)
+                {
+                    DebugLog.Info("TokenRefreshService",
+                        isValid == true
+                            ? "Oversea cookie still valid, no refresh needed"
+                            : "Cannot confirm oversea cookie validity, keeping current credentials");
+                    return null;
+                }
+            }
 
             DebugLog.Info("TokenRefreshService",
                 isManual ? "Manual cookie refresh triggered..." : "Cookie expired, starting refresh...");
@@ -140,6 +211,41 @@ public class TokenRefreshService : IDisposable
     {
         WeakReferenceMessenger.Default.Send(new NotificationMessage("Token_RefreshFailed".GetLocalized(), message,
             NotificationType.Error, 4000));
+    }
+
+    private async Task<bool?> CheckOverseaCookieValidAsync(IReadOnlyDictionary<string, string> cookies)
+    {
+        string? ltokenCookie = BuildCredentialCookie(cookies, "ltoken", "ltuid", "ltmid_v2");
+        if (ltokenCookie == null) return false;
+
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, ApiEndpoints.OverseaUserGameRolesUrl);
+            MiHoYoHeaderFactory.ApplyHoyolabWebHeaders(
+                request,
+                ltokenCookie,
+                Guid.NewGuid().ToString("D"),
+                includeDs: true);
+
+            using var response = await _httpClient.SendAsync(request);
+            if (!response.IsSuccessStatusCode) return null;
+            var responseText = await response.Content.ReadAsStringAsync();
+
+            using var json = JsonDocument.Parse(responseText);
+            if (json.RootElement.ValueKind != JsonValueKind.Object ||
+                !json.RootElement.TryGetProperty("retcode", out var code) ||
+                code.ValueKind != JsonValueKind.Number || !code.TryGetInt32(out int retCode))
+                return null;
+
+            if (MiyousheCheckinGame.IsLoginExpired(retCode)) return false;
+            if (retCode == 0) return true;
+        }
+        catch (Exception ex)
+        {
+            DebugLog.Info("TokenRefreshService", $"Error while validating oversea cookie status: {ex.Message}");
+        }
+
+        return null;
     }
 
     private async Task<bool?> CheckCookieValidAsync(IReadOnlyDictionary<string, string> cookies, DeviceIdentity device)

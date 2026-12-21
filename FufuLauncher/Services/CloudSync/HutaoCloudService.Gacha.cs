@@ -847,8 +847,10 @@ public sealed partial class HutaoCloudService
 
     private static int ResolveDefaultTimezone(string uid)
     {
-        if (uid.StartsWith('6')) return -5;
-        if (uid.StartsWith('7')) return 1;
+        if (string.IsNullOrEmpty(uid)) return 8;
+        char prefix = uid.Length >= 9 ? uid[^9] : uid[0];
+        if (prefix == '6') return -5;
+        if (prefix == '7') return 1;
         return 8;
     }
 }

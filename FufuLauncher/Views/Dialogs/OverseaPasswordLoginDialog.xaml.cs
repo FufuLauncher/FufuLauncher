@@ -14,7 +14,7 @@ namespace FufuLauncher.Views;
 
 public sealed partial class OverseaPasswordLoginDialog : ContentDialog, IPassportPasswordProvider
 {
-    private const int MaxAttempts = 3;
+    private const int MaxAttempts = 5;
 
     private readonly OverseaPassportClient _passportClient = App.GetService<OverseaPassportClient>();
     private readonly GeetestService _geetestService = App.GetService<GeetestService>();
@@ -69,6 +69,8 @@ public sealed partial class OverseaPasswordLoginDialog : ContentDialog, IPasspor
 
             if (!string.IsNullOrEmpty(rawRisk))
             {
+                // Aigis challenge is single-use and already consumed once the server escalates to email risk verification.
+                Aigis = null;
                 if (await _riskVerificationService.TryVerifyAsync(this, rawRisk, xamlRoot))
                 {
                     continue;
