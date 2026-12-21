@@ -2648,6 +2648,9 @@ Por favor, confirma que seleccionaste el directorio de instalación que contiene
   <data name="GenshinData_TravelJournal" xml:space="preserve">
     <value>Diario de viaje</value>
   </data>
+  <data name="GenshinData_Subtitle" xml:space="preserve">
+    <value>Consulta el origen y los detalles de tus ganancias mensuales de protogemas y mora</value>
+  </data>
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>Datos actualizados: </value>
   </data>
@@ -2680,7 +2683,22 @@ Por favor, confirma que seleccionaste el directorio de instalación que contiene
 • El nivel de ingresos se calcula según la eficiencia de obtención de protogemas</value>
   </data>
   <data name="GenshinData_MonthlySourceAnalysis" xml:space="preserve">
-    <value>Análisis mensual de fuentes de protogemas</value>
+    <value>Fuentes de protogemas</value>
+  </data>
+  <data name="GenshinData_NoIncomeSources" xml:space="preserve">
+    <value>No se registraron protogemas en el mes seleccionado.</value>
+  </data>
+  <data name="GenshinData_PrimogemDetails" xml:space="preserve">
+    <value>Detalles de protogemas</value>
+  </data>
+  <data name="GenshinData_MoraDetails" xml:space="preserve">
+    <value>Detalles de mora</value>
+  </data>
+  <data name="GenshinData_NoEntries" xml:space="preserve">
+    <value>No se registraron ganancias en el mes seleccionado.</value>
+  </data>
+  <data name="GenshinData_LoadMore" xml:space="preserve">
+    <value>Cargar más</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Total</value>
@@ -8495,7 +8513,7 @@ Detalles: {0}</value>
     <value>Error al inicializar el servicio de diagnóstico</value>
   </data>
   <data name="Account_OpeningGenshinData" xml:space="preserve">
-    <value>Abriendo ventana de datos de Genshin...</value>
+    <value>Abriendo el Diario de viaje...</value>
   </data>
   <data name="Gacha_AddNewUser" xml:space="preserve">
     <value>+ Agregar nuevo usuario</value>
@@ -8635,6 +8653,9 @@ Detalles: {0}</value>
   </data>
   <data name="GenshinData_DiaryRoleMismatch" xml:space="preserve">
     <value>El personaje devuelto por el Diario de viaje no coincide con la selección actual; visualización detenida.</value>
+  </data>
+  <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
+    <value>Los datos no corresponden al mes seleccionado. Actualiza la página para volver a intentarlo.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Error de carga: {0}</value>

@@ -2648,6 +2648,9 @@ Jetzt zur Microsoft-Website gehen und herunterladen?</value>
   <data name="GenshinData_TravelJournal" xml:space="preserve">
     <value>Reisetagebuch</value>
   </data>
+  <data name="GenshinData_Subtitle" xml:space="preserve">
+    <value>Monatliche Einnahmen an Urgestein und Mora mit Quellen und Details ansehen</value>
+  </data>
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>Daten aktualisiert am:</value>
   </data>
@@ -2680,7 +2683,22 @@ Jetzt zur Microsoft-Website gehen und herunterladen?</value>
 • Die Einkommensstufe basiert auf der Urgestein-Beschaffungseffizienz</value>
   </data>
   <data name="GenshinData_MonthlySourceAnalysis" xml:space="preserve">
-    <value>Monatliche Urgestein-Quellenanalyse</value>
+    <value>Urgestein-Quellen</value>
+  </data>
+  <data name="GenshinData_NoIncomeSources" xml:space="preserve">
+    <value>Für den gewählten Monat wurde kein Urgestein verzeichnet.</value>
+  </data>
+  <data name="GenshinData_PrimogemDetails" xml:space="preserve">
+    <value>Urgestein im Detail</value>
+  </data>
+  <data name="GenshinData_MoraDetails" xml:space="preserve">
+    <value>Mora im Detail</value>
+  </data>
+  <data name="GenshinData_NoEntries" xml:space="preserve">
+    <value>Für den gewählten Monat wurden keine Einnahmen verzeichnet.</value>
+  </data>
+  <data name="GenshinData_LoadMore" xml:space="preserve">
+    <value>Mehr laden</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Gesamt</value>
@@ -8495,7 +8513,7 @@ Details: {0}</value>
     <value>Initialisierung des Diagnosedienstes fehlgeschlagen</value>
   </data>
   <data name="Account_OpeningGenshinData" xml:space="preserve">
-    <value>Genshin-Datenfenster wird geöffnet...</value>
+    <value>Reisetagebuch wird geöffnet...</value>
   </data>
   <data name="Gacha_AddNewUser" xml:space="preserve">
     <value>+ Neuen Benutzer hinzufügen</value>
@@ -8635,6 +8653,9 @@ Details: {0}</value>
   </data>
   <data name="GenshinData_DiaryRoleMismatch" xml:space="preserve">
     <value>Die vom Reisetagebuch zurückgegebene Figur stimmt nicht mit der aktuellen Auswahl überein; Anzeige gestoppt.</value>
+  </data>
+  <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
+    <value>Die Daten stimmen nicht mit dem gewählten Monat überein. Bitte aktualisiere die Ansicht.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Laden fehlgeschlagen: {0}</value>

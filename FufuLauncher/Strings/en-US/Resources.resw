@@ -2003,7 +2003,7 @@ Go to the Microsoft website to download and install it?</value>
     <value>Refresh Info</value>
   </data>
   <data name="Account_TravelJournal" xml:space="preserve">
-    <value>Travel Journal</value>
+    <value>Traveler's Diary</value>
   </data>
   <data name="Account_GachaAnalysis" xml:space="preserve">
     <value>Wish Analysis</value>
@@ -2942,10 +2942,13 @@ Go to the Microsoft website to download and install it?</value>
     <value>View current events and time remaining at a glance.</value>
   </data>
   <data name="GenshinData_Title" xml:space="preserve">
-    <value>Travel Journal - Teyvat Financial Report</value>
+    <value>Traveler's Diary - Teyvat Financial Report</value>
   </data>
   <data name="GenshinData_TravelJournal" xml:space="preserve">
-    <value>Travel Journal</value>
+    <value>Traveler's Diary</value>
+  </data>
+  <data name="GenshinData_Subtitle" xml:space="preserve">
+    <value>Review Primogem and Mora earnings by month and source</value>
   </data>
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>Data updated: </value>
@@ -2960,7 +2963,7 @@ Go to the Microsoft website to download and install it?</value>
     <value>Mora</value>
   </data>
   <data name="GenshinData_MonthTotal" xml:space="preserve">
-    <value>Month Total</value>
+    <value>Monthly Total</value>
   </data>
   <data name="GenshinData_PrimogemsEarned" xml:space="preserve">
     <value>Primogems Earned</value>
@@ -2979,7 +2982,22 @@ Go to the Microsoft website to download and install it?</value>
 • Income level is calculated based on primogem earning efficiency</value>
   </data>
   <data name="GenshinData_MonthlySourceAnalysis" xml:space="preserve">
-    <value>Monthly Primogem Source Analysis</value>
+    <value>Primogem Sources</value>
+  </data>
+  <data name="GenshinData_NoIncomeSources" xml:space="preserve">
+    <value>No Primogem earnings recorded for the selected month.</value>
+  </data>
+  <data name="GenshinData_PrimogemDetails" xml:space="preserve">
+    <value>Primogem Details</value>
+  </data>
+  <data name="GenshinData_MoraDetails" xml:space="preserve">
+    <value>Mora Details</value>
+  </data>
+  <data name="GenshinData_NoEntries" xml:space="preserve">
+    <value>No earnings recorded for the selected month.</value>
+  </data>
+  <data name="GenshinData_LoadMore" xml:space="preserve">
+    <value>Load more</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Total</value>
@@ -8659,7 +8677,7 @@ Details: {0}</value>
     <value>Failed to initialize diagnostics service</value>
   </data>
   <data name="Account_OpeningGenshinData" xml:space="preserve">
-    <value>Opening Genshin data window...</value>
+    <value>Opening Traveler's Diary...</value>
   </data>
   <data name="Gacha_AddNewUser" xml:space="preserve">
     <value>+ Add New User</value>
@@ -8799,6 +8817,9 @@ Details: {0}</value>
   </data>
   <data name="GenshinData_DiaryRoleMismatch" xml:space="preserve">
     <value>The character returned by Traveler's Diary does not match current selection; display stopped.</value>
+  </data>
+  <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
+    <value>The data is for a different month. Refresh to try again.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Load failed: {0}</value>

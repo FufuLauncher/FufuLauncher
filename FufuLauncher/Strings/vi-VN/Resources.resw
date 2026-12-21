@@ -2003,7 +2003,7 @@ Bạn phải khởi động lại trò chơi để áp dụng thay đổi!</valu
     <value>Làm mới thông tin</value>
   </data>
   <data name="Account_TravelJournal" xml:space="preserve">
-    <value>Sổ tay hành trình</value>
+    <value>Nhật Ký Nhà Lữ Hành</value>
   </data>
   <data name="Account_GachaAnalysis" xml:space="preserve">
     <value>Phân tích Cầu Nguyện</value>
@@ -2942,10 +2942,13 @@ Bạn phải khởi động lại trò chơi để áp dụng thay đổi!</valu
     <value>Xem nhanh các sự kiện phiên bản hiện tại và thời gian còn lại.</value>
   </data>
   <data name="GenshinData_Title" xml:space="preserve">
-    <value>Nhật ký du hành - Báo cáo tài chính Teyvat</value>
+    <value>Nhật Ký Nhà Lữ Hành - Báo cáo tài chính Teyvat</value>
   </data>
   <data name="GenshinData_TravelJournal" xml:space="preserve">
-    <value>Nhật ký du hành</value>
+    <value>Nhật Ký Nhà Lữ Hành</value>
+  </data>
+  <data name="GenshinData_Subtitle" xml:space="preserve">
+    <value>Xem nguồn gốc và chi tiết thu nhập Nguyên Thạch, Mora theo tháng</value>
   </data>
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>Cập nhật dữ liệu: </value>
@@ -2960,7 +2963,7 @@ Bạn phải khởi động lại trò chơi để áp dụng thay đổi!</valu
     <value>Mora</value>
   </data>
   <data name="GenshinData_MonthTotal" xml:space="preserve">
-    <value>Tổng tháng này</value>
+    <value>Tổng theo tháng</value>
   </data>
   <data name="GenshinData_PrimogemsEarned" xml:space="preserve">
     <value>Nguyên Thạch nhận được</value>
@@ -2979,7 +2982,22 @@ Bạn phải khởi động lại trò chơi để áp dụng thay đổi!</valu
 • Mức thu nhập được tính dựa trên hiệu suất nhận Nguyên Thạch</value>
   </data>
   <data name="GenshinData_MonthlySourceAnalysis" xml:space="preserve">
-    <value>Phân tích nguồn Nguyên Thạch tháng này</value>
+    <value>Nguồn nhận Nguyên Thạch</value>
+  </data>
+  <data name="GenshinData_NoIncomeSources" xml:space="preserve">
+    <value>Không có ghi nhận về Nguyên Thạch trong tháng đã chọn.</value>
+  </data>
+  <data name="GenshinData_PrimogemDetails" xml:space="preserve">
+    <value>Chi tiết Nguyên Thạch</value>
+  </data>
+  <data name="GenshinData_MoraDetails" xml:space="preserve">
+    <value>Chi tiết Mora</value>
+  </data>
+  <data name="GenshinData_NoEntries" xml:space="preserve">
+    <value>Không có ghi nhận về thu nhập trong tháng đã chọn.</value>
+  </data>
+  <data name="GenshinData_LoadMore" xml:space="preserve">
+    <value>Tải thêm</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Tổng cộng</value>
@@ -8659,7 +8677,7 @@ Chi tiết: {0}</value>
     <value>Khởi tạo dịch vụ chẩn đoán thất bại</value>
   </data>
   <data name="Account_OpeningGenshinData" xml:space="preserve">
-    <value>Đang mở cửa sổ dữ liệu Genshin...</value>
+    <value>Đang mở Nhật Ký Nhà Lữ Hành...</value>
   </data>
   <data name="Gacha_AddNewUser" xml:space="preserve">
     <value>+ Thêm người dùng mới</value>
@@ -8799,6 +8817,9 @@ Chi tiết: {0}</value>
   </data>
   <data name="GenshinData_DiaryRoleMismatch" xml:space="preserve">
     <value>Nhân vật trả về từ Nhật Ký Nhà Lữ Hành không khớp với lựa chọn hiện tại; đã dừng hiển thị.</value>
+  </data>
+  <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
+    <value>Dữ liệu trả về không khớp với tháng đã chọn. Hãy làm mới để thử lại.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Tải thất bại: {0}</value>

@@ -1892,7 +1892,7 @@
     <value>जानकारी रीफ़्रेश करें</value>
   </data>
   <data name="Account_TravelJournal" xml:space="preserve">
-    <value>यात्रा जर्नल</value>
+    <value>यात्री डायरी</value>
   </data>
   <data name="Account_GachaAnalysis" xml:space="preserve">
     <value>विश विश्लेषण</value>
@@ -2795,10 +2795,13 @@
     <value>एक नज़र में वर्तमान इवेंट और शेष समय देखें।</value>
   </data>
   <data name="GenshinData_Title" xml:space="preserve">
-    <value>यात्रा जर्नल - टेवाट वित्तीय रिपोर्ट</value>
+    <value>यात्री डायरी - टेवाट वित्तीय रिपोर्ट</value>
   </data>
   <data name="GenshinData_TravelJournal" xml:space="preserve">
-    <value>यात्रा जर्नल</value>
+    <value>यात्री डायरी</value>
+  </data>
+  <data name="GenshinData_Subtitle" xml:space="preserve">
+    <value>हर महीने मिले प्रिमोजेम और मोरा के स्रोत और विवरण देखें</value>
   </data>
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>डेटा अपडेट हुआ: </value>
@@ -2813,7 +2816,7 @@
     <value>मोरा</value>
   </data>
   <data name="GenshinData_MonthTotal" xml:space="preserve">
-    <value>माह कुल</value>
+    <value>मासिक कुल</value>
   </data>
   <data name="GenshinData_PrimogemsEarned" xml:space="preserve">
     <value>अर्जित प्रिमोजेम</value>
@@ -2832,7 +2835,22 @@
 • आय स्तर की गणना प्रिमोजेम अर्जन दक्षता के आधार पर की जाती है</value>
   </data>
   <data name="GenshinData_MonthlySourceAnalysis" xml:space="preserve">
-    <value>मासिक प्रिमोजेम स्रोत विश्लेषण</value>
+    <value>प्रिमोजेम के स्रोत</value>
+  </data>
+  <data name="GenshinData_NoIncomeSources" xml:space="preserve">
+    <value>चुने गए महीने में प्रिमोजेम की कमाई का कोई रिकॉर्ड नहीं है।</value>
+  </data>
+  <data name="GenshinData_PrimogemDetails" xml:space="preserve">
+    <value>प्रिमोजेम का विवरण</value>
+  </data>
+  <data name="GenshinData_MoraDetails" xml:space="preserve">
+    <value>मोरा का विवरण</value>
+  </data>
+  <data name="GenshinData_NoEntries" xml:space="preserve">
+    <value>चुने गए महीने में कमाई का कोई रिकॉर्ड नहीं है।</value>
+  </data>
+  <data name="GenshinData_LoadMore" xml:space="preserve">
+    <value>और लोड करें</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>कुल</value>
@@ -8486,7 +8504,7 @@ Bilibili समर्थित; Miyoushe लॉगिन आवश्यक न�
     <value>निदान सेवा प्रारंभ करने में विफल</value>
   </data>
   <data name="Account_OpeningGenshinData" xml:space="preserve">
-    <value>जेनशिन डेटा विंडो खोली जा रही है...</value>
+    <value>यात्री डायरी खोली जा रही है...</value>
   </data>
   <data name="Gacha_AddNewUser" xml:space="preserve">
     <value>+ नया उपयोगकर्ता जोड़ें</value>
@@ -8626,6 +8644,9 @@ Bilibili समर्थित; Miyoushe लॉगिन आवश्यक न�
   </data>
   <data name="GenshinData_DiaryRoleMismatch" xml:space="preserve">
     <value>यात्री डायरी द्वारा लौटाया गया पात्र वर्तमान चयन से मेल नहीं खाता; प्रदर्शन रोक दिया गया।</value>
+  </data>
+  <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
+    <value>प्राप्त डेटा चुने गए महीने से मेल नहीं खाता। रीफ़्रेश करके फिर से कोशिश करें।</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>लोड करना विफल: {0}</value>

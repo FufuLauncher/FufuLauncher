@@ -1974,7 +1974,7 @@ Ir para o site da Microsoft para baixar e instalar?</value>
     <value>Atualizar informações</value>
   </data>
   <data name="Account_TravelJournal" xml:space="preserve">
-    <value>Diário de viagem</value>
+    <value>Diário de Viagem</value>
   </data>
   <data name="Account_GachaAnalysis" xml:space="preserve">
     <value>Análise de orações</value>
@@ -2643,10 +2643,13 @@ Ir para o site da Microsoft para baixar e instalar?</value>
     <value>Veja eventos atuais e tempo restante rapidamente.</value>
   </data>
   <data name="GenshinData_Title" xml:space="preserve">
-    <value>Diário de viagem - Relatório financeiro de Teyvat</value>
+    <value>Diário de Viagem - Relatório financeiro de Teyvat</value>
   </data>
   <data name="GenshinData_TravelJournal" xml:space="preserve">
-    <value>Diário de viagem</value>
+    <value>Diário de Viagem</value>
+  </data>
+  <data name="GenshinData_Subtitle" xml:space="preserve">
+    <value>Veja as fontes e os detalhes dos ganhos mensais de Gemas Essenciais e Mora</value>
   </data>
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>Dados atualizados: </value>
@@ -2680,7 +2683,22 @@ Ir para o site da Microsoft para baixar e instalar?</value>
 • O nível de renda é calculado com base na eficiência de ganho de Gemas Essenciais</value>
   </data>
   <data name="GenshinData_MonthlySourceAnalysis" xml:space="preserve">
-    <value>Análise mensal de fontes de Gemas Essenciais</value>
+    <value>Fontes de Gemas Essenciais</value>
+  </data>
+  <data name="GenshinData_NoIncomeSources" xml:space="preserve">
+    <value>Nenhum ganho de Gemas Essenciais registrado no mês selecionado.</value>
+  </data>
+  <data name="GenshinData_PrimogemDetails" xml:space="preserve">
+    <value>Detalhes de Gemas Essenciais</value>
+  </data>
+  <data name="GenshinData_MoraDetails" xml:space="preserve">
+    <value>Detalhes de Mora</value>
+  </data>
+  <data name="GenshinData_NoEntries" xml:space="preserve">
+    <value>Nenhum ganho registrado no mês selecionado.</value>
+  </data>
+  <data name="GenshinData_LoadMore" xml:space="preserve">
+    <value>Carregar mais</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Total</value>
@@ -8495,7 +8513,7 @@ Detalhes: {0}</value>
     <value>Falha ao inicializar o serviço de diagnóstico</value>
   </data>
   <data name="Account_OpeningGenshinData" xml:space="preserve">
-    <value>Abrindo janela de dados do Genshin...</value>
+    <value>Abrindo o Diário de Viagem...</value>
   </data>
   <data name="Gacha_AddNewUser" xml:space="preserve">
     <value>+ Adicionar novo usuário</value>
@@ -8635,6 +8653,9 @@ Detalhes: {0}</value>
   </data>
   <data name="GenshinData_DiaryRoleMismatch" xml:space="preserve">
     <value>O personagem retornado pelo Diário de Viagem não corresponde à seleção atual; exibição interrompida.</value>
+  </data>
+  <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
+    <value>Os dados não correspondem ao mês selecionado. Atualize para tentar novamente.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Falha ao carregar: {0}</value>

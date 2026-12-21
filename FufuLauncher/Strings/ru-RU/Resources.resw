@@ -1974,7 +1974,7 @@
     <value>Обновить</value>
   </data>
   <data name="Account_TravelJournal" xml:space="preserve">
-    <value>Дневник путешествий</value>
+    <value>Дневник путешественника</value>
   </data>
   <data name="Account_GachaAnalysis" xml:space="preserve">
     <value>Анализ молитв</value>
@@ -2643,10 +2643,13 @@
     <value>Просмотр текущих событий и оставшегося времени.</value>
   </data>
   <data name="GenshinData_Title" xml:space="preserve">
-    <value>Дневник путешествий - Финансовый отчёт Тейвата</value>
+    <value>Дневник путешественника - Финансовый отчёт Тейвата</value>
   </data>
   <data name="GenshinData_TravelJournal" xml:space="preserve">
-    <value>Дневник путешествий</value>
+    <value>Дневник путешественника</value>
+  </data>
+  <data name="GenshinData_Subtitle" xml:space="preserve">
+    <value>Источники и подробная история получения Камней Истока и моры по месяцам</value>
   </data>
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>Данные обновлены: </value>
@@ -2680,7 +2683,22 @@
 • Уровень дохода рассчитан по эффективности получения камней</value>
   </data>
   <data name="GenshinData_MonthlySourceAnalysis" xml:space="preserve">
-    <value>Анализ источников камней за месяц</value>
+    <value>Источники Камней Истока</value>
+  </data>
+  <data name="GenshinData_NoIncomeSources" xml:space="preserve">
+    <value>За выбранный месяц нет записей о получении Камней Истока.</value>
+  </data>
+  <data name="GenshinData_PrimogemDetails" xml:space="preserve">
+    <value>Получение Камней Истока</value>
+  </data>
+  <data name="GenshinData_MoraDetails" xml:space="preserve">
+    <value>Получение моры</value>
+  </data>
+  <data name="GenshinData_NoEntries" xml:space="preserve">
+    <value>За выбранный месяц нет записей о доходах.</value>
+  </data>
+  <data name="GenshinData_LoadMore" xml:space="preserve">
+    <value>Загрузить ещё</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Всего</value>
@@ -8495,7 +8513,7 @@ UIGF v4.x/3.0/2.x</value>
     <value>Не удалось инициализировать службу диагностики</value>
   </data>
   <data name="Account_OpeningGenshinData" xml:space="preserve">
-    <value>Открытие окна данных Genshin...</value>
+    <value>Открывается дневник путешественника...</value>
   </data>
   <data name="Gacha_AddNewUser" xml:space="preserve">
     <value>+ Добавить нового пользователя</value>
@@ -8635,6 +8653,9 @@ UIGF v4.x/3.0/2.x</value>
   </data>
   <data name="GenshinData_DiaryRoleMismatch" xml:space="preserve">
     <value>Персонаж из дневника путешественника не соответствует выбранному; отображение остановлено.</value>
+  </data>
+  <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
+    <value>Данные не соответствуют выбранному месяцу. Обновите страницу и попробуйте ещё раз.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Ошибка загрузки: {0}</value>

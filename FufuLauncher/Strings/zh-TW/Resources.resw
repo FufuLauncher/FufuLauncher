@@ -1974,7 +1974,7 @@
     <value>重新整理資訊</value>
   </data>
   <data name="Account_TravelJournal" xml:space="preserve">
-    <value>旅行札記</value>
+    <value>旅行者禮記</value>
   </data>
   <data name="Account_GachaAnalysis" xml:space="preserve">
     <value>祈願分析</value>
@@ -2643,10 +2643,13 @@
     <value>集中查看目前版本活動與剩餘時間。</value>
   </data>
   <data name="GenshinData_Title" xml:space="preserve">
-    <value>旅行札記 - 提瓦特財務報表</value>
+    <value>旅行者禮記 - 提瓦特財務報表</value>
   </data>
   <data name="GenshinData_TravelJournal" xml:space="preserve">
-    <value>旅行札記</value>
+    <value>旅行者禮記</value>
+  </data>
+  <data name="GenshinData_Subtitle" xml:space="preserve">
+    <value>按月查看原石與摩拉的收入來源和明細</value>
   </data>
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>資料更新於: </value>
@@ -2661,7 +2664,7 @@
     <value>摩拉</value>
   </data>
   <data name="GenshinData_MonthTotal" xml:space="preserve">
-    <value>本月累計</value>
+    <value>月度累計</value>
   </data>
   <data name="GenshinData_PrimogemsEarned" xml:space="preserve">
     <value>取得原石</value>
@@ -2680,7 +2683,22 @@
 • 收入等級基於原石取得效率計算</value>
   </data>
   <data name="GenshinData_MonthlySourceAnalysis" xml:space="preserve">
-    <value>本月原石收入來源分析</value>
+    <value>原石收入來源</value>
+  </data>
+  <data name="GenshinData_NoIncomeSources" xml:space="preserve">
+    <value>該月暫無原石收入紀錄</value>
+  </data>
+  <data name="GenshinData_PrimogemDetails" xml:space="preserve">
+    <value>原石明細</value>
+  </data>
+  <data name="GenshinData_MoraDetails" xml:space="preserve">
+    <value>摩拉明細</value>
+  </data>
+  <data name="GenshinData_NoEntries" xml:space="preserve">
+    <value>該月暫無收入紀錄</value>
+  </data>
+  <data name="GenshinData_LoadMore" xml:space="preserve">
+    <value>載入更多</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>共計</value>
@@ -8493,7 +8511,7 @@ UIGF v4.x/3.0/2.x</value>
     <value>初始化診斷服務失敗</value>
   </data>
   <data name="Account_OpeningGenshinData" xml:space="preserve">
-    <value>正在開啟原神資料視窗...</value>
+    <value>正在開啟旅行者禮記...</value>
   </data>
   <data name="Gacha_AddNewUser" xml:space="preserve">
     <value>＋ 新增使用者</value>
@@ -8626,13 +8644,16 @@ UIGF v4.x/3.0/2.x</value>
     <value>需先登入帳號</value>
   </data>
   <data name="GenshinData_AnalyzingDiary" xml:space="preserve">
-    <value>分析旅行札記...</value>
+    <value>分析旅行者禮記...</value>
   </data>
   <data name="GenshinData_DiaryRequestFailed_Format" xml:space="preserve">
-    <value>旅行札記請求失敗（{0}）：{1}</value>
+    <value>旅行者禮記請求失敗（{0}）：{1}</value>
   </data>
   <data name="GenshinData_DiaryRoleMismatch" xml:space="preserve">
-    <value>旅行札記返回的角色與目前選擇不一致，已停止顯示。</value>
+    <value>旅行者禮記返回的角色與目前選擇不一致，已停止顯示。</value>
+  </data>
+  <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
+    <value>傳回的月份與所選月份不符，請重新整理後再試。</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>載入失敗: {0}</value>

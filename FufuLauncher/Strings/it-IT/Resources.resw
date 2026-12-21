@@ -208,7 +208,7 @@
     <value>Tempo Totale</value>
   </data>
   <data name="Account_TravelJournal" xml:space="preserve">
-    <value>Diario di Viaggio</value>
+    <value>Diario del viaggiatore</value>
   </data>
   <data name="Account_AccountSecurity" xml:space="preserve">
     <value>Sicurezza Account</value>
@@ -2229,10 +2229,25 @@ per recuperare i record dall'API</value>
     <value>vs mese precedente</value>
   </data>
   <data name="GenshinData_MonthTotal" xml:space="preserve">
-    <value>Totale Mese</value>
+    <value>Totale mensile</value>
   </data>
   <data name="GenshinData_MonthlySourceAnalysis" xml:space="preserve">
-    <value>Analisi Mensile Fonti Primogemme</value>
+    <value>Fonti di Primogemme</value>
+  </data>
+  <data name="GenshinData_NoIncomeSources" xml:space="preserve">
+    <value>Nessuna Primogemma registrata per il mese selezionato.</value>
+  </data>
+  <data name="GenshinData_PrimogemDetails" xml:space="preserve">
+    <value>Dettagli Primogemme</value>
+  </data>
+  <data name="GenshinData_MoraDetails" xml:space="preserve">
+    <value>Dettagli Mora</value>
+  </data>
+  <data name="GenshinData_NoEntries" xml:space="preserve">
+    <value>Nessun guadagno registrato per il mese selezionato.</value>
+  </data>
+  <data name="GenshinData_LoadMore" xml:space="preserve">
+    <value>Carica altro</value>
   </data>
   <data name="GenshinData_Mora" xml:space="preserve">
     <value>Mora</value>
@@ -2247,7 +2262,7 @@ per recuperare i record dall'API</value>
     <value>Primogemme Guadagnate</value>
   </data>
   <data name="GenshinData_Title" xml:space="preserve">
-    <value>Diario di Viaggio - Rapporto Finanziario di Teyvat</value>
+    <value>Diario del viaggiatore - Rapporto Finanziario di Teyvat</value>
   </data>
   <data name="GenshinData_TodayEarnings" xml:space="preserve">
     <value>Guadagni di Oggi</value>
@@ -2256,7 +2271,10 @@ per recuperare i record dall'API</value>
     <value>Totale</value>
   </data>
   <data name="GenshinData_TravelJournal" xml:space="preserve">
-    <value>Diario di Viaggio</value>
+    <value>Diario del viaggiatore</value>
+  </data>
+  <data name="GenshinData_Subtitle" xml:space="preserve">
+    <value>Consulta le fonti e i dettagli dei guadagni mensili in Primogemme e Mora</value>
   </data>
   <data name="GetPluginsLabel" xml:space="preserve">
     <value>Ottieni Plugin</value>
@@ -8501,7 +8519,7 @@ Dettagli: {0}</value>
     <value>Inizializzazione del servizio di diagnostica non riuscita</value>
   </data>
   <data name="Account_OpeningGenshinData" xml:space="preserve">
-    <value>Apertura della finestra dati di Genshin...</value>
+    <value>Apertura del Diario del viaggiatore...</value>
   </data>
   <data name="Gacha_AddNewUser" xml:space="preserve">
     <value>+ Aggiungi nuovo utente</value>
@@ -8641,6 +8659,9 @@ Dettagli: {0}</value>
   </data>
   <data name="GenshinData_DiaryRoleMismatch" xml:space="preserve">
     <value>Il personaggio restituito dal Diario del viaggiatore non corrisponde alla selezione corrente; visualizzazione interrotta.</value>
+  </data>
+  <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
+    <value>I dati non corrispondono al mese selezionato. Aggiorna la pagina e riprova.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Caricamento non riuscito: {0}</value>

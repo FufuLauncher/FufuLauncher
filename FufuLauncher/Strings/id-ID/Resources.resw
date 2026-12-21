@@ -1974,7 +1974,7 @@ Buka situs web Microsoft untuk mengunduh dan menginstalnya?</value>
     <value>Segarkan Info</value>
   </data>
   <data name="Account_TravelJournal" xml:space="preserve">
-    <value>Jurnal Perjalanan</value>
+    <value>Catatan Perjalanan</value>
   </data>
   <data name="Account_GachaAnalysis" xml:space="preserve">
     <value>Analisis Wish</value>
@@ -2643,10 +2643,13 @@ Buka situs web Microsoft untuk mengunduh dan menginstalnya?</value>
     <value>Lihat event saat ini dan waktu tersisa sekilas.</value>
   </data>
   <data name="GenshinData_Title" xml:space="preserve">
-    <value>Jurnal Perjalanan - Laporan Keuangan Teyvat</value>
+    <value>Catatan Perjalanan - Laporan Keuangan Teyvat</value>
   </data>
   <data name="GenshinData_TravelJournal" xml:space="preserve">
-    <value>Jurnal Perjalanan</value>
+    <value>Catatan Perjalanan</value>
+  </data>
+  <data name="GenshinData_Subtitle" xml:space="preserve">
+    <value>Lihat sumber dan rincian perolehan Primogem dan Mora per bulan</value>
   </data>
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>Data diperbarui: </value>
@@ -2680,7 +2683,22 @@ Buka situs web Microsoft untuk mengunduh dan menginstalnya?</value>
 • Tingkat pendapatan dihitung berdasarkan efisiensi perolehan primogem</value>
   </data>
   <data name="GenshinData_MonthlySourceAnalysis" xml:space="preserve">
-    <value>Analisis Sumber Primogem Bulanan</value>
+    <value>Sumber Primogem</value>
+  </data>
+  <data name="GenshinData_NoIncomeSources" xml:space="preserve">
+    <value>Tidak ada perolehan Primogem yang tercatat untuk bulan yang dipilih.</value>
+  </data>
+  <data name="GenshinData_PrimogemDetails" xml:space="preserve">
+    <value>Rincian Primogem</value>
+  </data>
+  <data name="GenshinData_MoraDetails" xml:space="preserve">
+    <value>Rincian Mora</value>
+  </data>
+  <data name="GenshinData_NoEntries" xml:space="preserve">
+    <value>Tidak ada perolehan yang tercatat untuk bulan yang dipilih.</value>
+  </data>
+  <data name="GenshinData_LoadMore" xml:space="preserve">
+    <value>Muat lebih banyak</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Total</value>
@@ -8493,7 +8511,7 @@ Detail: {0}</value>
     <value>Gagal menginisialisasi layanan diagnostik</value>
   </data>
   <data name="Account_OpeningGenshinData" xml:space="preserve">
-    <value>Membuka jendela data Genshin...</value>
+    <value>Membuka Catatan Perjalanan...</value>
   </data>
   <data name="Gacha_AddNewUser" xml:space="preserve">
     <value>+ Tambah Pengguna Baru</value>
@@ -8633,6 +8651,9 @@ Detail: {0}</value>
   </data>
   <data name="GenshinData_DiaryRoleMismatch" xml:space="preserve">
     <value>Karakter yang dikembalikan Catatan Perjalanan tidak cocok dengan pilihan saat ini; tampilan dihentikan.</value>
+  </data>
+  <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
+    <value>Data yang diterima tidak sesuai dengan bulan yang dipilih. Muat ulang untuk mencoba lagi.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Gagal memuat: {0}</value>

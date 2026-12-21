@@ -1974,7 +1974,7 @@ Microsoft 웹사이트로 이동하여 다운로드 및 설치하시겠습니까
     <value>정보 새로고침</value>
   </data>
   <data name="Account_TravelJournal" xml:space="preserve">
-    <value>여행 일지</value>
+    <value>여행자 일지</value>
   </data>
   <data name="Account_GachaAnalysis" xml:space="preserve">
     <value>기원 분석</value>
@@ -2643,10 +2643,13 @@ Microsoft 웹사이트로 이동하여 다운로드 및 설치하시겠습니까
     <value>현재 이벤트와 남은 시간을 한눈에 확인하세요.</value>
   </data>
   <data name="GenshinData_Title" xml:space="preserve">
-    <value>여행 일지 - 티바트 재무 보고서</value>
+    <value>여행자 일지 - 티바트 재무 보고서</value>
   </data>
   <data name="GenshinData_TravelJournal" xml:space="preserve">
-    <value>여행 일지</value>
+    <value>여행자 일지</value>
+  </data>
+  <data name="GenshinData_Subtitle" xml:space="preserve">
+    <value>월별 원석과 모라 획득 경로 및 상세 내역 확인</value>
   </data>
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>데이터 업데이트: </value>
@@ -2680,7 +2683,22 @@ Microsoft 웹사이트로 이동하여 다운로드 및 설치하시겠습니까
 • 수입 수준은 원석 획득 효율을 기준으로 계산됩니다</value>
   </data>
   <data name="GenshinData_MonthlySourceAnalysis" xml:space="preserve">
-    <value>월간 원석 출처 분석</value>
+    <value>원석 획득 경로</value>
+  </data>
+  <data name="GenshinData_NoIncomeSources" xml:space="preserve">
+    <value>선택한 월의 원석 획득 기록이 없습니다.</value>
+  </data>
+  <data name="GenshinData_PrimogemDetails" xml:space="preserve">
+    <value>원석 상세 내역</value>
+  </data>
+  <data name="GenshinData_MoraDetails" xml:space="preserve">
+    <value>모라 상세 내역</value>
+  </data>
+  <data name="GenshinData_NoEntries" xml:space="preserve">
+    <value>선택한 월의 획득 기록이 없습니다.</value>
+  </data>
+  <data name="GenshinData_LoadMore" xml:space="preserve">
+    <value>더 불러오기</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>합계</value>
@@ -8495,7 +8513,7 @@ Bilibili 서버 지원, Miyoushe 로그인 불필요</value>
     <value>진단 서비스 초기화 실패</value>
   </data>
   <data name="Account_OpeningGenshinData" xml:space="preserve">
-    <value>원신 데이터 창을 여는 중...</value>
+    <value>여행자 일지 여는 중...</value>
   </data>
   <data name="Gacha_AddNewUser" xml:space="preserve">
     <value>+ 새 사용자 추가</value>
@@ -8635,6 +8653,9 @@ Bilibili 서버 지원, Miyoushe 로그인 불필요</value>
   </data>
   <data name="GenshinData_DiaryRoleMismatch" xml:space="preserve">
     <value>여행자 일지에서 반환된 캐릭터가 현재 선택과 일치하지 않아 표시가 중지되었습니다.</value>
+  </data>
+  <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
+    <value>받은 데이터가 선택한 월과 일치하지 않습니다. 새로 고침 후 다시 시도해 주세요.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>로딩 실패: {0}</value>
