@@ -2710,13 +2710,13 @@ Buka situs web Microsoft untuk mengunduh dan menginstalnya?</value>
     <value>Rincian untuk bulan ini belum disimpan.</value>
   </data>
   <data name="GenshinData_Incomplete" xml:space="preserve">
-    <value>Rincian tidak sesuai dengan ringkasan bulanan. Muat ulang untuk mencoba lagi.</value>
+    <value>Rincian tidak lengkap atau jumlahnya tidak sesuai dengan total bulanan. Pilih “Ambil rincian” lagi.</value>
   </data>
   <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
     <value>Mengambil rincian {0} · Halaman {1}</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
-    <value>Gagal menyimpan catatan lokal. Periksa folder data.</value>
+    <value>Gagal membaca atau menyimpan catatan lokal. Periksa folder data.</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Total</value>
@@ -8671,7 +8671,7 @@ Detail: {0}</value>
     <value>Karakter di Jurnal Perjalanan tidak sesuai dengan karakter yang dipilih. Data tidak ditampilkan.</value>
   </data>
   <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
-    <value>Data yang diterima tidak sesuai dengan bulan yang dipilih. Muat ulang untuk mencoba lagi.</value>
+    <value>Data yang diterima tidak sesuai dengan bulan yang dipilih. Silakan coba lagi.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Gagal memuat: {0}</value>

@@ -2710,13 +2710,13 @@ Microsoft 웹사이트로 이동하여 다운로드 및 설치하시겠습니까
     <value>해당 월의 상세 내역이 아직 저장되지 않았습니다.</value>
   </data>
   <data name="GenshinData_Incomplete" xml:space="preserve">
-    <value>상세 내역이 월간 합계와 일치하지 않습니다. 새로 고침 후 다시 시도해 주세요.</value>
+    <value>상세 내역이 일부 누락되었거나 합계가 월간 합계와 일치하지 않습니다. ‘상세 내역 가져오기’를 다시 선택해 주세요.</value>
   </data>
   <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
     <value>{0} 상세 내역 가져오는 중 · {1}페이지</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
-    <value>로컬 기록을 저장할 수 없습니다. 데이터 폴더를 확인해 주세요.</value>
+    <value>로컬 기록을 읽거나 저장하지 못했습니다. 데이터 폴더를 확인해 주세요.</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>합계</value>
@@ -8673,7 +8673,7 @@ Bilibili 서버 지원, Miyoushe 로그인 불필요</value>
     <value>여행자 일지에서 반환된 캐릭터가 현재 선택과 일치하지 않아 표시가 중지되었습니다.</value>
   </data>
   <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
-    <value>받은 데이터가 선택한 월과 일치하지 않습니다. 새로 고침 후 다시 시도해 주세요.</value>
+    <value>받은 데이터가 선택한 월과 일치하지 않습니다. 다시 시도해 주세요.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>로딩 실패: {0}</value>

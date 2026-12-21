@@ -2710,13 +2710,13 @@
     <value>Подробные данные за этот месяц ещё не сохранены.</value>
   </data>
   <data name="GenshinData_Incomplete" xml:space="preserve">
-    <value>Подробные данные не совпадают с итогами за месяц. Обновите страницу и попробуйте ещё раз.</value>
+    <value>Подробные данные неполны или их сумма не совпадает с итогом за месяц. Снова нажмите «Загрузить детали».</value>
   </data>
   <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
     <value>{0} · Загрузка подробных данных · Страница {1}</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
-    <value>Не удалось сохранить локальные записи. Проверьте папку данных.</value>
+    <value>Не удалось прочитать или сохранить локальные записи. Проверьте папку данных.</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Всего</value>
@@ -8673,7 +8673,7 @@ UIGF v4.x/3.0/2.x</value>
     <value>Персонаж из дневника путешественника не соответствует выбранному; отображение остановлено.</value>
   </data>
   <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
-    <value>Данные не соответствуют выбранному месяцу. Обновите страницу и попробуйте ещё раз.</value>
+    <value>Данные не соответствуют выбранному месяцу. Попробуйте ещё раз.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Ошибка загрузки: {0}</value>

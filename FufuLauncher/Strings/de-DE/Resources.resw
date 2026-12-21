@@ -2710,13 +2710,13 @@ Jetzt zur Microsoft-Website gehen und herunterladen?</value>
     <value>Für diesen Monat sind noch keine Details gespeichert.</value>
   </data>
   <data name="GenshinData_Incomplete" xml:space="preserve">
-    <value>Die Details stimmen nicht mit der Monatsbilanz überein. Bitte aktualisiere die Ansicht.</value>
+    <value>Die Details sind unvollständig oder ihre Summe stimmt nicht mit der Monatsbilanz überein. Wähle erneut „Details abrufen“.</value>
   </data>
   <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
     <value>Details für {0} werden abgerufen · Seite {1}</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
-    <value>Lokale Daten konnten nicht gespeichert werden. Überprüfe den Datenordner.</value>
+    <value>Lokale Daten konnten nicht gelesen oder gespeichert werden. Überprüfe den Datenordner.</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Gesamt</value>
@@ -8673,7 +8673,7 @@ Details: {0}</value>
     <value>Die vom Reisetagebuch zurückgegebene Figur stimmt nicht mit der aktuellen Auswahl überein; Anzeige gestoppt.</value>
   </data>
   <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
-    <value>Die Daten stimmen nicht mit dem gewählten Monat überein. Bitte aktualisiere die Ansicht.</value>
+    <value>Die Daten stimmen nicht mit dem gewählten Monat überein. Versuche es erneut.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Laden fehlgeschlagen: {0}</value>

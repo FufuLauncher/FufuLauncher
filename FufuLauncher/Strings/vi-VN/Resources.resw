@@ -3009,13 +3009,13 @@ Bạn phải khởi động lại trò chơi để áp dụng thay đổi!</valu
     <value>Chưa lưu thông tin chi tiết của tháng này.</value>
   </data>
   <data name="GenshinData_Incomplete" xml:space="preserve">
-    <value>Chi tiết không khớp với tổng kết tháng. Hãy làm mới để thử lại.</value>
+    <value>Dữ liệu chi tiết chưa đầy đủ hoặc có tổng khác với tổng thu nhập tháng. Hãy chọn lại “Lấy chi tiết”.</value>
   </data>
   <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
     <value>Đang lấy chi tiết {0} · Trang {1}</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
-    <value>Không thể lưu dữ liệu cục bộ. Hãy kiểm tra thư mục dữ liệu.</value>
+    <value>Không thể đọc hoặc lưu dữ liệu cục bộ. Hãy kiểm tra thư mục dữ liệu.</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Tổng cộng</value>
@@ -8837,7 +8837,7 @@ Chi tiết: {0}</value>
     <value>Nhân vật trả về từ Nhật Ký Nhà Lữ Hành không khớp với lựa chọn hiện tại; đã dừng hiển thị.</value>
   </data>
   <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
-    <value>Dữ liệu trả về không khớp với tháng đã chọn. Hãy làm mới để thử lại.</value>
+    <value>Dữ liệu trả về không khớp với tháng đã chọn. Vui lòng thử lại.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Tải thất bại: {0}</value>

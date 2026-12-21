@@ -2710,13 +2710,13 @@
     <value>尚未儲存該月明細</value>
   </data>
   <data name="GenshinData_Incomplete" xml:space="preserve">
-    <value>明細與月度總計不符，請重新整理後再試。</value>
+    <value>明細不完整或合計與當月總計不符，請再次點選「取得明細」。</value>
   </data>
   <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
     <value>正在取得{0}明細 · 第 {1} 頁</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
-    <value>無法儲存本機紀錄，請檢查資料目錄。</value>
+    <value>無法讀取或儲存本機紀錄，請檢查資料目錄。</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>共計</value>
@@ -8671,7 +8671,7 @@ UIGF v4.x/3.0/2.x</value>
     <value>旅行者禮記返回的角色與目前選擇不一致，已停止顯示。</value>
   </data>
   <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
-    <value>傳回的月份與所選月份不符，請重新整理後再試。</value>
+    <value>傳回的資料與所選月份不符，請再試一次。</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>載入失敗: {0}</value>

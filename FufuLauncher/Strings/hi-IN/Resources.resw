@@ -2862,13 +2862,13 @@
     <value>इस महीने का विवरण अभी तक सेव नहीं किया गया है।</value>
   </data>
   <data name="GenshinData_Incomplete" xml:space="preserve">
-    <value>विवरण मासिक सारांश से मेल नहीं खाता। रीफ़्रेश करके फिर से कोशिश करें।</value>
+    <value>विवरण अधूरा है या इसका योग मासिक कुल से मेल नहीं खाता। “विवरण प्राप्त करें” पर फिर से क्लिक करें।</value>
   </data>
   <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
     <value>{0} का विवरण प्राप्त किया जा रहा है · पेज {1}</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
-    <value>स्थानीय रिकॉर्ड सेव नहीं हो सके। डेटा फ़ोल्डर की जाँच करें।</value>
+    <value>स्थानीय रिकॉर्ड पढ़ने या सेव करने में समस्या हुई। डेटा फ़ोल्डर की जाँच करें।</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>कुल</value>
@@ -8664,7 +8664,7 @@ Bilibili समर्थित; Miyoushe लॉगिन आवश्यक न�
     <value>यात्री डायरी द्वारा लौटाया गया पात्र वर्तमान चयन से मेल नहीं खाता; प्रदर्शन रोक दिया गया।</value>
   </data>
   <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
-    <value>प्राप्त डेटा चुने गए महीने से मेल नहीं खाता। रीफ़्रेश करके फिर से कोशिश करें।</value>
+    <value>प्राप्त डेटा चुने गए महीने से मेल नहीं खाता। फिर से कोशिश करें।</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>लोड करना विफल: {0}</value>

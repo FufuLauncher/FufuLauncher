@@ -2262,13 +2262,13 @@ per recuperare i record dall'API</value>
     <value>I dettagli di questo mese non sono ancora stati salvati.</value>
   </data>
   <data name="GenshinData_Incomplete" xml:space="preserve">
-    <value>I dettagli non corrispondono al riepilogo mensile. Aggiorna la pagina e riprova.</value>
+    <value>I dettagli sono incompleti o la somma non corrisponde al totale mensile. Seleziona di nuovo «Carica dettagli».</value>
   </data>
   <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
     <value>{0} · Caricamento dettagli · Pagina {1}</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
-    <value>Impossibile salvare i dati locali. Controlla la cartella dei dati.</value>
+    <value>Impossibile leggere o salvare i dati locali. Controlla la cartella dei dati.</value>
   </data>
   <data name="GenshinData_Mora" xml:space="preserve">
     <value>Mora</value>
@@ -8679,7 +8679,7 @@ Dettagli: {0}</value>
     <value>Il personaggio restituito dal Diario del viaggiatore non corrisponde alla selezione corrente; visualizzazione interrotta.</value>
   </data>
   <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
-    <value>I dati non corrispondono al mese selezionato. Aggiorna la pagina e riprova.</value>
+    <value>I dati non corrispondono al mese selezionato. Riprova.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Caricamento non riuscito: {0}</value>

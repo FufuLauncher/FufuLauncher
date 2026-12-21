@@ -2710,13 +2710,13 @@ Ir para o site da Microsoft para baixar e instalar?</value>
     <value>Os detalhes deste mês ainda não foram salvos.</value>
   </data>
   <data name="GenshinData_Incomplete" xml:space="preserve">
-    <value>Os detalhes não correspondem ao resumo mensal. Atualize para tentar novamente.</value>
+    <value>Os detalhes estão incompletos ou a soma não corresponde ao total mensal. Selecione “Obter detalhes” novamente.</value>
   </data>
   <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
     <value>Obtendo detalhes de {0} · Página {1}</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
-    <value>Não foi possível salvar os registros locais. Verifique a pasta de dados.</value>
+    <value>Não foi possível ler ou salvar os registros locais. Verifique a pasta de dados.</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Total</value>
@@ -8673,7 +8673,7 @@ Detalhes: {0}</value>
     <value>O personagem retornado pelo Diário de Viagem não corresponde à seleção atual; exibição interrompida.</value>
   </data>
   <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
-    <value>Os dados não correspondem ao mês selecionado. Atualize para tentar novamente.</value>
+    <value>Os dados não correspondem ao mês selecionado. Tente novamente.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Falha ao carregar: {0}</value>

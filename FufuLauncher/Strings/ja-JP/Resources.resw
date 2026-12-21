@@ -2710,13 +2710,13 @@ MicrosoftのWebサイトからダウンロードしてインストールしま�
     <value>この月の明細はまだ保存されていません。</value>
   </data>
   <data name="GenshinData_Incomplete" xml:space="preserve">
-    <value>明細と月間合計が一致しません。更新してもう一度お試しください。</value>
+    <value>明細に不足があるか、明細の合計が月間合計と一致しません。もう一度「明細を取得」を選択してください。</value>
   </data>
   <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
     <value>{0}の明細を取得中 · {1} ページ目</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
-    <value>ローカル記録を保存できません。データフォルダーを確認してください。</value>
+    <value>ローカル記録の読み込みまたは保存に失敗しました。データフォルダーを確認してください。</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>合計</value>
@@ -8675,7 +8675,7 @@ Bilibili サーバー対応・Miyoushe ログイン不要</value>
     <value>旅人手帳から返されたキャラクターが現在の選択と一致しないため、表示を停止しました。</value>
   </data>
   <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
-    <value>取得したデータが選択した月と一致しません。更新してもう一度お試しください。</value>
+    <value>取得したデータが選択した月と一致しません。もう一度お試しください。</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>読み込み失敗: {0}</value>

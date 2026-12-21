@@ -2710,13 +2710,13 @@ Voulez-vous accéder au site officiel de Microsoft pour la télécharger et l'in
     <value>Aucun détail enregistré pour ce mois.</value>
   </data>
   <data name="GenshinData_Incomplete" xml:space="preserve">
-    <value>Les détails ne correspondent pas au bilan mensuel. Actualisez pour réessayer.</value>
+    <value>Les détails sont incomplets ou leur somme ne correspond pas au total mensuel. Cliquez à nouveau sur « Charger les détails ».</value>
   </data>
   <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
     <value>{0} · Chargement des détails · Page {1}</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
-    <value>Impossible d’enregistrer les données locales. Vérifiez le dossier de données.</value>
+    <value>Impossible de lire ou d’enregistrer les données locales. Vérifiez le dossier de données.</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Total</value>
@@ -8672,7 +8672,7 @@ Détails : {0}</value>
     <value>Le personnage du Journal de voyage ne correspond pas au personnage sélectionné. Les données ne seront pas affichées.</value>
   </data>
   <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
-    <value>Les données ne correspondent pas au mois sélectionné. Actualisez pour réessayer.</value>
+    <value>Les données ne correspondent pas au mois sélectionné. Veuillez réessayer.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Échec du chargement : {0}</value>

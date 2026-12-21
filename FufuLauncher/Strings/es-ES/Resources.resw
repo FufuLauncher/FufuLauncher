@@ -2710,13 +2710,13 @@ Por favor, confirma que seleccionaste el directorio de instalación que contiene
     <value>Aún no se han guardado los detalles de este mes.</value>
   </data>
   <data name="GenshinData_Incomplete" xml:space="preserve">
-    <value>Los detalles no coinciden con el resumen mensual. Actualiza la página para volver a intentarlo.</value>
+    <value>Los detalles están incompletos o la suma no coincide con el total mensual. Vuelve a seleccionar «Obtener detalles».</value>
   </data>
   <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
     <value>Obteniendo detalles de {0} · Página {1}</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
-    <value>No se pudieron guardar los registros locales. Revisa la carpeta de datos.</value>
+    <value>No se pudieron leer o guardar los registros locales. Revisa la carpeta de datos.</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Total</value>
@@ -8673,7 +8673,7 @@ Detalles: {0}</value>
     <value>El personaje devuelto por el Diario de viaje no coincide con la selección actual; visualización detenida.</value>
   </data>
   <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
-    <value>Los datos no corresponden al mes seleccionado. Actualiza la página para volver a intentarlo.</value>
+    <value>Los datos no corresponden al mes seleccionado. Vuelve a intentarlo.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Error de carga: {0}</value>

@@ -3009,13 +3009,13 @@ Go to the Microsoft website to download and install it?</value>
     <value>No details saved for this month yet.</value>
   </data>
   <data name="GenshinData_Incomplete" xml:space="preserve">
-    <value>The details don't match the monthly totals. Refresh to try again.</value>
+    <value>The details are incomplete or don't add up to the monthly totals. Select “Get details” again.</value>
   </data>
   <data name="GenshinData_LoadingDetails_Format" xml:space="preserve">
     <value>Loading {0} details · Page {1}</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
-    <value>Couldn't save local records. Check the data folder.</value>
+    <value>Couldn't read or save local records. Check the data folder.</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Total</value>
@@ -8837,7 +8837,7 @@ Details: {0}</value>
     <value>The character returned by Traveler's Diary does not match current selection; display stopped.</value>
   </data>
   <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
-    <value>The data is for a different month. Refresh to try again.</value>
+    <value>The data does not match the selected month. Please try again.</value>
   </data>
   <data name="GenshinData_LoadFailed_Format" xml:space="preserve">
     <value>Load failed: {0}</value>
