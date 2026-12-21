@@ -53,7 +53,7 @@ public class GenshinService(GenshinApiClient client) : IGenshinService
             throw new InvalidOperationException("GenshinData_DiaryMonthMismatch".GetLocalized());
 
         var period = summary.Period;
-        var asOf = DateOnly.ParseExact(summary.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var asOf = summary.ReportDate;
         if (detail.Page != page || detail.List == null || detail.List.Count > GenshinApiClient.DiaryPageSize ||
             detail.List.Any(entry => entry == null || entry.Num <= 0 ||
                 !DateTime.TryParseExact(entry.Time, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture,

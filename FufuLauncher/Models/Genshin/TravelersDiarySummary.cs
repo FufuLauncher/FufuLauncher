@@ -70,11 +70,17 @@ public abstract class TravelersDiaryData
 public sealed class TravelersDiarySummary : TravelersDiaryData
 {
     [JsonIgnore]
+    public DateOnly ReportDate => DateOnly.ParseExact(Date, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    [JsonIgnore]
+    public string PreviousDate => ReportDate.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    [JsonIgnore]
     public DateOnly Period => GetPeriod(DataMonth);
 
     public DateOnly GetPeriod(int month)
     {
-        var date = DateOnly.ParseExact(Date, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var date = ReportDate;
         return new DateOnly(month > date.Month ? date.Year - 1 : date.Year, month, 1);
     }
 

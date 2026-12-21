@@ -136,8 +136,8 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <TextBlock Text="{helpers:Loc Key=GenshinData_TodayEarnings}" Style="{StaticResource DiaryHeadingStyle}" />
-                            <TextBlock Grid.Column="1" Text="{helpers:Loc Key=GenshinData_Yesterday}" Style="{StaticResource DiaryHeadingStyle}" />
+                            <TextBlock Text="{Binding CurrentSummary.Date}" Style="{StaticResource DiaryHeadingStyle}" />
+                            <TextBlock Grid.Column="1" Text="{Binding CurrentSummary.PreviousDate}" Style="{StaticResource DiaryHeadingStyle}" />
                             <StackPanel Grid.Row="1" Spacing="2">
                                 <TextBlock Text="{helpers:Loc Key=GenshinData_Primogems}" Style="{StaticResource DiaryCaptionStyle}" />
                                 <TextBlock Text="{Binding CurrentSummary.DayData.CurrentPrimogems}" FontSize="20" FontWeight="SemiBold"

@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace FufuLauncher.Models.Genshin;
 
 public sealed record TravelersDiaryMonth(
@@ -15,7 +13,7 @@ public sealed record TravelersDiaryMonth(
 
         var period = Summary.Period;
         var days = Summary.DataMonth == Summary.Month
-            ? DateOnly.ParseExact(Summary.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture).Day
+            ? Summary.ReportDate.Day
             : DateTime.DaysInMonth(period.Year, period.Month);
         var primogems = Primogems.ToLookup(entry => entry.Timestamp.Day);
         var mora = Mora.ToLookup(entry => entry.Timestamp.Day);
