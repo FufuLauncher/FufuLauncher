@@ -2654,9 +2654,6 @@ Jetzt zur Microsoft-Website gehen und herunterladen?</value>
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>Daten aktualisiert am:</value>
   </data>
-  <data name="GenshinData_TodayEarnings" xml:space="preserve">
-    <value>Heutige Einnahmen</value>
-  </data>
   <data name="GenshinData_Primogems" xml:space="preserve">
     <value>Urgestein</value>
   </data>
@@ -2720,9 +2717,6 @@ Jetzt zur Microsoft-Website gehen und herunterladen?</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
     <value>Lokale Daten konnten nicht gespeichert werden. Überprüfe den Datenordner.</value>
-  </data>
-  <data name="GenshinData_Yesterday" xml:space="preserve">
-    <value>Gestrige Einnahmen</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Gesamt</value>

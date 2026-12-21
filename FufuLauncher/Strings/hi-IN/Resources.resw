@@ -2806,9 +2806,6 @@
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>डेटा अपडेट हुआ: </value>
   </data>
-  <data name="GenshinData_TodayEarnings" xml:space="preserve">
-    <value>आज की कमाई</value>
-  </data>
   <data name="GenshinData_Primogems" xml:space="preserve">
     <value>प्रिमोजेम</value>
   </data>
@@ -2872,9 +2869,6 @@
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
     <value>स्थानीय रिकॉर्ड सेव नहीं हो सके। डेटा फ़ोल्डर की जाँच करें।</value>
-  </data>
-  <data name="GenshinData_Yesterday" xml:space="preserve">
-    <value>कल की कमाई</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>कुल</value>

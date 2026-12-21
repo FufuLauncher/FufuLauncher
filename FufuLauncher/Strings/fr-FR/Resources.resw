@@ -2654,9 +2654,6 @@ Voulez-vous accéder au site officiel de Microsoft pour la télécharger et l'in
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>Données mises à jour le :</value>
   </data>
-  <data name="GenshinData_TodayEarnings" xml:space="preserve">
-    <value>Gains du jour</value>
-  </data>
   <data name="GenshinData_Primogems" xml:space="preserve">
     <value>Primo-gemmes</value>
   </data>
@@ -2720,9 +2717,6 @@ Voulez-vous accéder au site officiel de Microsoft pour la télécharger et l'in
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
     <value>Impossible d’enregistrer les données locales. Vérifiez le dossier de données.</value>
-  </data>
-  <data name="GenshinData_Yesterday" xml:space="preserve">
-    <value>Gains d’hier</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Total</value>

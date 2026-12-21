@@ -3111,9 +3111,6 @@
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>数据更新于: </value>
   </data>
-  <data name="GenshinData_TodayEarnings" xml:space="preserve">
-    <value>今日收益</value>
-  </data>
   <data name="GenshinData_Primogems" xml:space="preserve">
     <value>原石</value>
   </data>
@@ -3177,9 +3174,6 @@
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
     <value>无法保存本地记录，请检查数据目录。</value>
-  </data>
-  <data name="GenshinData_Yesterday" xml:space="preserve">
-    <value>昨日收益</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>共计</value>

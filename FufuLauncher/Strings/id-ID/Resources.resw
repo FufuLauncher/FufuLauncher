@@ -2654,9 +2654,6 @@ Buka situs web Microsoft untuk mengunduh dan menginstalnya?</value>
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>Data diperbarui: </value>
   </data>
-  <data name="GenshinData_TodayEarnings" xml:space="preserve">
-    <value>Pendapatan Hari Ini</value>
-  </data>
   <data name="GenshinData_Primogems" xml:space="preserve">
     <value>Primogem</value>
   </data>
@@ -2720,9 +2717,6 @@ Buka situs web Microsoft untuk mengunduh dan menginstalnya?</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
     <value>Gagal menyimpan catatan lokal. Periksa folder data.</value>
-  </data>
-  <data name="GenshinData_Yesterday" xml:space="preserve">
-    <value>Perolehan kemarin</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Total</value>

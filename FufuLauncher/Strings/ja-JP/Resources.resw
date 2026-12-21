@@ -2654,9 +2654,6 @@ MicrosoftのWebサイトからダウンロードしてインストールしま�
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>データ更新: </value>
   </data>
-  <data name="GenshinData_TodayEarnings" xml:space="preserve">
-    <value>本日の収入</value>
-  </data>
   <data name="GenshinData_Primogems" xml:space="preserve">
     <value>原石</value>
   </data>
@@ -2720,9 +2717,6 @@ MicrosoftのWebサイトからダウンロードしてインストールしま�
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
     <value>ローカル記録を保存できません。データフォルダーを確認してください。</value>
-  </data>
-  <data name="GenshinData_Yesterday" xml:space="preserve">
-    <value>昨日の収入</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>合計</value>

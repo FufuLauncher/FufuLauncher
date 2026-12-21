@@ -2270,9 +2270,6 @@ per recuperare i record dall'API</value>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
     <value>Impossibile salvare i dati locali. Controlla la cartella dei dati.</value>
   </data>
-  <data name="GenshinData_Yesterday" xml:space="preserve">
-    <value>Guadagni di ieri</value>
-  </data>
   <data name="GenshinData_Mora" xml:space="preserve">
     <value>Mora</value>
   </data>
@@ -2287,9 +2284,6 @@ per recuperare i record dall'API</value>
   </data>
   <data name="GenshinData_Title" xml:space="preserve">
     <value>Diario del viaggiatore - Rapporto Finanziario di Teyvat</value>
-  </data>
-  <data name="GenshinData_TodayEarnings" xml:space="preserve">
-    <value>Guadagni di Oggi</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Totale</value>

@@ -2654,9 +2654,6 @@ Ir para o site da Microsoft para baixar e instalar?</value>
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>Dados atualizados: </value>
   </data>
-  <data name="GenshinData_TodayEarnings" xml:space="preserve">
-    <value>Ganhos de hoje</value>
-  </data>
   <data name="GenshinData_Primogems" xml:space="preserve">
     <value>Gemas Essenciais</value>
   </data>
@@ -2720,9 +2717,6 @@ Ir para o site da Microsoft para baixar e instalar?</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
     <value>Não foi possível salvar os registros locais. Verifique a pasta de dados.</value>
-  </data>
-  <data name="GenshinData_Yesterday" xml:space="preserve">
-    <value>Ganhos de ontem</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Total</value>

@@ -2654,9 +2654,6 @@
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>Данные обновлены: </value>
   </data>
-  <data name="GenshinData_TodayEarnings" xml:space="preserve">
-    <value>Сегодняшний доход</value>
-  </data>
   <data name="GenshinData_Primogems" xml:space="preserve">
     <value>Камни Истока</value>
   </data>
@@ -2720,9 +2717,6 @@
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
     <value>Не удалось сохранить локальные записи. Проверьте папку данных.</value>
-  </data>
-  <data name="GenshinData_Yesterday" xml:space="preserve">
-    <value>Вчерашний доход</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Всего</value>

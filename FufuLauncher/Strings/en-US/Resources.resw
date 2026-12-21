@@ -2953,9 +2953,6 @@ Go to the Microsoft website to download and install it?</value>
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>Data updated: </value>
   </data>
-  <data name="GenshinData_TodayEarnings" xml:space="preserve">
-    <value>Today's Earnings</value>
-  </data>
   <data name="GenshinData_Primogems" xml:space="preserve">
     <value>Primogems</value>
   </data>
@@ -3019,9 +3016,6 @@ Go to the Microsoft website to download and install it?</value>
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
     <value>Couldn't save local records. Check the data folder.</value>
-  </data>
-  <data name="GenshinData_Yesterday" xml:space="preserve">
-    <value>Yesterday's earnings</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Total</value>

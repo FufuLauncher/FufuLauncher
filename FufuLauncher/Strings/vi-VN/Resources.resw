@@ -2953,9 +2953,6 @@ Bạn phải khởi động lại trò chơi để áp dụng thay đổi!</valu
   <data name="GenshinData_DataUpdated" xml:space="preserve">
     <value>Cập nhật dữ liệu: </value>
   </data>
-  <data name="GenshinData_TodayEarnings" xml:space="preserve">
-    <value>Thu nhập hôm nay</value>
-  </data>
   <data name="GenshinData_Primogems" xml:space="preserve">
     <value>Nguyên Thạch</value>
   </data>
@@ -3019,9 +3016,6 @@ Bạn phải khởi động lại trò chơi để áp dụng thay đổi!</valu
   </data>
   <data name="GenshinData_StorageFailed" xml:space="preserve">
     <value>Không thể lưu dữ liệu cục bộ. Hãy kiểm tra thư mục dữ liệu.</value>
-  </data>
-  <data name="GenshinData_Yesterday" xml:space="preserve">
-    <value>Thu nhập hôm qua</value>
   </data>
   <data name="GenshinData_Total" xml:space="preserve">
     <value>Tổng cộng</value>
