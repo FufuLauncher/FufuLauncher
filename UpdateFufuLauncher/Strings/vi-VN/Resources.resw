@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="AppUnsupportedWindowsMessage" xml:space="preserve">
+    <value>Trình cập nhật này yêu cầu Windows 10 phiên bản 1909 trở lên.</value>
+  </data>
+  <data name="AppUnsupportedWindowsTitle" xml:space="preserve">
+    <value>Phiên bản Windows không được hỗ trợ</value>
+  </data>
+  <data name="WindowTitle" xml:space="preserve">
+    <value>Cập nhật FufuLauncher</value>
+  </data>
+  <data name="WindowHeader" xml:space="preserve">
+    <value>Cập nhật FufuLauncher</value>
+  </data>
+  <data name="WindowTitleTestMode" xml:space="preserve">
+    <value>Cập nhật FufuLauncher (Chế độ thử nghiệm)</value>
+  </data>
+  <data name="SubtitlePreparing" xml:space="preserve">
+    <value>Vui lòng chờ...</value>
+  </data>
+  <data name="PreparingNodeCheck" xml:space="preserve">
+    <value>Đang chuẩn bị kiểm tra máy chủ...</value>
+  </data>
+  <data name="NoUpdateMessage" xml:space="preserve">
+    <value>Bạn đang dùng phiên bản mới nhất. Không cần cập nhật.</value>
+  </data>
+  <data name="RollbackToStable" xml:space="preserve">
+    <value>Quay về bản ổn định</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Đóng</value>
+  </data>
+  <data name="MirrorListHeader" xml:space="preserve">
+    <value>Máy chủ gương khả dụng (sắp xếp theo độ trễ):</value>
+  </data>
+  <data name="DirectOfficialSource" xml:space="preserve">
+    <value>Tải trực tiếp từ nguồn chính thức</value>
+  </data>
+  <data name="DownloadSelectedNode" xml:space="preserve">
+    <value>Tải từ máy chủ đã chọn</value>
+  </data>
+  <data name="DownloadStarting" xml:space="preserve">
+    <value>Đang tải bản cập nhật...</value>
+  </data>
+  <data name="DownloadProgressInitial" xml:space="preserve">
+    <value>0.00 MB / 0.00 MB (0.0%) • 0.00 MB/s</value>
+  </data>
+  <data name="DownloadProgressDetail" xml:space="preserve">
+    <value>{0:F2} MB / {1:F2} MB ({2:F1}%) • {3:F2} MB/s</value>
+  </data>
+  <data name="CancelDownload" xml:space="preserve">
+    <value>Hủy tải xuống</value>
+  </data>
+  <data name="RequestingUpdateConfig" xml:space="preserve">
+    <value>Đang tải cấu hình cập nhật...</value>
+  </data>
+  <data name="RequestingFallbackUpdateConfig" xml:space="preserve">
+    <value>Đang lấy cấu hình cập nhật từ máy chủ dự phòng...</value>
+  </data>
+  <data name="UpdateInitFailedTitle" xml:space="preserve">
+    <value>Không thể kiểm tra cập nhật</value>
+  </data>
+  <data name="UpdateInitFailed" xml:space="preserve">
+    <value>Hãy kiểm tra kết nối mạng hoặc tải bản cập nhật thủ công.</value>
+  </data>
+  <data name="DownloadLink" xml:space="preserve">
+    <value>Liên kết tải xuống</value>
+  </data>
+  <data name="DownloadPassword" xml:space="preserve">
+    <value>Mã truy cập</value>
+  </data>
+  <data name="ErrorDetails" xml:space="preserve">
+    <value>Chi tiết lỗi</value>
+  </data>
+  <data name="CopyDownloadLink" xml:space="preserve">
+    <value>Sao chép liên kết</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>Lỗi</value>
+  </data>
+  <data name="InvalidVersionMessage" xml:space="preserve">
+    <value>Không thể nhận diện số phiên bản. Vui lòng tải lại từ trang chủ chính thức.
+Trình cập nhật không thể tiếp tục.</value>
+  </data>
+  <data name="InvalidVersionTitle" xml:space="preserve">
+    <value>Phiên bản không hợp lệ</value>
+  </data>
+  <data name="TestModeContinuing" xml:space="preserve">
+    <value>Chế độ thử nghiệm: đã ở bản mới nhất nhưng vẫn tiếp tục...</value>
+  </data>
+  <data name="DetectingPriorityNode" xml:space="preserve">
+    <value>Đang kiểm tra máy chủ ưu tiên...</value>
+  </data>
+  <data name="DetectingR2" xml:space="preserve">
+    <value>Đang kiểm tra Cloudflare R2...</value>
+  </data>
+  <data name="R2Available" xml:space="preserve">
+    <value>Cloudflare R2 khả dụng</value>
+  </data>
+  <data name="SelectDownloadRoute" xml:space="preserve">
+    <value>Chọn tuyến tải xuống</value>
+  </data>
+  <data name="DirectGitHubDownload" xml:space="preserve">
+    <value>Đang tải trực tiếp từ GitHub...</value>
+  </data>
+  <data name="DownloadingFromGitHub" xml:space="preserve">
+    <value>Đang tải bản cập nhật từ GitHub...</value>
+  </data>
+  <data name="DownloadingFromR2" xml:space="preserve">
+    <value>Đang tải bản cập nhật từ Cloudflare R2...</value>
+  </data>
+  <data name="DownloadingFromNode" xml:space="preserve">
+    <value>Đang tải bản cập nhật từ máy chủ ưu tiên...</value>
+  </data>
+  <data name="DownloadingFromMirror" xml:space="preserve">
+    <value>Đang tải bản cập nhật từ {0}...</value>
+  </data>
+  <data name="MirrorChecking" xml:space="preserve">
+    <value>Đang kiểm tra kết nối các máy chủ gương...</value>
+  </data>
+  <data name="AllMirrorsFailed" xml:space="preserve">
+    <value>Không có máy chủ gương nào đạt yêu cầu</value>
+  </data>
+  <data name="AllMirrorsFailedMessage" xml:space="preserve">
+    <value>Không có máy chủ gương nào vượt qua kiểm tra toàn vẹn hoặc mạng đã hết thời gian chờ.
+
+Hãy thử mạng khác hoặc dùng nguồn tải trực tiếp chính thức.</value>
+  </data>
+  <data name="NetworkPoorTitle" xml:space="preserve">
+    <value>Mạng yếu</value>
+  </data>
+  <data name="MirrorRouteFetchFailed" xml:space="preserve">
+    <value>Không thể lấy tuyến tải xuống. Hãy đóng trình cập nhật và thử lại.
+Lỗi: {0}</value>
+  </data>
+  <data name="CheckComplete" xml:space="preserve">
+    <value>Kiểm tra hoàn tất</value>
+  </data>
+  <data name="PreparingRollback" xml:space="preserve">
+    <value>Đang chuẩn bị quay về phiên bản ổn định...</value>
+  </data>
+  <data name="RollbackConfirm" xml:space="preserve">
+    <value>Quay về phiên bản ổn định{0}?
+
+Thao tác này sẽ tải và cài đặt bản ổn định mới nhất, thay thế bản thử nghiệm hiện tại.</value>
+  </data>
+  <data name="DirectGitHubDownloadStable" xml:space="preserve">
+    <value>Đang tải bản ổn định trực tiếp từ GitHub...</value>
+  </data>
+  <data name="RollbackFailed" xml:space="preserve">
+    <value>Quay về bản ổn định thất bại. Hãy kiểm tra mạng.
+Lỗi: {0}</value>
+  </data>
+  <data name="NoPreviewAvailable" xml:space="preserve">
+    <value>Máy chủ chưa phát hành bản cập nhật thử nghiệm nào.</value>
+  </data>
+  <data name="InvalidPreviewVersion" xml:space="preserve">
+    <value>Cấu hình cập nhật chứa phiên bản thử nghiệm không hợp lệ.</value>
+  </data>
+  <data name="InvalidUpdateConfigJson" xml:space="preserve">
+    <value>Cấu hình cập nhật chứa dữ liệu JSON không hợp lệ.</value>
+  </data>
+  <data name="InvalidOfficialVersion" xml:space="preserve">
+    <value>Cấu hình cập nhật thiếu phiên bản ổn định hợp lệ.</value>
+  </data>
+  <data name="PreviewNotNewerMessage" xml:space="preserve">
+    <value>Phiên bản thử nghiệm không mới hơn bản ổn định mới nhất nên không cho phép cập nhật thử nghiệm.</value>
+  </data>
+  <data name="FetchingGitHubTags" xml:space="preserve">
+    <value>Đang lấy danh sách thẻ GitHub...</value>
+  </data>
+  <data name="PreviewPackageNotFound" xml:space="preserve">
+    <value>Không tìm thấy gói thử nghiệm trên GitHub (tag: {0}).
+
+Quá trình cập nhật đã dừng. Vui lòng thử lại sau.</value>
+  </data>
+  <data name="PreviewPackageNotFoundTitle" xml:space="preserve">
+    <value>Không tìm thấy gói thử nghiệm</value>
+  </data>
+  <data name="FetchingPreviewRelease" xml:space="preserve">
+    <value>Đang lấy thông tin bản phát hành thử nghiệm...</value>
+  </data>
+  <data name="PreviewReleaseAssetMissing" xml:space="preserve">
+    <value>Bản phát hành thử nghiệm không chứa tệp tải xuống.</value>
+  </data>
+  <data name="SelectDownloadRouteRollback" xml:space="preserve">
+    <value>Chọn tuyến tải xuống (quay về bản ổn định)</value>
+  </data>
+  <data name="SelectDownloadRoutePreview" xml:space="preserve">
+    <value>Chọn tuyến tải xuống (bản thử nghiệm)</value>
+  </data>
+  <data name="DirectGitHubDownloadPreview" xml:space="preserve">
+    <value>Đang tải bản thử nghiệm trực tiếp từ GitHub...</value>
+  </data>
+  <data name="NodeAndR2Unavailable" xml:space="preserve">
+    <value>Máy chủ ưu tiên và Cloudflare R2 đều không khả dụng. Bạn có thể tải trực tiếp từ GitHub.</value>
+  </data>
+  <data name="FetchingUpdate" xml:space="preserve">
+    <value>Đang tải thông tin cập nhật...</value>
+  </data>
+  <data name="VerifyingIntegrity" xml:space="preserve">
+    <value>Đang kiểm tra toàn vẹn tệp...</value>
+  </data>
+  <data name="VerifyingSignature" xml:space="preserve">
+    <value>Đang xác minh chữ ký số...</value>
+  </data>
+  <data name="StartingInstaller" xml:space="preserve">
+    <value>Đang khởi chạy trình cài đặt...</value>
+  </data>
+  <data name="CancellingDownload" xml:space="preserve">
+    <value>Đang hủy tải xuống...</value>
+  </data>
+  <data name="DownloadPaused" xml:space="preserve">
+    <value>Đã tạm dừng tải xuống</value>
+  </data>
+  <data name="StuckDownloadMessage" xml:space="preserve">
+    <value>Quá trình tải xuống không có tiến triển hoặc mạng quá chậm. Bạn có muốn hủy và thử máy chủ gương khác không?
+
+Hủy tải xuống ngay?</value>
+  </data>
+  <data name="StuckDownloadTitle" xml:space="preserve">
+    <value>Tải xuống chậm</value>
+  </data>
+  <data name="SelectNodeFirstMessage" xml:space="preserve">
+    <value>Vui lòng chọn một máy chủ gương khả dụng trước.</value>
+  </data>
+  <data name="SelectNodeFirstTitle" xml:space="preserve">
+    <value>Thông báo</value>
+  </data>
+  <data name="DownloadCancelledR2" xml:space="preserve">
+    <value>Đã hủy tải từ Cloudflare R2. Bạn có thể tải trực tiếp từ GitHub.</value>
+  </data>
+  <data name="R2DownloadFailed" xml:space="preserve">
+    <value>Tải từ Cloudflare R2 thất bại. Bạn có thể chuyển sang tuyến GitHub.
+
+Lỗi: {0}</value>
+  </data>
+  <data name="R2DownloadFailedFallback" xml:space="preserve">
+    <value>Tải từ Cloudflare R2 thất bại. Bạn có thể tải trực tiếp từ GitHub.</value>
+  </data>
+  <data name="NodeDownloadFailed" xml:space="preserve">
+    <value>Tải từ máy chủ ưu tiên thất bại. Đang thử Cloudflare R2 rồi đến GitHub...
+
+Lỗi: {0}</value>
+  </data>
+  <data name="DownloadError" xml:space="preserve">
+    <value>Lỗi: {0}
+
+Hãy chọn máy chủ gương khác để tiếp tục, hoặc tải từ:
+{1}
+Mật khẩu: {2}</value>
+  </data>
+  <data name="DownloadFailedTitle" xml:space="preserve">
+    <value>Tải xuống thất bại</value>
+  </data>
+  <data name="HashFailureR2" xml:space="preserve">
+    <value>Tệp tải về không vượt qua kiểm tra SHA-256 và có thể đã bị hỏng hoặc bị chỉnh sửa khi truyền tải.
+
+Tệp đã được tự động xóa. Bạn có thể chuyển sang tuyến GitHub.</value>
+  </data>
+  <data name="HashFailureNode" xml:space="preserve">
+    <value>Tệp tải về không vượt qua kiểm tra SHA-256 và có thể đã bị hỏng hoặc bị chỉnh sửa khi truyền tải.
+
+Tệp đã được tự động xóa. Đang thử Cloudflare R2 rồi đến GitHub...</value>
+  </data>
+  <data name="HashFailureOther" xml:space="preserve">
+    <value>Tệp tải về không vượt qua kiểm tra SHA-256 và có thể đã bị hỏng hoặc bị chỉnh sửa khi truyền tải.
+
+Tệp đã được tự động xóa. Hãy chọn máy chủ gương khác và thử lại.</value>
+  </data>
+  <data name="HashFailureTitle" xml:space="preserve">
+    <value>Kiểm tra toàn vẹn tệp thất bại</value>
+  </data>
+  <data name="R2HashFallback" xml:space="preserve">
+    <value>Kiểm tra tệp từ Cloudflare R2 thất bại. Bạn có thể tải trực tiếp từ GitHub.</value>
+  </data>
+  <data name="SignatureFailureR2" xml:space="preserve">
+    <value>Tệp tải về không vượt qua xác minh chữ ký số và có thể đã bị hỏng hoặc bị chỉnh sửa.
+
+Để đảm bảo an toàn, quá trình cài đặt đã dừng và tệp đã bị tự động xóa. Bạn có thể chuyển sang tuyến GitHub.</value>
+  </data>
+  <data name="SignatureFailureNode" xml:space="preserve">
+    <value>Tệp tải về không vượt qua xác minh chữ ký số và có thể đã bị hỏng hoặc bị chỉnh sửa.
+
+Để đảm bảo an toàn, quá trình cài đặt đã dừng và tệp đã bị tự động xóa. Đang thử Cloudflare R2 rồi đến GitHub...</value>
+  </data>
+  <data name="SignatureFailureOther" xml:space="preserve">
+    <value>Tệp tải về không vượt qua xác minh chữ ký số và có thể đã bị hỏng hoặc bị chỉnh sửa.
+
+Để đảm bảo an toàn, quá trình cài đặt đã dừng và tệp đã bị tự động xóa. Hãy chọn máy chủ gương khác và thử lại.</value>
+  </data>
+  <data name="SignatureFailureTitle" xml:space="preserve">
+    <value>Xác minh chữ ký số thất bại</value>
+  </data>
+  <data name="R2SignatureFallback" xml:space="preserve">
+    <value>Xác minh chữ ký tệp từ Cloudflare R2 thất bại. Bạn có thể tải trực tiếp từ GitHub.</value>
+  </data>
+  <data name="MirrorTestProgress" xml:space="preserve">
+    <value>Đang kiểm tra...
+{0} / {1}</value>
+  </data>
+  <data name="MirrorStatusDesc" xml:space="preserve">
+    <value>{0} ms | {1}</value>
+  </data>
+  <data name="MirrorSpeedExcellent" xml:space="preserve">
+    <value>Rất tốt</value>
+  </data>
+  <data name="MirrorSpeedNormal" xml:space="preserve">
+    <value>Bình thường</value>
+  </data>
+  <data name="LanguageShortChinese" xml:space="preserve">
+    <value>中</value>
+  </data>
+  <data name="LanguageShortEnglish" xml:space="preserve">
+    <value>EN</value>
+  </data>
+  <data name="LanguageShortVietnamese" xml:space="preserve">
+    <value>VI</value>
+  </data>
+  <data name="SwitchToEnglish" xml:space="preserve">
+    <value>Chuyển sang tiếng Anh</value>
+  </data>
+  <data name="SwitchToChinese" xml:space="preserve">
+    <value>Chuyển sang tiếng Trung</value>
+  </data>
+  <data name="SwitchToVietnamese" xml:space="preserve">
+    <value>Chuyển sang tiếng Việt</value>
+  </data>
+</root>

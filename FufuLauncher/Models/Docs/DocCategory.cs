@@ -4,17 +4,20 @@ Licensed under the MIT License.
 */
 
 using System.Text.Json.Serialization;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace FufuLauncher.Models;
 
-public class DocCategory
+public class DocCategory : ObservableObject
 {
+    private string _categoryName = string.Empty;
+
     [JsonPropertyName("category")]
     public string CategoryName
     {
-        get;
-        set;
-    } = string.Empty;
+        get => _categoryName;
+        set => SetProperty(ref _categoryName, value);
+    }
 
     [JsonPropertyName("items")]
     public List<DocItem> Items

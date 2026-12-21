@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using FufuLauncher.Helpers;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
@@ -282,7 +283,7 @@ public sealed record CommunityReply(
 
         return new(r.Text("reply_id"), r.Text("floor_id"),
                 CommunityUser.IsValidId(u.Text("uid")) ? u.Text("uid") : r.Text("uid"), u.Text("nickname"),
-                $"{dateText}{(full.Flag("is_lz") ? "  · 楼主" : "")}",
+                $"{dateText}{(full.Flag("is_lz") ? "Community_OpBadge".GetLocalized() : "")}",
                 content, full.Get("images").Items().Select(i => i.Text("url")).Where(i => i.Length > 0).ToArray(),
                 full.Get("sub_replies").Items().Select(Parse).ToArray(), (int)full.Number("sub_reply_count"),
                 full.Get("stat").Number("like_num"), full.Get("self_operation").Number("attitude") == 1)

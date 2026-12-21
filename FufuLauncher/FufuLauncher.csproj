@@ -112,6 +112,10 @@
         <Content Include="Strings\pt-BR\Resources.resw"/>
         <Content Include="Strings\es-MX\Resources.resw"/>
         <Content Include="Strings\hi-IN\Resources.resw"/>
+        <Content Include="Strings\vi-VN\Resources.resw"/>
+        <Content Include="Assets\Localization\**\*">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
         <Content Remove="Plugins\Avatar\**"/>
     </ItemGroup>
 

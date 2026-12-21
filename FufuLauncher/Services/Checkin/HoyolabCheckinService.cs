@@ -84,10 +84,10 @@ public class HoyolabCheckinService
             ["Origin"] = ApiEndpoints.ActHoyolabBase,
             ["x-rpc-app_version"] = "2.54.0",
             ["x-rpc-client_type"] = "5",
-            ["x-rpc-language"] = "zh-cn",
+            ["x-rpc-language"] = HoyolabLanguageHelper.GetLanguageCode(),
             ["Referer"] = ApiEndpoints.ActHoyolabBase + "/",
             ["Accept-Encoding"] = "gzip, deflate",
-            ["Accept-Language"] = "zh-CN,en-US;q=0.8",
+            ["Accept-Language"] = HoyolabLanguageHelper.GetAcceptLanguage(),
             ["Cookie"] = cookie,
             ["x-rpc-device_id"] = deviceId,
             ["x-rpc-game_biz"] = GameBiz,
@@ -169,7 +169,7 @@ public class HoyolabCheckinService
         {
             try
             {
-                var query = $"act_id={ActId}&lang=zh-cn";
+                var query = $"act_id={ActId}&lang={HoyolabLanguageHelper.GetLanguageCode()}";
                 var url = $"{BaseApi}{ApiEndpoints.OverseaSignHomePath}?{query}";
                 using var req = new HttpRequestMessage(HttpMethod.Get, url);
                 AddHeaders(req);
@@ -193,7 +193,7 @@ public class HoyolabCheckinService
     {
         try
         {
-            var query = $"act_id={ActId}&lang=zh-cn";
+            var query = $"act_id={ActId}&lang={HoyolabLanguageHelper.GetLanguageCode()}";
             var url = $"{BaseApi}{ApiEndpoints.OverseaSignHomePath}?{query}";
             using var req = new HttpRequestMessage(HttpMethod.Get, url);
             AddHeaders(req);
@@ -225,7 +225,7 @@ public class HoyolabCheckinService
     {
         try
         {
-            var query = $"act_id={ActId}&lang=zh-cn&region={region}&uid={uid}";
+            var query = $"act_id={ActId}&lang={HoyolabLanguageHelper.GetLanguageCode()}&region={region}&uid={uid}";
             var url = $"{BaseApi}{ApiEndpoints.OverseaSignResignInfoPath}?{query}";
             using var req = new HttpRequestMessage(HttpMethod.Get, url);
             AddHeaders(req);
@@ -252,7 +252,7 @@ public class HoyolabCheckinService
             var jsonBody = JsonSerializer.Serialize(body);
 
             using var req = new HttpRequestMessage(HttpMethod.Post,
-                $"{BaseApi}{ApiEndpoints.OverseaSignResignPath}?lang=zh-cn");
+                $"{BaseApi}/event/sol/resign?lang={HoyolabLanguageHelper.GetLanguageCode()}");
             foreach (var h in _headers)
                 AddHeader(req, h.Key, h.Value);
             req.Content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
@@ -288,7 +288,7 @@ public class HoyolabCheckinService
         _lastInfoRetCode = 0;
         try
         {
-            var query = $"act_id={ActId}&lang=zh-cn&region={region}&uid={uid}";
+            var query = $"act_id={ActId}&lang={HoyolabLanguageHelper.GetLanguageCode()}&region={region}&uid={uid}";
             var url = $"{BaseApi}{ApiEndpoints.OverseaSignInfoPath}?{query}";
             using var req = new HttpRequestMessage(HttpMethod.Get, url);
             AddHeaders(req);

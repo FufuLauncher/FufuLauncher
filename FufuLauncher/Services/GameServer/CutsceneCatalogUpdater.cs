@@ -414,7 +414,10 @@ internal static partial class CutsceneCatalogUpdater
                 chapter["scenes"]![key] = scene.CuratedTitles ?? GetLocalizedTitles(maps, (map, locale) =>
                     GetTitle(map, scene.TitleHash) is { } title ? title :
                         (GetTitle(map, scene.MainTitleHash)
-                         ?? (scene.Quest is not null ? chapter["titles"]?[locale]?.GetValue<string>() : null)
+                         ?? (scene.Quest is not null
+                             ? (chapter["titles"]?[locale]?.GetValue<string>()
+                                ?? (locale == "vi-VN" ? chapter["titles"]?["en-US"]?.GetValue<string>() : null))
+                             : null)
                          ?? key) + suffix);
             }
 
@@ -620,7 +623,8 @@ internal static partial class CutsceneCatalogUpdater
     {
         ["zh-CN"] = getTitle(maps[0], "zh-CN"),
         ["zh-TW"] = getTitle(maps[1], "zh-TW"),
-        ["en-US"] = getTitle(maps[2], "en-US")
+        ["en-US"] = getTitle(maps[2], "en-US"),
+        ["vi-VN"] = getTitle(maps[2], "vi-VN")
     };
 
     private static CutsceneCategory InferCategory(QuestInfo quest, ChapterMeta? chapter)
@@ -1054,48 +1058,57 @@ internal static partial class CutsceneCatalogUpdater
         {
             ("Cutscene_Reunion", "zh-TW") => "星之歸還",
             ("Cutscene_Reunion", "en-US") => "Stellar Reunion",
+            ("Cutscene_Reunion", "vi-VN") => "Ngôi Sao Trở Về",
             ("Cutscene_Reunion", _) => "星之归还",
             ("Cutscene_Region_Mondstadt", "zh-TW") => "序章 · 蒙德",
             ("Cutscene_Region_Mondstadt", "en-US") => "Mondstadt",
+            ("Cutscene_Region_Mondstadt", "vi-VN") => "Mở Đầu · Mondstadt",
             ("Cutscene_Region_Mondstadt", _) => "序章 · 蒙德",
-            ("Cutscene_Region_Liyue", "en-US") => "Liyue",
+            ("Cutscene_Region_Liyue", "en-US" or "vi-VN") => "Liyue",
             ("Cutscene_Region_Liyue", _) => "璃月",
             ("Cutscene_Region_Inazuma", "zh-TW") => "稻妻",
-            ("Cutscene_Region_Inazuma", "en-US") => "Inazuma",
+            ("Cutscene_Region_Inazuma", "en-US" or "vi-VN") => "Inazuma",
             ("Cutscene_Region_Inazuma", _) => "稻妻",
             ("Cutscene_Region_Sumeru", "zh-TW") => "須彌",
-            ("Cutscene_Region_Sumeru", "en-US") => "Sumeru",
+            ("Cutscene_Region_Sumeru", "en-US" or "vi-VN") => "Sumeru",
             ("Cutscene_Region_Sumeru", _) => "须弥",
             ("Cutscene_Region_Fontaine", "zh-TW") => "楓丹",
-            ("Cutscene_Region_Fontaine", "en-US") => "Fontaine",
+            ("Cutscene_Region_Fontaine", "en-US" or "vi-VN") => "Fontaine",
             ("Cutscene_Region_Fontaine", _) => "枫丹",
             ("Cutscene_Region_Natlan", "zh-TW") => "納塔",
-            ("Cutscene_Region_Natlan", "en-US") => "Natlan",
+            ("Cutscene_Region_Natlan", "en-US" or "vi-VN") => "Natlan",
             ("Cutscene_Region_Natlan", _) => "纳塔",
             ("Cutscene_Region_NodKrai", "zh-TW") => "挪德卡萊",
-            ("Cutscene_Region_NodKrai", "en-US") => "Nod-Krai",
+            ("Cutscene_Region_NodKrai", "en-US" or "vi-VN") => "Nod-Krai",
             ("Cutscene_Region_NodKrai", _) => "挪德卡莱",
-            ("Cutscene_Region_Snezhnaya", "en-US") => "Snezhnaya",
+            ("Cutscene_Region_Snezhnaya", "en-US" or "vi-VN") => "Snezhnaya",
             ("Cutscene_Region_Snezhnaya", _) => "至冬",
             ("Cutscene_Category_Archon", "zh-TW") => "魔神任務",
             ("Cutscene_Category_Archon", "en-US") => "Archon Quests",
+            ("Cutscene_Category_Archon", "vi-VN") => "Nhiệm Vụ Ma Thần",
             ("Cutscene_Category_Archon", _) => "魔神任务",
             ("Cutscene_Category_Hangout", "zh-TW") => "邀約事件",
             ("Cutscene_Category_Hangout", "en-US") => "Hangout Events",
+            ("Cutscene_Category_Hangout", "vi-VN") => "Sự Kiện Đồng Hành",
             ("Cutscene_Category_Hangout", _) => "邀约事件",
             ("Cutscene_Category_Story", "zh-TW") => "傳說任務",
             ("Cutscene_Category_Story", "en-US") => "Story Quests",
+            ("Cutscene_Category_Story", "vi-VN") => "Nhiệm Vụ Truyền Thuyết",
             ("Cutscene_Category_Story", _) => "传说任务",
             ("Cutscene_Category_Event", "zh-TW") => "活動任務",
             ("Cutscene_Category_Event", "en-US") => "Event Quests",
+            ("Cutscene_Category_Event", "vi-VN") => "Nhiệm Vụ Sự Kiện",
             ("Cutscene_Category_Event", _) => "活动任务",
             ("Cutscene_Category_Tribal", "zh-TW") => "部族紀聞",
             ("Cutscene_Category_Tribal", "en-US") => "Tribal Chronicles",
+            ("Cutscene_Category_Tribal", "vi-VN") => "Sử Ký Bộ Tộc",
             ("Cutscene_Category_Tribal", _) => "部族纪闻",
             ("Cutscene_Category_World", "zh-TW") => "世界任務",
             ("Cutscene_Category_World", "en-US") => "World Quests",
+            ("Cutscene_Category_World", "vi-VN") => "Nhiệm Vụ Thế Giới",
             ("Cutscene_Category_World", _) => "世界任务",
             (_, "en-US") => "Other",
+            (_, "vi-VN") => "Khác",
             _ => "其他"
         };
 

@@ -197,6 +197,11 @@ namespace FufuLauncher.ViewModels
                     FlagImagePath = FlagPath("india"), NativeName = "हिन्दी", CountryName = "India",
                     LanguageCode = "hi-IN", LanguageEnum = AppLanguage.hi, CultureCode = "hi-IN"
                 },
+                new()
+                {
+                    FlagImagePath = FlagPath("vietnam"), NativeName = "Tiếng Việt", CountryName = "Vietnam",
+                    LanguageCode = "vi-VN", LanguageEnum = AppLanguage.vi, CultureCode = "vi-VN"
+                },
             };
 
             foreach (var opt in options)

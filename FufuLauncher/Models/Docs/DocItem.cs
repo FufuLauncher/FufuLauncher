@@ -4,17 +4,21 @@ Licensed under the MIT License.
 */
 
 using System.Text.Json.Serialization;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace FufuLauncher.Models;
 
-public class DocItem
+public class DocItem : ObservableObject
 {
+    private string _title = string.Empty;
+    private string _category = string.Empty;
+
     [JsonPropertyName("title")]
     public string Title
     {
-        get;
-        set;
-    } = string.Empty;
+        get => _title;
+        set => SetProperty(ref _title, value);
+    }
 
     [JsonPropertyName("file")]
     public string File
@@ -33,7 +37,7 @@ public class DocItem
     [JsonIgnore]
     public string Category
     {
-        get;
-        set;
-    } = string.Empty;
+        get => _category;
+        set => SetProperty(ref _category, value);
+    }
 }

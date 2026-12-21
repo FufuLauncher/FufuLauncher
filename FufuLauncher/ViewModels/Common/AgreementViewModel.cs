@@ -20,6 +20,8 @@ namespace FufuLauncher.ViewModels
     public partial class AgreementViewModel : ObservableObject
     {
         private readonly ILocalSettingsService _localSettingsService;
+        private CancellationTokenSource? _agreementTranslationCts;
+        private bool _hasUserReadAgreement;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(AgreementVisibility))]
@@ -130,10 +132,22 @@ namespace FufuLauncher.ViewModels
             }
         }
 
+        public void MarkAgreementReadAutomatically()
+        {
+            HasReadAgreement = true;
+        }
+
+        public void MarkAgreementReadByUser()
+        {
+            _hasUserReadAgreement = true;
+            HasReadAgreement = true;
+        }
+
         public async Task InitializeAgreementTextAsync()
         {
             if (!string.IsNullOrEmpty(AgreementText)) return;
 
+            _hasUserReadAgreement = false;
             var wasLoadFailed = HasAgreementLoadFailed;
 
             IsAgreementLoading = true;
@@ -152,6 +166,15 @@ namespace FufuLauncher.ViewModels
                     }
 
                     AgreementText = remoteText;
+
+                    var culture = ResourceExtensions.CurrentCulture;
+                    if (!IsSimplifiedChinese &&
+                        !string.IsNullOrWhiteSpace(culture) &&
+                        culture.StartsWith("vi", StringComparison.OrdinalIgnoreCase) &&
+                        TranslationService.TryGetTargetLanguage(culture, out var targetLang))
+                    {
+                        _ = TranslateAgreementInBackgroundAsync(remoteText, targetLang);
+                    }
                 }
                 else
                 {
@@ -166,6 +189,39 @@ namespace FufuLauncher.ViewModels
             finally
             {
                 IsAgreementLoading = false;
+            }
+        }
+
+        private async Task TranslateAgreementInBackgroundAsync(string remoteText, string targetLang)
+        {
+            _agreementTranslationCts?.Cancel();
+            using var translationCts = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+            _agreementTranslationCts = translationCts;
+
+            try
+            {
+                var (translated, allSucceeded) = await TranslationService.Instance.TryTranslateParagraphAsync(
+                    remoteText, $"en|{targetLang}", translationCts.Token);
+                if (!translationCts.IsCancellationRequested &&
+                    allSucceeded &&
+                    !string.IsNullOrWhiteSpace(translated) &&
+                    !_hasUserReadAgreement &&
+                    !IsAgreementChecked &&
+                    string.Equals(AgreementText, remoteText, StringComparison.Ordinal))
+                {
+                    AgreementText = translated;
+                }
+            }
+            catch
+            {
+                // Keep already-displayed remoteText on cancellation or translation failure.
+            }
+            finally
+            {
+                if (ReferenceEquals(_agreementTranslationCts, translationCts))
+                {
+                    _agreementTranslationCts = null;
+                }
             }
         }
 

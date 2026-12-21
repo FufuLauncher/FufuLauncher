@@ -36,6 +36,8 @@ public partial class HelpViewModel : ObservableObject
         get;
     } = new();
 
+    public event Action? SidebarTitlesUpdated;
+
     public ObservableCollection<DocSearchHit> SearchHits
     {
         get;
@@ -197,6 +199,10 @@ public partial class HelpViewModel : ObservableObject
             }
 
             _ = Task.Run(PreloadAllDocumentsAsync);
+            if (NeedsTranslation())
+            {
+                _ = TranslateSidebarTitlesAsync();
+            }
         }
         catch (Exception ex)
         {
@@ -206,6 +212,47 @@ public partial class HelpViewModel : ObservableObject
         finally
         {
             IsLoading = false;
+        }
+    }
+
+    private async Task TranslateSidebarTitlesAsync()
+    {
+        var culture = ResourceExtensions.CurrentCulture;
+        if (string.IsNullOrEmpty(culture) || !TranslationService.IsSupportedTargetCulture(culture))
+            return;
+
+        string langPair = TranslationService.GetLangPair(culture);
+        bool updated = false;
+        foreach (var category in AllCategories.ToList())
+        {
+            try
+            {
+                var (translatedCat, catOk) = await TranslationService.Instance.TryTranslateTextAsync(category.CategoryName, langPair);
+                if (catOk && !string.IsNullOrWhiteSpace(translatedCat) && translatedCat != category.CategoryName)
+                {
+                    category.CategoryName = translatedCat;
+                    updated = true;
+                }
+
+                foreach (var item in category.Items.ToList())
+                {
+                    var (translatedTitle, itemOk) = await TranslationService.Instance.TryTranslateTextAsync(item.Title, langPair);
+                    if (itemOk && !string.IsNullOrWhiteSpace(translatedTitle) && translatedTitle != item.Title)
+                    {
+                        item.Title = translatedTitle;
+                        updated = true;
+                    }
+                    item.Category = category.CategoryName;
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        if (updated)
+        {
+            SidebarTitlesUpdated?.Invoke();
         }
     }
 

@@ -35,6 +35,7 @@ public sealed partial class HelpPage : Page
         this.InitializeComponent();
         this.Loaded += HelpPage_Loaded;
         ViewModel.PropertyChanged += ViewModel_PropertyChanged;
+        ViewModel.SidebarTitlesUpdated += () => DispatcherQueue.TryEnqueue(() => BuildTree(SearchBox?.Text));
         ActualThemeChanged += (_, _) => RequestRender();
     }
 
