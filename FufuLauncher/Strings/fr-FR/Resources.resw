@@ -1974,7 +1974,7 @@ Voulez-vous accéder au site officiel de Microsoft pour la télécharger et l'in
     <value>Actualiser les infos</value>
   </data>
   <data name="Account_TravelJournal" xml:space="preserve">
-    <value>Carnet de voyage</value>
+    <value>Journal de voyage</value>
   </data>
   <data name="Account_GachaAnalysis" xml:space="preserve">
     <value>Analyse des vœux</value>
@@ -2643,10 +2643,10 @@ Voulez-vous accéder au site officiel de Microsoft pour la télécharger et l'in
     <value>Consultez les activités de la version actuelle et le temps restant.</value>
   </data>
   <data name="GenshinData_Title" xml:space="preserve">
-    <value>Carnet de voyage - Rapport financier de Teyvat</value>
+    <value>Journal de voyage - Rapport financier de Teyvat</value>
   </data>
   <data name="GenshinData_TravelJournal" xml:space="preserve">
-    <value>Carnet de voyage</value>
+    <value>Journal de voyage</value>
   </data>
   <data name="GenshinData_Subtitle" xml:space="preserve">
     <value>Consultez les sources et le détail de vos gains mensuels en primo-gemmes et en moras</value>
@@ -2698,7 +2698,7 @@ Voulez-vous accéder au site officiel de Microsoft pour la télécharger et l'in
     <value>Charger les détails</value>
   </data>
   <data name="GenshinData_History" xml:space="preserve">
-    <value>Mois précédents</value>
+    <value>Historique mensuel</value>
   </data>
   <data name="GenshinData_Daily" xml:space="preserve">
     <value>Gains quotidiens</value>
@@ -8530,7 +8530,7 @@ Détails : {0}</value>
     <value>Échec de l'initialisation du service de diagnostic</value>
   </data>
   <data name="Account_OpeningGenshinData" xml:space="preserve">
-    <value>Ouverture du Carnet de voyage...</value>
+    <value>Ouverture du Journal de voyage...</value>
   </data>
   <data name="Gacha_AddNewUser" xml:space="preserve">
     <value>+ Ajouter un nouvel utilisateur</value>
@@ -8663,13 +8663,13 @@ Détails : {0}</value>
     <value>Connexion au compte requise</value>
   </data>
   <data name="GenshinData_AnalyzingDiary" xml:space="preserve">
-    <value>Analyse du Carnet de voyage en cours...</value>
+    <value>Analyse du Journal de voyage en cours...</value>
   </data>
   <data name="GenshinData_DiaryRequestFailed_Format" xml:space="preserve">
-    <value>Échec de la requête du Carnet de voyage ({0}) : {1}</value>
+    <value>Échec de la requête du Journal de voyage ({0}) : {1}</value>
   </data>
   <data name="GenshinData_DiaryRoleMismatch" xml:space="preserve">
-    <value>Le personnage renvoyé par le Carnet de voyage ne correspond pas à la sélection actuelle ; affichage arrêté.</value>
+    <value>Le personnage du Journal de voyage ne correspond pas au personnage sélectionné. Les données ne seront pas affichées.</value>
   </data>
   <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
     <value>Les données ne correspondent pas au mois sélectionné. Actualisez pour réessayer.</value>

@@ -2698,7 +2698,7 @@ MicrosoftのWebサイトからダウンロードしてインストールしま�
     <value>明細を取得</value>
   </data>
   <data name="GenshinData_History" xml:space="preserve">
-    <value>過去の月</value>
+    <value>月別記録</value>
   </data>
   <data name="GenshinData_Daily" xml:space="preserve">
     <value>日別収入</value>

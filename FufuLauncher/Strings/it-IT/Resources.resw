@@ -2250,7 +2250,7 @@ per recuperare i record dall'API</value>
     <value>Carica dettagli</value>
   </data>
   <data name="GenshinData_History" xml:space="preserve">
-    <value>Mesi precedenti</value>
+    <value>Riepiloghi mensili</value>
   </data>
   <data name="GenshinData_Daily" xml:space="preserve">
     <value>Guadagni giornalieri</value>

@@ -2698,7 +2698,7 @@ Microsoft 웹사이트로 이동하여 다운로드 및 설치하시겠습니까
     <value>상세 내역 가져오기</value>
   </data>
   <data name="GenshinData_History" xml:space="preserve">
-    <value>이전 달</value>
+    <value>월별 기록</value>
   </data>
   <data name="GenshinData_Daily" xml:space="preserve">
     <value>일별 수입</value>

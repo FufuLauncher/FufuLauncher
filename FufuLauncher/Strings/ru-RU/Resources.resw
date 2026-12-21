@@ -2698,7 +2698,7 @@
     <value>Загрузить детали</value>
   </data>
   <data name="GenshinData_History" xml:space="preserve">
-    <value>Прошлые месяцы</value>
+    <value>Записи по месяцам</value>
   </data>
   <data name="GenshinData_Daily" xml:space="preserve">
     <value>Доход по дням</value>

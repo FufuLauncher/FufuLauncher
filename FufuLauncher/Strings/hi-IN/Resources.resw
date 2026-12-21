@@ -2850,7 +2850,7 @@
     <value>विवरण प्राप्त करें</value>
   </data>
   <data name="GenshinData_History" xml:space="preserve">
-    <value>पिछले महीने</value>
+    <value>मासिक रिकॉर्ड</value>
   </data>
   <data name="GenshinData_Daily" xml:space="preserve">
     <value>दैनिक कमाई</value>

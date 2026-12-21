@@ -1974,7 +1974,7 @@ Buka situs web Microsoft untuk mengunduh dan menginstalnya?</value>
     <value>Segarkan Info</value>
   </data>
   <data name="Account_TravelJournal" xml:space="preserve">
-    <value>Catatan Perjalanan</value>
+    <value>Jurnal Perjalanan</value>
   </data>
   <data name="Account_GachaAnalysis" xml:space="preserve">
     <value>Analisis Wish</value>
@@ -2643,10 +2643,10 @@ Buka situs web Microsoft untuk mengunduh dan menginstalnya?</value>
     <value>Lihat event saat ini dan waktu tersisa sekilas.</value>
   </data>
   <data name="GenshinData_Title" xml:space="preserve">
-    <value>Catatan Perjalanan - Laporan Keuangan Teyvat</value>
+    <value>Jurnal Perjalanan - Laporan Keuangan Teyvat</value>
   </data>
   <data name="GenshinData_TravelJournal" xml:space="preserve">
-    <value>Catatan Perjalanan</value>
+    <value>Jurnal Perjalanan</value>
   </data>
   <data name="GenshinData_Subtitle" xml:space="preserve">
     <value>Lihat sumber dan rincian perolehan Primogem dan Mora per bulan</value>
@@ -2698,7 +2698,7 @@ Buka situs web Microsoft untuk mengunduh dan menginstalnya?</value>
     <value>Ambil rincian</value>
   </data>
   <data name="GenshinData_History" xml:space="preserve">
-    <value>Bulan sebelumnya</value>
+    <value>Catatan bulanan</value>
   </data>
   <data name="GenshinData_Daily" xml:space="preserve">
     <value>Perolehan harian</value>
@@ -8529,7 +8529,7 @@ Detail: {0}</value>
     <value>Gagal menginisialisasi layanan diagnostik</value>
   </data>
   <data name="Account_OpeningGenshinData" xml:space="preserve">
-    <value>Membuka Catatan Perjalanan...</value>
+    <value>Membuka Jurnal Perjalanan...</value>
   </data>
   <data name="Gacha_AddNewUser" xml:space="preserve">
     <value>+ Tambah Pengguna Baru</value>
@@ -8662,13 +8662,13 @@ Detail: {0}</value>
     <value>Perlu masuk ke akun terlebih dahulu</value>
   </data>
   <data name="GenshinData_AnalyzingDiary" xml:space="preserve">
-    <value>Menganalisis Catatan Perjalanan...</value>
+    <value>Menganalisis Jurnal Perjalanan...</value>
   </data>
   <data name="GenshinData_DiaryRequestFailed_Format" xml:space="preserve">
-    <value>Permintaan Catatan Perjalanan gagal ({0}): {1}</value>
+    <value>Permintaan Jurnal Perjalanan gagal ({0}): {1}</value>
   </data>
   <data name="GenshinData_DiaryRoleMismatch" xml:space="preserve">
-    <value>Karakter yang dikembalikan Catatan Perjalanan tidak cocok dengan pilihan saat ini; tampilan dihentikan.</value>
+    <value>Karakter di Jurnal Perjalanan tidak sesuai dengan karakter yang dipilih. Data tidak ditampilkan.</value>
   </data>
   <data name="GenshinData_DiaryMonthMismatch" xml:space="preserve">
     <value>Data yang diterima tidak sesuai dengan bulan yang dipilih. Muat ulang untuk mencoba lagi.</value>

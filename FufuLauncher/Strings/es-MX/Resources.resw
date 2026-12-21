@@ -2698,7 +2698,7 @@ Por favor, confirma que seleccionaste el directorio de instalación que contiene
     <value>Obtener detalles</value>
   </data>
   <data name="GenshinData_History" xml:space="preserve">
-    <value>Meses anteriores</value>
+    <value>Registro mensual</value>
   </data>
   <data name="GenshinData_Daily" xml:space="preserve">
     <value>Ganancias diarias</value>

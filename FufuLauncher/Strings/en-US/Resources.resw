@@ -2997,7 +2997,7 @@ Go to the Microsoft website to download and install it?</value>
     <value>Get details</value>
   </data>
   <data name="GenshinData_History" xml:space="preserve">
-    <value>Past months</value>
+    <value>Monthly records</value>
   </data>
   <data name="GenshinData_Daily" xml:space="preserve">
     <value>Daily earnings</value>

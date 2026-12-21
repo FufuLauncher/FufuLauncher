@@ -2698,7 +2698,7 @@
     <value>取得明細</value>
   </data>
   <data name="GenshinData_History" xml:space="preserve">
-    <value>歷史月份</value>
+    <value>每月紀錄</value>
   </data>
   <data name="GenshinData_Daily" xml:space="preserve">
     <value>每日收入</value>

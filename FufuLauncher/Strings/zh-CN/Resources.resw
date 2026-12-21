@@ -3155,7 +3155,7 @@
     <value>获取明细</value>
   </data>
   <data name="GenshinData_History" xml:space="preserve">
-    <value>历史月份</value>
+    <value>月度记录</value>
   </data>
   <data name="GenshinData_Daily" xml:space="preserve">
     <value>每日收入</value>

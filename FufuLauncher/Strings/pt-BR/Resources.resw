@@ -2698,7 +2698,7 @@ Ir para o site da Microsoft para baixar e instalar?</value>
     <value>Obter detalhes</value>
   </data>
   <data name="GenshinData_History" xml:space="preserve">
-    <value>Meses anteriores</value>
+    <value>Histórico mensal</value>
   </data>
   <data name="GenshinData_Daily" xml:space="preserve">
     <value>Ganhos diários</value>

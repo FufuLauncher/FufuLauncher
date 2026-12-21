@@ -2997,7 +2997,7 @@ Bạn phải khởi động lại trò chơi để áp dụng thay đổi!</valu
     <value>Lấy chi tiết</value>
   </data>
   <data name="GenshinData_History" xml:space="preserve">
-    <value>Các tháng trước</value>
+    <value>Lịch sử theo tháng</value>
   </data>
   <data name="GenshinData_Daily" xml:space="preserve">
     <value>Thu nhập hằng ngày</value>

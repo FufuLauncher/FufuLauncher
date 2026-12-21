@@ -2698,7 +2698,7 @@ Jetzt zur Microsoft-Website gehen und herunterladen?</value>
     <value>Details abrufen</value>
   </data>
   <data name="GenshinData_History" xml:space="preserve">
-    <value>Frühere Monate</value>
+    <value>Monatsübersicht</value>
   </data>
   <data name="GenshinData_Daily" xml:space="preserve">
     <value>Tägliche Einnahmen</value>
