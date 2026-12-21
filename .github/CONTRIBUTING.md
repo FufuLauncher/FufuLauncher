@@ -51,6 +51,13 @@ We welcome contributions in many forms:
    dotnet build FufuLauncher\FufuLauncher.csproj -c Release
    ```
 
+### Bumping the launcher version
+
+Change only the four-part `LauncherVersion` in [Version.props](../Version.props).
+The build replaces `@LauncherVersion@` in the output copies of `Update.json` and
+`Plugins/FuFuPlugin/config.ini`. Inno Setup reads the built DLL's file version.
+The preview workflow supplies its own `InformationalVersion`.
+
 ## How to Report a Bug
 
 If you find a security vulnerability, do **NOT** open a public issue. Please see [SECURITY.md](../SECURITY.md) for instructions on how to report it privately.

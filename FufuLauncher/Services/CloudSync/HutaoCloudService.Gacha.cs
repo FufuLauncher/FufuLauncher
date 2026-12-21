@@ -724,18 +724,13 @@ public sealed partial class HutaoCloudService
 
         if (entries.Count == 0) return string.Empty;
 
-        var appVersion = !string.IsNullOrWhiteSpace(AppVersionHelper.NumericVersion)
-            ? AppVersionHelper.NumericVersion
-            : "1.0.0";
-        if (appVersion.Length > 64) appVersion = appVersion[..64];
-
         var root = new
         {
             info = new
             {
                 export_timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
                 export_app = "FufuLauncher",
-                export_app_version = appVersion,
+                export_app_version = AppVersionHelper.NumericVersion,
                 version = "v4.0"
             },
             hk4e = entries

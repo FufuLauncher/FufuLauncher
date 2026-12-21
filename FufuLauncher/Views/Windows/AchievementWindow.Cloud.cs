@@ -482,10 +482,6 @@ public sealed partial class AchievementWindow
     private string BuildStrictCurrentUiafJson()
     {
         var currentTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var appVersion = !string.IsNullOrWhiteSpace(AppVersionHelper.NumericVersion)
-            ? AppVersionHelper.NumericVersion
-            : "1.7.3.0";
-        if (appVersion.Length > 64) appVersion = appVersion[..64];
 
         var list = new List<UiafItem>();
         foreach (var cat in ViewModel.Categories)
@@ -513,7 +509,7 @@ public sealed partial class AchievementWindow
             Info = new UiafInfo
             {
                 ExportApp = "FufuLauncher",
-                ExportAppVersion = appVersion,
+                ExportAppVersion = AppVersionHelper.NumericVersion,
                 UiafVersion = "v1.1",
                 ExportTimestamp = currentTimestamp
             },

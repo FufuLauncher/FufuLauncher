@@ -1,4 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\Version.props" />
+
     <PropertyGroup>
         <OutputType>WinExe</OutputType>
         <TargetFramework>net8.0-windows10.0.26100.0</TargetFramework>
@@ -33,9 +35,6 @@
 
         <PublishReadyToRun>true</PublishReadyToRun>
 
-        <Version>1.7.3.0</Version>
-        <AssemblyVersion>1.7.3.0</AssemblyVersion>
-        <FileVersion>1.7.3.0</FileVersion>
         <Copyright>Copyright © FufuLauncher Development Team</Copyright>
     </PropertyGroup>
 
@@ -94,10 +93,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Content Include="..\FufuLauncher\Update.json">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <Link>Update.json</Link>
-        </Content>
         <Content Include="Strings\en-US\Resources.resw"/>
         <Content Include="Strings\zh-CN\Resources.resw"/>
         <Content Include="Strings\fr-FR\Resources.resw"/>
@@ -133,7 +128,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Content Include="Plugins\**\*">
+        <Content Include="Plugins\**\*" Exclude="Plugins\FuFuPlugin\config.ini">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
             <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
         </Content>
@@ -201,6 +196,20 @@
     <ItemGroup>
         <Resource Remove="Plugins\Avatar\**"/>
     </ItemGroup>
+
+    <Target Name="GenerateVersionedContent" BeforeTargets="AssignTargetPaths">
+        <ItemGroup>
+            <_VersionedFile Include="Update.json;Plugins\FuFuPlugin\config.ini" />
+        </ItemGroup>
+        <WriteLinesToFile File="$(IntermediateOutputPath)Versioned\%(_VersionedFile.Identity)"
+                          Lines="$([System.IO.File]::ReadAllText('%(_VersionedFile.FullPath)').Replace('@LauncherVersion@', '$(Version)').TrimEnd())"
+                          Encoding="UTF-8" Overwrite="true" WriteOnlyWhenDifferent="true" />
+        <ItemGroup>
+            <Content Include="$(IntermediateOutputPath)Versioned\%(_VersionedFile.Identity)"
+                     Link="%(_VersionedFile.Identity)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+            <FileWrites Include="$(IntermediateOutputPath)Versioned\%(_VersionedFile.Identity)" />
+        </ItemGroup>
+    </Target>
 
     <Target Name="RemoveUnwantedRuntimesFolders" AfterTargets="Build;Publish" Condition="Exists('$(OutDir)runtimes')">
         <ItemGroup>

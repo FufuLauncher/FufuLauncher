@@ -168,14 +168,6 @@ public sealed partial class AccountPage
             feedbackBar.IsOpen = true;
         }
 
-        string GetAppVersionString()
-        {
-            var appVersion = !string.IsNullOrWhiteSpace(AppVersionHelper.NumericVersion)
-                ? AppVersionHelper.NumericVersion
-                : "1.7.3.0";
-            return appVersion.Length > 64 ? appVersion[..64] : appVersion;
-        }
-
         bool isWorking = false;
 
         async Task LoadCloudListAsync()
@@ -360,7 +352,7 @@ public sealed partial class AccountPage
                         isWorking = true;
                         try
                         {
-                            var json = await playTimeStore.BuildCloudPlayTimeJsonAsync(GetAppVersionString());
+                            var json = await playTimeStore.BuildCloudPlayTimeJsonAsync(AppVersionHelper.NumericVersion);
                             var res = await cloudSync.UploadArchiveAsync("playtime", archive.Slot, json,
                                 overwrite: true);
                             if (res.Ok)
@@ -500,7 +492,7 @@ public sealed partial class AccountPage
             uploadBtn.IsEnabled = false;
             try
             {
-                var json = await playTimeStore.BuildCloudPlayTimeJsonAsync(GetAppVersionString());
+                var json = await playTimeStore.BuildCloudPlayTimeJsonAsync(AppVersionHelper.NumericVersion);
                 var res = await cloudSync.UploadArchiveAsync("playtime", slot, json, overwriteCheck.IsChecked == true);
                 if (res.Ok)
                 {

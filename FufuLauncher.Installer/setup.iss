@@ -1,10 +1,12 @@
 #define AppName       "FufuLauncher"
-#define AppVersion    "1.7.3.0"
-#define AppVersionNum "1.7.3.0"
 #define AppPublisher  "FufuLauncher"
 #define AppExe        "FufuLauncher.exe"
 #define AppId         "{{A7B2C3D4-E5F6-7890-AB12-CD34EF567890}"
 #define SrcDir        "..\FufuLauncher\bin\x64\Release\net8.0-windows10.0.26100.0"
+#define AppVersion    GetVersionNumbersString(AddBackslash(SourcePath) + SrcDir + "\FufuLauncher.dll")
+#if AppVersion == ""
+  #error Cannot read FufuLauncher.dll file version. Build FufuLauncher for Release x64 first.
+#endif
 #define IconFile      "..\install.ico"
 #define FontName      "Microsoft YaHei UI"
 #define OutDir        "installer"
@@ -16,8 +18,8 @@ AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppPublisher}
 AppCopyright=Copyright (C) 2026 {#AppPublisher}
-VersionInfoVersion={#AppVersionNum}
-VersionInfoProductVersion={#AppVersionNum}
+VersionInfoVersion={#AppVersion}
+VersionInfoProductVersion={#AppVersion}
 VersionInfoDescription={#AppName} Installer
 
 DefaultDirName={localappdata}\Programs\{#AppName}

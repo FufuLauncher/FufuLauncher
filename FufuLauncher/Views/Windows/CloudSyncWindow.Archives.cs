@@ -675,15 +675,10 @@ public sealed partial class CloudSyncWindow
 
     private static string? TryPrepareArchiveUploadJson(string dataType, string rawJson)
     {
-        var appVersion = !string.IsNullOrWhiteSpace(AppVersionHelper.NumericVersion)
-            ? AppVersionHelper.NumericVersion
-            : "1.7.3.0";
-        if (appVersion.Length > 64) appVersion = appVersion[..64];
-
         return dataType switch
         {
-            "playtime" => GamePlayTimeStore.TryConvertPlayTimeJsonToCloudJson(rawJson, appVersion),
-            "challenge" => CycleChallengeService.TryConvertChallengeJsonToCloudJson(rawJson, appVersion),
+            "playtime" => GamePlayTimeStore.TryConvertPlayTimeJsonToCloudJson(rawJson, AppVersionHelper.NumericVersion),
+            "challenge" => CycleChallengeService.TryConvertChallengeJsonToCloudJson(rawJson, AppVersionHelper.NumericVersion),
             _ => rawJson
         };
     }

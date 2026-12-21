@@ -11,8 +11,8 @@ namespace FufuLauncher.Helpers
     {
         public const string PreReleaseSuffix = "Pre-release";
 
+        public static readonly string NumericVersion = typeof(AppVersionHelper).Assembly.GetName().Version!.ToString();
         public static readonly string FullVersion = ReadFullVersion();
-        public static readonly string NumericVersion = StripPreReleaseSuffix(FullVersion);
         public static bool IsPreviewBuild => FullVersion.Contains(PreReleaseSuffix, StringComparison.OrdinalIgnoreCase);
 
         public static string StripPreReleaseSuffix(string? version)
@@ -56,11 +56,9 @@ namespace FufuLauncher.Helpers
 
         private static string ReadFullVersion()
         {
-            var numeric = Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "1.0.0.0";
-
             try
             {
-                var informational = Assembly.GetEntryAssembly()?
+                var informational = typeof(AppVersionHelper).Assembly
                     .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
                     .InformationalVersion;
 
@@ -83,7 +81,7 @@ namespace FufuLauncher.Helpers
             {
             }
 
-            return numeric;
+            return NumericVersion;
         }
     }
 }

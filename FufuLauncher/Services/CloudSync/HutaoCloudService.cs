@@ -111,10 +111,6 @@ public sealed partial class HutaoCloudService : IHutaoCloudService
         _deviceIdFilePath = Path.Combine(AppPaths.SettingsDir, DeviceIdFileName);
         _deviceId = LoadOrCreateDeviceId();
 
-        var appVersion = !string.IsNullOrWhiteSpace(AppVersionHelper.NumericVersion)
-            ? AppVersionHelper.NumericVersion
-            : "1.0.0";
-
         _hutaoHttpClient = new HttpClient(new HttpClientHandler
         {
             AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate
@@ -124,7 +120,7 @@ public sealed partial class HutaoCloudService : IHutaoCloudService
             Timeout = TimeSpan.FromSeconds(45)
         };
         _hutaoHttpClient.DefaultRequestHeaders.TryAddWithoutValidation("x-hutao-device-id", _deviceId);
-        _hutaoHttpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", $"FufuLauncher/{appVersion}");
+        _hutaoHttpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", $"FufuLauncher/{AppVersionHelper.NumericVersion}");
 
         _catalogHttpClient = new HttpClient(new HttpClientHandler
         {
