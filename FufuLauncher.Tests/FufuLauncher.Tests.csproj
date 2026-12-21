@@ -34,6 +34,11 @@
         <Compile Include="..\FufuLauncher\Messages\NotificationMessage.cs" Link="NotificationMessage.cs" />
         <Compile Include="..\FufuLauncher\Models\Checkin\MiyousheCheckinGame.cs" Link="MiyousheCheckinGame.cs" />
         <Compile Include="..\FufuLauncher\Models\Game\ServerType.cs" Link="GameServerType.cs" />
+        <Compile Include="..\FufuLauncher\Models\Genshin\TravelersDiarySummary.cs" Link="TravelersDiarySummary.cs" />
+        <Compile Include="..\FufuLauncher\Models\Genshin\TravelersDiaryDetail.cs" Link="TravelersDiaryDetail.cs" />
+        <Compile Include="..\FufuLauncher\Models\MihoyoBBS\ApiResponse.cs" Link="ApiResponse.cs" />
+        <Compile Include="..\FufuLauncher\Services\Game\GenshinApiClient.cs" Link="GenshinApiClient.cs" />
+        <Compile Include="..\FufuLauncher\Services\Game\GenshinService.cs" Link="GenshinService.cs" />
         <Compile Include="..\FufuLauncher\Models\MiHoYo\Passport\ActionTicketInfo.cs" Link="ActionTicketInfo.cs" />
         <Compile Include="..\FufuLauncher\Models\MiHoYo\Passport\MobileCaptcha.cs" Link="MobileCaptcha.cs" />
         <Compile Include="..\FufuLauncher\Models\MiHoYo\Passport\PassportProviders.cs" Link="PassportProviders.cs" />
