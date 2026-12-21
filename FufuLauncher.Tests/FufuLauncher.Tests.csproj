@@ -36,6 +36,7 @@
         <Compile Include="..\FufuLauncher\Models\Game\ServerType.cs" Link="GameServerType.cs" />
         <Compile Include="..\FufuLauncher\Helpers\SqlitePaths.cs" Link="SqlitePaths.cs" />
         <Compile Include="..\FufuLauncher\Data\Repositories\TravelersDiaryRepository.cs" Link="TravelersDiaryRepository.cs" />
+        <Compile Include="..\FufuLauncher\ViewModels\Game\TravelersDiaryDisplay.cs" Link="TravelersDiaryDisplay.cs" />
         <Compile Include="..\FufuLauncher\Models\Genshin\TravelersDiaryMonth.cs" Link="TravelersDiaryMonth.cs" />
         <Compile Include="..\FufuLauncher\Models\Genshin\TravelersDiarySummary.cs" Link="TravelersDiarySummary.cs" />
         <Compile Include="..\FufuLauncher\Models\Genshin\TravelersDiaryDetail.cs" Link="TravelersDiaryDetail.cs" />
