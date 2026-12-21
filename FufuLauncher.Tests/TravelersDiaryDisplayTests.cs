@@ -6,6 +6,16 @@ namespace FufuLauncher.Tests;
 
 public sealed class TravelersDiaryDisplayTests
 {
+    [Theory]
+    [InlineData("2026-01-01", "2025-12-31")]
+    [InlineData("2024-03-01", "2024-02-29")]
+    [InlineData("2025-03-01", "2025-02-28")]
+    public void DayHeadingsFollowTheReportDate(string date, string previous)
+    {
+        var summary = new TravelersDiarySummary { Date = date };
+        Assert.Equal(previous, summary.PreviousDate);
+    }
+
     [Fact]
     public void HistoryCombinesServerMonthsWithSavedYearsWithoutMixingThem()
     {
