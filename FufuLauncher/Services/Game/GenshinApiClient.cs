@@ -10,6 +10,7 @@ using FufuLauncher.Constants;
 using FufuLauncher.Constants.MiHoYo;
 using FufuLauncher.Helpers;
 using FufuLauncher.Models.Genshin;
+using FufuLauncher.Models.MiHoYo;
 using FufuLauncher.Services.MiHoYo.Networking;
 using MihoyoBBS;
 
@@ -40,7 +41,7 @@ public class GenshinApiClient
     public Task<TravelersDiarySummary> GetTravelersDiarySummaryAsync(string uid, string cookie, string region,
         int month = 0, CancellationToken cancellationToken = default)
     {
-        var url = region.StartsWith("os_", StringComparison.Ordinal)
+        var url = ServerRegion.IsOversea(region)
             ? $"{ApiEndpoints.TravelersDiaryMonthInfoOsUrl}?month={month}"
             : $"{ApiEndpoints.TravelersDiaryMonthInfoUrl}?month={month}";
         return SendAsync<TravelersDiarySummary>(url, uid, cookie, region, cancellationToken);
@@ -52,7 +53,7 @@ public class GenshinApiClient
         DiaryCurrency currency, int page, CancellationToken cancellationToken = default)
     {
         var month = summary.DataMonth;
-        var url = summary.Region.StartsWith("os_", StringComparison.Ordinal)
+        var url = ServerRegion.IsOversea(summary.Region)
             ? $"{ApiEndpoints.TravelersDiaryMonthDetailOsUrl}?month={month}&current_page={page}&type={(int)currency}"
             : $"{ApiEndpoints.TravelersDiaryMonthDetailUrl}?page={page}&month={month}&limit={DiaryPageSize}&type={(int)currency}";
         return SendAsync<TravelersDiaryDetail>(url, summary.Uid.ToString(), cookie, summary.Region, cancellationToken);
@@ -60,7 +61,7 @@ public class GenshinApiClient
 
     private HttpRequestMessage CreateRequest(string url, string uid, string cookie, string region)
     {
-        if (region.StartsWith("os_", StringComparison.Ordinal))
+        if (ServerRegion.IsOversea(region))
         {
             var language = HoyolabLanguageHelper.GetLanguageCode();
             var request = new HttpRequestMessage(HttpMethod.Get, $"{url}&region={region}&uid={uid}&lang={language}");

@@ -12,7 +12,10 @@ public enum DiaryCurrency
 public sealed class TravelersDiaryDetail : TravelersDiaryData
 {
     [JsonPropertyName("page")]
-    public int Page { get; set; }
+    public int? Page { get; set; }
+
+    [JsonPropertyName("current_page")]
+    public int? CurrentPage { get; set; }
 
     [JsonRequired]
     [JsonPropertyName("list")]

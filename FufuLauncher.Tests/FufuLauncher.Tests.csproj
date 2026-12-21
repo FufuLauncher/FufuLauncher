@@ -12,6 +12,7 @@
         <Compile Include="..\FufuLauncher\Constants\MiHoYo\HeaderConstants.cs" Link="HeaderConstants.cs" />
         <Compile Include="..\FufuLauncher\Constants\MiHoYo\HeaderSalts.cs" Link="HeaderSalts.cs" />
         <Compile Include="..\FufuLauncher\Constants\MiHoYo\HeaderVersions.cs" Link="HeaderVersions.cs" />
+        <Compile Include="..\FufuLauncher\Models\MiHoYo\ServerRegion.cs" Link="ServerRegion.cs" />
         <Compile Include="..\FufuLauncher\Models\MiHoYo\Identity\AccountContext.cs" Link="AccountContext.cs" />
         <Compile Include="..\FufuLauncher\Models\MiHoYo\Passport\LoginResult.cs" Link="LoginResult.cs" />
         <Compile Include="..\FufuLauncher\Models\MiHoYo\Passport\OverseaThirdPartyKind.cs" Link="OverseaThirdPartyKind.cs" />

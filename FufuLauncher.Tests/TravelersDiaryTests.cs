@@ -114,6 +114,45 @@ public sealed class TravelersDiaryTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OverseasDetailsAcceptCurrentPageWithOrWithoutPage(bool includePage)
+    {
+        const string region = "os_asia";
+        var detail = Detail(region);
+        if (!includePage) detail.Remove("page");
+        detail["current_page"] = "2";
+        int requests = 0;
+        using var http = Client((_, _) => Json(++requests == 1 ? Summary(region) : detail));
+        var service = new GenshinService(new GenshinApiClient(http));
+        var summary = await service.GetTravelersDiarySummaryAsync(Uid, Cookie, region, 12);
+        var result = await service.GetTravelersDiaryDetailAsync(summary, Cookie, DiaryCurrency.Primogems, 2);
+        Assert.Equal(2, result.Page);
+    }
+
+    [Theory]
+    [InlineData("os_asia", null, null)]
+    [InlineData("os_asia", null, 1)]
+    [InlineData("os_asia", 2, 1)]
+    [InlineData("os_asia", 1, 2)]
+    [InlineData("os_asia", 0, 2)]
+    [InlineData("os_asia", 2, 0)]
+    [InlineData(Region, null, 2)]
+    public async Task RejectsMissingOrConflictingDetailPages(string region, int? page, int? currentPage)
+    {
+        var detail = Detail(region);
+        if (page == null) detail.Remove("page");
+        else detail["page"] = page.Value;
+        if (currentPage != null) detail["current_page"] = currentPage.Value;
+        int requests = 0;
+        using var http = Client((_, _) => Json(++requests == 1 ? Summary(region) : detail));
+        var service = new GenshinService(new GenshinApiClient(http));
+        var summary = await service.GetTravelersDiarySummaryAsync(Uid, Cookie, region, 12);
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.GetTravelersDiaryDetailAsync(summary, Cookie, DiaryCurrency.Primogems, 2));
+    }
+
+    [Theory]
     [InlineData(Region)]
     [InlineData("os_asia")]
     public async Task WholeMonthReadsPastFullPagesAndPreservesRepeatedAwards(string region)
