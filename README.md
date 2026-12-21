@@ -36,6 +36,7 @@
 * Data Center: Character usage and ownership stats, Spiral Abyss rankings, team compositions, and banner forecasts, exportable to PDF
 * Plugin Store: Browse, install, and update plugins with mirror acceleration
 * Calculator: Built-in character progression calculator
+* Traveler's Diary: Monthly Primogem and Mora earnings, month-over-month changes, Primogem sources, and daily rewards
 * Utilities: Keyboard/mouse auto-clicker, FPS overlay, screenshot gallery, and external program launch
 * Personalization: Light/dark themes, acrylic/mica backdrop, custom colors, and card layout options
 * Backgrounds: Custom image or video backgrounds, slideshow, and online backgrounds
@@ -46,6 +47,7 @@
 * **Upon opening for the first time**, a user agreement will be displayed. You must agree to it before use; please read it carefully!
 * Go to the "**Settings**" page to select the game installation path, **it is best to agree with the auto-detected path**
 * Log in to your Miyoushe account on the "**Account**" page. Return to the home page to use the check-in feature
+* In **Toolbox → Data Analysis → Traveler's Diary**, select a month and choose **Get details**. Expand a day to see each reward. The launcher saves the records locally for each account and character. Months marked **Local records** show only previously saved data.
 * Click "**Click to start game**" on the main interface to launch the game
 
 ## Notes
