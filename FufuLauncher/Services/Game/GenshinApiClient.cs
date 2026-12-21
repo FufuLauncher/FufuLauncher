@@ -54,7 +54,7 @@ public class GenshinApiClient
     {
         var month = summary.DataMonth;
         var url = ServerRegion.IsOversea(summary.Region)
-            ? $"{ApiEndpoints.TravelersDiaryMonthDetailOsUrl}?month={month}&current_page={page}&type={(int)currency}"
+            ? $"{ApiEndpoints.TravelersDiaryMonthDetailOsUrl}?month={month}&current_page={page}&page_size={DiaryPageSize}&type={(int)currency}"
             : $"{ApiEndpoints.TravelersDiaryMonthDetailUrl}?page={page}&month={month}&limit={DiaryPageSize}&type={(int)currency}";
         return SendAsync<TravelersDiaryDetail>(url, summary.Uid.ToString(), cookie, summary.Region, cancellationToken);
     }

@@ -70,6 +70,7 @@ public class GenshinService(GenshinApiClient client) : IGenshinService
     public async Task<TravelersDiaryMonth> GetTravelersDiaryMonthAsync(TravelersDiarySummary summary, string cookie,
         IProgress<(DiaryCurrency Currency, int Page)>? progress = null, CancellationToken cancellationToken = default)
     {
+        var overseas = ServerRegion.IsOversea(summary.Region);
         var primogems = await ReadEntriesAsync(DiaryCurrency.Primogems, summary.MonthData.CurrentPrimogems);
         var mora = await ReadEntriesAsync(DiaryCurrency.Mora, summary.MonthData.CurrentMora);
         return new TravelersDiaryMonth(summary, primogems, mora);
@@ -95,7 +96,7 @@ public class GenshinService(GenshinApiClient client) : IGenshinService
 
                 if (detail.List.Count == GenshinApiClient.DiaryPageSize) continue;
                 if (total == expected) return entries;
-                break;
+                if (!overseas || detail.List.Count == 0) break;
             }
 
             throw new InvalidOperationException("GenshinData_Incomplete".GetLocalized());

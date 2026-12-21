@@ -40,6 +40,7 @@ public sealed class TravelersDiaryTests
             {
                 Assert.Equal("sg-hk4e-api.hoyolab.com", uri.Host);
                 Assert.Equal(detail ? "/event/ysledgeros/month_detail" : "/event/ysledgeros/month_info", uri.AbsolutePath);
+                if (detail) Assert.Equal("100", query["page_size"]);
                 Assert.Equal("vi-vn", query["lang"]);
                 Assert.Equal("vi-vn", Assert.Single(request.Headers.GetValues("x-rpc-language")));
             }
@@ -205,6 +206,77 @@ public sealed class TravelersDiaryTests
         Assert.Equal(new DateOnly(2025, 12, 31), days[^1].Date);
         Assert.Equal(1500, days[^1].Primogems);
         Assert.Equal(4_000_000_000L, days[^1].Mora);
+    }
+
+    [Theory]
+    [InlineData(20, 25)]
+    [InlineData(5, 15)]
+    [InlineData(20, 0)]
+    public async Task OverseasDetailsFollowShortPagesUntilEachCurrencyMatchesItsTotal(int pageSize, int primogemCount)
+    {
+        const string region = "os_asia";
+        var data = Summary(region);
+        data["month_data"]!["current_primogems"] = primogemCount * 15;
+        data["month_data"]!["group_by"]![0]!["num"] = primogemCount * 15;
+        data["month_data"]!["current_mora"] = 81;
+        var pages = new List<(string Type, int Page)>();
+        using var http = Client((request, _) =>
+        {
+            var query = HttpUtility.ParseQueryString(request.RequestUri!.Query);
+            if (query["type"] is not { } type) return Json(data);
+            int page = int.Parse(query["current_page"]!);
+            pages.Add((type, page));
+
+            var detail = Detail(region);
+            detail.Remove("page");
+            detail["current_page"] = page;
+            var rows = detail["list"]!.AsArray();
+            var award = rows[0]!;
+            rows.Clear();
+            award["num"] = type == "1" ? 15 : 3;
+            int count = type == "1" ? primogemCount : 27;
+            int remaining = count - (page - 1) * pageSize;
+            for (int i = 0; i < Math.Min(pageSize, remaining); i++) rows.Add(award.DeepClone());
+            return Json(detail);
+        });
+
+        var service = new GenshinService(new GenshinApiClient(http));
+        var summary = await service.GetTravelersDiarySummaryAsync(Uid, Cookie, region, 12);
+        var month = await service.GetTravelersDiaryMonthAsync(summary, Cookie);
+        Assert.Equal(primogemCount, month.Primogems!.Count);
+        Assert.Equal(27, month.Mora!.Count);
+        Assert.Equal(Enumerable.Range(1, Math.Max(1, (primogemCount + pageSize - 1) / pageSize)),
+            pages.Where(p => p.Type == "1").Select(p => p.Page));
+        Assert.Equal(Enumerable.Range(1, (27 + pageSize - 1) / pageSize),
+            pages.Where(p => p.Type == "2").Select(p => p.Page));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(16)]
+    public async Task OverseasShortPagesRejectAnEmptyOrExcessFinalPage(int finalAmount)
+    {
+        const string region = "os_usa";
+        int pages = 0;
+        using var http = Client((request, _) =>
+        {
+            var query = HttpUtility.ParseQueryString(request.RequestUri!.Query);
+            if (query["type"] == null) return Json(Summary(region));
+            Assert.Equal("1", query["type"]);
+            var detail = Detail(region);
+            detail["page"] = ++pages;
+            if (pages == 2)
+            {
+                if (finalAmount == 0) detail["list"]!.AsArray().Clear();
+                else detail["list"]![0]!["num"] = finalAmount;
+            }
+            return Json(detail);
+        });
+
+        var service = new GenshinService(new GenshinApiClient(http));
+        var summary = await service.GetTravelersDiarySummaryAsync(Uid, Cookie, region, 12);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetTravelersDiaryMonthAsync(summary, Cookie));
+        Assert.Equal(2, pages);
     }
 
     [Theory]
